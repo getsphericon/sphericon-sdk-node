@@ -13,6 +13,9 @@ rm -rf src/generated
 pnpm exec orval --config orval.config.ts
 # The reference of the functions and types, which the documentation site renders.
 pnpm exec typedoc
+# The package is installed from this repository, and pnpm runs no build of such a package: dist/ is committed.
+rm -rf dist
+pnpm run build
 
 echo "$version" > OPENAPI_VERSION
 VERSION=$version perl -pi -e 's/(Generated from Sphericon )v\S+(?=\.$)/$1$ENV{VERSION}/' README.md

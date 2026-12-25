@@ -8,6 +8,8 @@ The Node client of [Sphericon](https://github.com/getsphericon/sphericon)'s exte
   with its next release.
 - `src/transport.ts` is written by hand: the token, the address, the API version of every
   request.
+- `dist/` is the package as applications install it from this repository. It is committed, because pnpm
+  refuses to build a package from Git. `mise run generate` writes it: run it after any change of `src/`.
 - `mise run test` runs the checks. A test reads what the client sends, through its public functions.
 - A commit follows Conventional Commits: release-please writes the changelog and the version from
   them. A person merges its pull request to release.

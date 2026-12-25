@@ -23,12 +23,8 @@
     "node": ">=22"
   },
   "packageManager": "pnpm@12.30.1",
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
-    "build": "tsc --project tsconfig.build.json",
-    "prepare": "pnpm run build"
+    "build": "tsc --project tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

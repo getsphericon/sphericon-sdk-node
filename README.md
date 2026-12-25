@@ -8,11 +8,14 @@ Generated from Sphericon v0.21.0.
 
 ## Install
 
+The package is installed from this repository, with npm, pnpm or another package manager:
+
 ```sh
-npm install @sphericon/node
+npm install github:getsphericon/sphericon-sdk-node
 ```
 
-It needs Node 22 or later.
+Add `#` and a [release](https://github.com/getsphericon/sphericon-sdk-node/releases)'s tag to pin a
+version. Your code imports it as `@sphericon/node`. It needs Node 22 or later.
 
 ## Set it up
 
@@ -87,7 +90,8 @@ and `eventsCreateResponseSuccess`.
 ## Develop
 
 `mise install` brings the tools, `mise run test` runs the checks and `mise run generate` writes
-`src/generated/` and `api.typedoc.json` again. `src/transport.ts` supplies the configured URL, token
+`src/generated/`, `api.typedoc.json` and `dist/` again; run it after a change of `src/` too, since
+applications install the committed `dist/`. `src/transport.ts` supplies the configured URL, token
 and API version. An operation or a type that is wrong is reported to
 [Sphericon](https://github.com/getsphericon/sphericon/issues), whose contract the client is generated
 from.

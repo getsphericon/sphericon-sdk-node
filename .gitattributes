@@ -1,3 +1,4 @@
 src/generated/** linguist-generated=true
+dist/** linguist-generated=true
 api.typedoc.json linguist-generated=true
 pnpm-lock.yaml linguist-generated=true

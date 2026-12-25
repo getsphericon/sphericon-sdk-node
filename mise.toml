@@ -9,7 +9,6 @@ description = "Typecheck, build and test the package"
 run = [
   "pnpm install --frozen-lockfile",
   "pnpm exec tsc",
-  # Its own step: an install with nothing to do, as after `generate`, runs no `prepare`.
   "pnpm run build",
   "pnpm exec vitest run",
   # The package as an application meets it: Node loads it by its name, TypeScript reads its types.
