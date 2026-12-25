@@ -1279,7 +1279,10 @@ export const AuditAction = {
   connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
   connectionbusiness_event_delivery_discard: 'connection.business_event_delivery_discard',
   connectionbusiness_event_delivery_acknowledge: 'connection.business_event_delivery_acknowledge',
-  connectionauthorization_update: 'connection.authorization_update',
+  connectioncreate: 'connection.create',
+  connectionupdate: 'connection.update',
+  connectiondelete: 'connection.delete',
+  connectiondiscard: 'connection.discard',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
   membershipreactivate: 'membership.reactivate',
@@ -4898,7 +4901,7 @@ export const HttpStepInputType = {
 } as const;
 
 /**
- * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.
+ * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id; a URL with another scheme, host or port asks for the header values and the signing secret again.
  */
 export interface HttpStepInput {
   /** The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its secrets. */
@@ -6056,7 +6059,8 @@ export interface LinkClicks {
 }
 
 /**
- * One Report day of an automation's results
+ * One step of an automation's results: a Report day, or in a period longer than 92 days a week from
+ * Monday, of which the first and the last may be cut by the period
  */
 export interface AutomationResultsPoint {
   /** Enrollments that began: their triggering Event occurred in it */
@@ -6072,8 +6076,10 @@ export interface AutomationResultsPoint {
   exited: number;
   /** Enrollments that ended in it on a step that failed */
   failed: number;
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
 }
 
 /**
@@ -6085,7 +6091,7 @@ export interface AutomationResults {
   current: AutomationPeriodResults;
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
-  /** The current period by Report day, oldest first, a day with nothing at zero */
+  /** The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero */
   series: AutomationResultsPoint[];
 }
 
@@ -7645,6 +7651,8 @@ export interface DestinationConfirmation {
   brand: string | null;
   /** When the person consented */
   confirmedAt: Timestamp;
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**
@@ -7713,6 +7721,8 @@ export interface StandingOptOut {
   via: OptOutVia | null;
   /** The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named */
   message: OptOutMessage | null;
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /**
@@ -7767,6 +7777,8 @@ export interface EngagementTrackingConsent {
   effective: EngagementTrackingDecision;
   /** When the consent last changed; null while none is recorded */
   updatedAt: Timestamp | null;
+  /** Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures */
+  capturedGrant: boolean;
 }
 
 /**
@@ -7831,6 +7843,8 @@ export interface ConsentHistoryEntry {
   suppressionReason: SuppressionReason | null;
   /** Who recorded an Engagement tracking consent; null on every other kind */
   trackingProvenance: EngagementTrackingProvenance | null;
+  /** Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact */
+  captured: boolean;
 }
 
 /**
@@ -7960,6 +7974,8 @@ export interface ConfirmationResource {
   brand: string | null;
   /** When the consent was recorded */
   createdAt: Timestamp;
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**
@@ -8307,6 +8323,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
+  revision: Revision;
 }
 
 /**
@@ -8944,6 +8962,8 @@ export interface ContactExportConfirmation {
   brand: string | null;
   /** Creation timestamp */
   createdAt: Timestamp;
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**
@@ -9028,6 +9048,8 @@ export interface ContactExportUnsubscribe {
   via: OptOutVia | null;
   /** Creation timestamp */
   createdAt: Timestamp;
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /**
@@ -9851,7 +9873,7 @@ export interface FirstSenderGenericConfig {
   providerId: string;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SenderValues;
 }
 
@@ -9986,7 +10008,7 @@ export interface GenericConfigInput {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SenderValues;
 }
 
@@ -10206,7 +10228,7 @@ export interface HttpActionInput {
   type: HttpActionInputType;
   /** Action id. Assigned on save; send it back on edit so the Action keeps its secrets. */
   id?: string;
-  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
+  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again. */
   url?: string;
   /**
      * Up to 5 request headers
@@ -10215,7 +10237,7 @@ export interface HttpActionInput {
   headers?: AutomationHttpHeaderInput[];
   /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
   body?: string;
-  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret. */
+  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes. */
   secret?: SigningSecret;
   /** Remove the signing secret on save */
   clearSecret?: boolean;
@@ -10889,6 +10911,8 @@ export interface UnsubscribeResource {
   sendingSource: SendingSource;
   /** Creation timestamp */
   createdAt: Timestamp;
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /**
@@ -11250,6 +11274,8 @@ export interface EmailConfirmationEventProperties {
   brand?: string;
   ip?: string;
   via?: string;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 export type EmailConfirmedHistoryEventAction = typeof EmailConfirmedHistoryEventAction[keyof typeof EmailConfirmedHistoryEventAction];
@@ -11467,6 +11493,8 @@ export const EmailEngagementTrackingDeniedHistoryEventChannel = {
 
 export interface TrackingDecisionEventProperties {
   provenance: string;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 /**
@@ -11706,6 +11734,8 @@ export interface EmailReturnEventProperties {
   via: ConsentReturnVia;
   topicId?: number;
   automationId?: number;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 /**
@@ -11897,6 +11927,8 @@ export interface EngagementTrackingConsentResource {
   createdAt: Timestamp;
   /** When the consent last changed */
   updatedAt: Timestamp;
+  /** Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures */
+  capturedGrant: boolean;
 }
 
 /**
@@ -12350,7 +12382,8 @@ export interface EventInput {
   /**
      * Generate one ID per Event and reuse it on retries to this intake in the same Workspace.
      * A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with a
-     * refund_id also matches that refund within its order, even without a clientEventId. A repeated
+     * refund_id also matches that refund within its order, even without a clientEventId. An order is cancelled
+     * once: a further Order Cancelled of it is a repeat, whatever its time. A repeated
      * financial identity must agree on the Order, action, amount, currency, any refund_id and,
      * when both send a products list, the products (a repeat without products agrees with any).
      * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
@@ -12435,7 +12468,7 @@ export interface EventPropertyList {
 }
 
 /**
- * One Event of the Event log: what happened, to whom and when. What happened never changes. An anonymous Event is linked to its Contact once the person is identified, and an Erasure of the Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses, the references and the personal properties.
+ * One Event of the Event log: what happened, to whom and when. What happened never changes. An anonymous Event is linked to its Contact once the person is identified, and an Erasure of the Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses, the references and the personal properties. A Connection records a store's order as the order Events too: `Order Completed`, `Order Updated` for a change of the purchase, `Order Refunded` for each refund and `Order Cancelled`.
  */
 export interface EventResource {
   /** Unique identifier */
@@ -12557,7 +12590,7 @@ export interface GenericConfig {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -13956,21 +13989,14 @@ export const ProviderMaturity = {
 } as const;
 
 /**
- * What a Provider serves, as the catalog groups it.
+ * What a Provider is for, as its manifest names it.
  */
-export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
-
-
-export const ProviderCategory = {
-  messaging: 'messaging',
-  sms: 'sms',
-  email: 'email',
-  chat: 'chat',
-  commerce: 'commerce',
-  crm: 'crm',
-  advertising: 'advertising',
-  eventSources: 'eventSources',
-} as const;
+export interface ProviderCategory {
+  /** Stable lowercase identifier, for example `crm`. */
+  id: string;
+  /** English name, for example `CRM`, shown when the identifier is not known. */
+  title: string;
+}
 
 /**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
@@ -15651,7 +15677,7 @@ export interface SyncRunError {
 }
 
 /**
- * What of a record the app refused.
+ * Why a record was skipped.
  */
 export type SyncRunSkipReason = typeof SyncRunSkipReason[keyof typeof SyncRunSkipReason];
 
@@ -15660,10 +15686,12 @@ export const SyncRunSkipReason = {
   email_invalid: 'email_invalid',
   phone_invalid: 'phone_invalid',
   data_invalid: 'data_invalid',
+  record_unreadable: 'record_unreadable',
+  record_unsupported: 'record_unsupported',
 } as const;
 
 /**
- * A record the app refused: its id at the service, and what of it was refused.
+ * A record a run skipped: its id at the service, empty when it has none, and why.
  */
 export interface SyncRunSkippedRecord {
   id: string;
@@ -15680,7 +15708,7 @@ export interface SyncRun {
   counts: StreamImportProgress;
   /** The last failed read: of a failed run, or of a running one that waits to try again. */
   error?: SyncRunError;
-  /** The last record of the run the app refused. The run skipped it and went on. */
+  /** The last record the run could not take. The run skipped it and went on. */
   lastSkipped?: SyncRunSkippedRecord;
 }
 
@@ -17540,6 +17568,15 @@ export type ConnectionsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type ConnectionsUpdateHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
 };
 
 export type BusinessEventDeliveriesListParams = {
