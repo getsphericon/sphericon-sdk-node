@@ -19,7 +19,7 @@ version. Your code imports it as `@sphericon/node`. It needs Node 22 or later.
 
 ## Set it up
 
-Create an API token in the workspace's **Settings → Developers** with the scopes your server needs,
+Create an API token in the workspace's **Settings → API access** with the scopes your server needs,
 such as `contacts:write` and `events:write`. Keep it on the server. Then give it to the client once,
 at startup:
 
