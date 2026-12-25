@@ -1,0 +1,9 @@
+# TypeDoc uses the legacy compiler API internally. The package itself is built with TypeScript 7.
+overrides:
+  'typedoc>typescript:peer': '-'
+packageExtensions:
+  typedoc@0.28.20:
+    dependencies:
+      typescript: 6.0.3
+allowBuilds:
+  esbuild: true

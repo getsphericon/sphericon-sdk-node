@@ -1,0 +1,16 @@
+min_version = "2026.12.11"
+
+[tools]
+node = "26.15.1"
+pnpm = "12.30.1"
+
+[tasks.test]
+description = "Typecheck, build and test the package"
+run = [
+  "pnpm install --frozen-lockfile",
+  "pnpm exec tsc",
+  "pnpm exec vitest run",
+  # The package as an application meets it: Node loads it by its name, TypeScript reads its types.
+  "node --input-type=module --eval \"import { configure, meGet } from '@sphericon/node'; configure({ token: 't' }); if (typeof meGet !== 'function') process.exit(1)\"",
+  "pnpm exec tsc --ignoreConfig --noEmit --module nodenext --types node --skipLibCheck false dist/index.d.ts",
+]

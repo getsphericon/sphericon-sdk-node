@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Generate the client from the contract of a Sphericon release: `mise run generate v0.20.2`, by default the one in OPENAPI_VERSION"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+
+version=${1:-$(cat OPENAPI_VERSION)}
+mkdir -p tmp
+curl --fail --silent --show-error --location --retry 3 --output tmp/external.openapi.json \
+  "https://raw.githubusercontent.com/getsphericon/sphericon/$version/openapi/external.openapi.json"
+
+pnpm install --frozen-lockfile --ignore-scripts
+rm -rf src/generated
+pnpm exec orval --config orval.config.ts
+# The reference of the functions and types, which the documentation site renders.
+pnpm exec typedoc
+
+echo "$version" > OPENAPI_VERSION
+VERSION=$version perl -pi -e 's/(Generated from Sphericon )v\S+(?=\.$)/$1$ENV{VERSION}/' README.md

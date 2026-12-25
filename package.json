@@ -1,0 +1,40 @@
+{
+  "name": "@sphericon/node",
+  "version": "0.1.0",
+  "description": "Client of the Sphericon API for Node servers",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getsphericon/sphericon-sdk-node.git"
+  },
+  "homepage": "https://getsphericon.com/docs/sdk/node/",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "prepare": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "orval": "8.55.0",
+    "typedoc": "0.28.20",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
