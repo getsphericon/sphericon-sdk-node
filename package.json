@@ -1,6 +1,6 @@
 {
   "name": "@sphericon/node",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Client of the Sphericon API for Node servers",
   "license": "MIT",
   "type": "module",
