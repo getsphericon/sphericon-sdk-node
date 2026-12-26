@@ -1419,7 +1419,7 @@ export const AuditAction = {
 } as const;
 
 /**
- * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
  * spreads them and names one more
  */
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
@@ -6884,7 +6884,7 @@ export interface BrandKitResource {
   buttonTextColor: string;
   /** Corner radius of a button in pixels, 0 to 32 */
   buttonRadius: number;
-  /** The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none */
+  /** The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country's layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none */
   footer: EmailBlock[];
   /** The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save */
   footerWarnings: LintFinding[];
@@ -6912,7 +6912,7 @@ export interface BroadcastDue {
 
 /**
  * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
- * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside
  * the figures of its own (ADR 0210).
  */
 export interface BroadcastFigures {
@@ -17319,7 +17319,7 @@ export type AuditEntriesListParams = {
   /** Only entries strictly before this time */
   to?: AuditFilterToParameter;
   /**
-   * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+   * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
    * spreads them and names one more
    */
   actorKind?: AuditFilterActorKindParameter;

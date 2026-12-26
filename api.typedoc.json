@@ -16272,7 +16272,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " and "
+								"text": " and the Postal address, "
 							},
 							{
 								"kind": "code",
@@ -16280,7 +16280,15 @@
 							},
 							{
 								"kind": "text",
-								"text": " as variables. The default footer while the Workspace has set none"
+								"text": " in its country's layout or "
+							},
+							{
+								"kind": "code",
+								"text": "`{{ postal_address_line }}`"
+							},
+							{
+								"kind": "text",
+								"text": " on one line, as variables. The default footer while the Workspace has set none"
 							}
 						]
 					},
@@ -16616,7 +16624,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside\nthe figures of its own (ADR 0210)."
+						"text": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside\nthe figures of its own (ADR 0210)."
 					}
 				]
 			},
@@ -101492,7 +101500,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
+						"text": "Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more"
 					}
 				]
 			},
@@ -101635,7 +101643,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
+								"text": "Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more"
 							}
 						]
 					},
