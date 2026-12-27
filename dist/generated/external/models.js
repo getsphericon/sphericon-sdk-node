@@ -11,6 +11,11 @@ export const AbuseMetric = {
     complaint: 'complaint',
     bounce: 'bounce',
 };
+export const CallbackSetup = {
+    registered: 'registered',
+    manual: 'manual',
+    none: 'none',
+};
 export const AnalyticsEmailRowChannel = {
     email: 'email',
 };
@@ -23,10 +28,19 @@ export const AnalyticsSmsRowChannel = {
 export const AnalyticsTelegramRowChannel = {
     telegram: 'telegram',
 };
+export const AnalyticsWhatsAppRowChannel = {
+    whatsapp: 'whatsapp',
+};
 export const AnalyticsInterval = {
     day: 'day',
     week: 'week',
     month: 'month',
+};
+export const AnalyticsResultChannelName = {
+    email: 'email',
+    telegram: 'telegram',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const ApiTokenScope = {
     'analytics:read': 'analytics:read',
@@ -41,6 +55,8 @@ export const ApiTokenScope = {
     'segments:write': 'segments:write',
     'topics:read': 'topics:read',
     'topics:write': 'topics:write',
+    'results:read': 'results:read',
+    'results:write': 'results:write',
     'broadcasts:read': 'broadcasts:read',
     'broadcasts:write': 'broadcasts:write',
     'automations:read': 'automations:read',
@@ -100,6 +116,7 @@ export const BroadcastChannel = {
     email: 'email',
     telegram: 'telegram',
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const AttentionConnectionObjectType = {
     connection: 'connection',
@@ -115,6 +132,7 @@ export const AttentionKind = {
     sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
     connectionProviderStopped: 'connectionProviderStopped',
     connectionProviderRefused: 'connectionProviderRefused',
+    integrationProviderRefused: 'integrationProviderRefused',
     connectionSettingsUnusable: 'connectionSettingsUnusable',
     connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
     connectionTopicNotOffered: 'connectionTopicNotOffered',
@@ -132,6 +150,7 @@ export const AttentionKind = {
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
+    integrationNumberlessMessages: 'integrationNumberlessMessages',
     postalAddressMissing: 'postalAddressMissing',
     consentStatementMissing: 'consentStatementMissing',
     notifyCapReached: 'notifyCapReached',
@@ -171,6 +190,7 @@ export const HoldReason = {
     provider_stopped: 'provider_stopped',
     provider_refused: 'provider_refused',
     settings_unusable: 'settings_unusable',
+    template_unavailable: 'template_unavailable',
     high_bounces: 'high_bounces',
     content_refused: 'content_refused',
 };
@@ -206,6 +226,7 @@ export const AttentionWebhookKind = {
     sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
     connectionProviderStopped: 'connectionProviderStopped',
     connectionProviderRefused: 'connectionProviderRefused',
+    integrationProviderRefused: 'integrationProviderRefused',
     connectionSettingsUnusable: 'connectionSettingsUnusable',
     connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
     connectionTopicNotOffered: 'connectionTopicNotOffered',
@@ -223,6 +244,7 @@ export const AttentionWebhookKind = {
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
+    integrationNumberlessMessages: 'integrationNumberlessMessages',
     postalAddressMissing: 'postalAddressMissing',
     consentStatementMissing: 'consentStatementMissing',
     notifyCapReached: 'notifyCapReached',
@@ -416,6 +438,9 @@ export const AuditAction = {
     webhook_endpointcreate: 'webhook_endpoint.create',
     webhook_endpointupdate: 'webhook_endpoint.update',
     webhook_endpointdelete: 'webhook_endpoint.delete',
+    workspace_resultcreate: 'workspace_result.create',
+    workspace_resultupdate: 'workspace_result.update',
+    workspace_resultdelete: 'workspace_result.delete',
 };
 export const AuditActorKind = {
     user: 'user',
@@ -449,6 +474,15 @@ export const AutomationSmsFiguresChannel = {
 };
 export const AutomationTelegramFiguresChannel = {
     telegram: 'telegram',
+};
+export const AutomationWhatsAppFiguresChannel = {
+    whatsapp: 'whatsapp',
+};
+export const ChannelStateChannel = {
+    email: 'email',
+    telegram: 'telegram',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const AutomationCompletedHistoryEventAction = {
     automationcompleted: 'automation.completed',
@@ -499,6 +533,12 @@ export const AutomationExitAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -508,11 +548,6 @@ export const AutomationExitAction = {
 };
 export const AutomationExitSystemSelectionKind = {
     system: 'system',
-};
-export const ChannelStateChannel = {
-    email: 'email',
-    sms: 'sms',
-    telegram: 'telegram',
 };
 export const CustomerEventSelectionKind = {
     customer: 'customer',
@@ -656,6 +691,12 @@ export const AutomationGoalAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -686,6 +727,14 @@ export const TelegramStepType = {
 };
 export const SmsStepType = {
     sms: 'sms',
+};
+export const WhatsAppStepType = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsAppMediaKind = {
+    image: 'image',
+    video: 'video',
+    document: 'document',
 };
 export const WaitStepType = {
     wait: 'wait',
@@ -772,8 +821,9 @@ export const EngagementTrackingLeafKind = {
 };
 export const EngagementTrackingChannel = {
     email: 'email',
-    sms: 'sms',
     telegram: 'telegram',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const EngagementTrackingStateTestKind = {
     text: 'text',
@@ -831,6 +881,14 @@ export const CountSystemEventAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappread: 'whatsapp.read',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappresubscribed: 'whatsapp.resubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -925,6 +983,12 @@ export const AutomationWaitAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -976,6 +1040,9 @@ export const TelegramStepInputType = {
 };
 export const SmsStepInputType = {
     sms: 'sms',
+};
+export const WhatsAppStepInputType = {
+    whatsapp: 'whatsapp',
 };
 export const WaitStepInputType = {
     wait: 'wait',
@@ -1174,6 +1241,12 @@ export const AutomationStartAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -1202,6 +1275,7 @@ export const AutomationStepKind = {
     email: 'email',
     telegram: 'telegram',
     sms: 'sms',
+    whatsapp: 'whatsapp',
     wait: 'wait',
     wait_until: 'wait_until',
     end: 'end',
@@ -1329,11 +1403,6 @@ export const BusinessOperationOutcome = {
     failed: 'failed',
     discarded: 'discarded',
 };
-export const CallbackSetup = {
-    registered: 'registered',
-    manual: 'manual',
-    none: 'none',
-};
 export const CapturedMessageSurface = {
     broadcast: 'broadcast',
     automation: 'automation',
@@ -1410,6 +1479,7 @@ export const ConsentChannel = {
     email: 'email',
     telegram: 'telegram',
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const ConfirmationRequestOutcome = {
     sent: 'sent',
@@ -1433,6 +1503,7 @@ export const ProviderCapability = {
     hookSetup: 'hookSetup',
     telegramBot: 'telegramBot',
     emailSend: 'emailSend',
+    whatsappSend: 'whatsappSend',
 };
 export const ConnectionHookState = {
     setupRequired: 'setupRequired',
@@ -1445,8 +1516,9 @@ export const SenderWarningCode = {
 };
 export const IntegrationChannel = {
     email: 'email',
-    sms: 'sms',
     telegram: 'telegram',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const ProviderLimitSource = {
     manual: 'manual',
@@ -1495,10 +1567,12 @@ export const UsedByKind = {
     enrollment: 'enrollment',
     onsiteForm: 'onsiteForm',
     adAudience: 'adAudience',
+    workspaceResult: 'workspaceResult',
 };
 export const ContactBatchWarning = {
     disposable_email: 'disposable_email',
     role_email: 'role_email',
+    email_typo: 'email_typo',
     consent_time_in_future: 'consent_time_in_future',
     keys_name_two_contacts: 'keys_name_two_contacts',
     phone_consent_not_carried: 'phone_consent_not_carried',
@@ -1572,6 +1646,7 @@ export const ContactOptOutsCarriedHistoryEventAction = {
 export const ContactOptOutsCarriedHistoryEventChannel = {
     email: 'email',
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const ContactOptOutsCarriedWebhookEventType = {
     contactopt_outs_carried: 'contact.opt_outs_carried',
@@ -1591,7 +1666,7 @@ export const ContactUntaggedWebhookEventType = {
 export const FirstSenderGenericConfigKind = {
     generic: 'generic',
 };
-export const EmailBroadcastContentInputChannel = {
+export const EmailBroadcastVariantInputChannel = {
     email: 'email',
 };
 export const GenericConfigInputKind = {
@@ -1624,6 +1699,14 @@ export const RuleTriggerAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappread: 'whatsapp.read',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappresubscribed: 'whatsapp.resubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -1662,15 +1745,16 @@ export const RecordOptOutActionInputType = {
 export const SegmentConditionInputKind = {
     group: 'group',
 };
-export const SmsBroadcastContentInputChannel = {
+export const SmsBroadcastVariantInputChannel = {
     sms: 'sms',
 };
 export const SuppressionChannel = {
     email: 'email',
     telegram: 'telegram',
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
-export const TelegramBroadcastContentInputChannel = {
+export const TelegramBroadcastVariantInputChannel = {
     telegram: 'telegram',
 };
 export const TemplatePurpose = {
@@ -1716,6 +1800,14 @@ export const SystemEventAction = {
     smsreceived: 'sms.received',
     smsconfirmed: 'sms.confirmed',
     smsunsubscribed: 'sms.unsubscribed',
+    whatsappreceived: 'whatsapp.received',
+    whatsappread: 'whatsapp.read',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+    whatsappresubscribed: 'whatsapp.resubscribed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
     emailengagement_tracking_granted: 'email.engagement_tracking_granted',
     emailengagement_tracking_denied: 'email.engagement_tracking_denied',
     smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -1742,6 +1834,37 @@ export const WebhookOperationalAction = {
     needs_attentionresolved: 'needs_attention.resolved',
     suppressionadded: 'suppression.added',
     suppressionlifted: 'suppression.lifted',
+};
+export const WhatsAppBroadcastVariantInputChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WorkspaceResultSystemSelectionInputKind = {
+    system: 'system',
+};
+export const WorkspaceResultAction = {
+    onsite_formclicked: 'onsite_form.clicked',
+    onsite_formsubmitted: 'onsite_form.submitted',
+    contactcreated: 'contact.created',
+    emailconfirmed: 'email.confirmed',
+    contacttagged: 'contact.tagged',
+    contactuntagged: 'contact.untagged',
+    contactfield_changed: 'contact.field_changed',
+    automationenrolled: 'automation.enrolled',
+    automationcompleted: 'automation.completed',
+    automationgoal_reached: 'automation.goal_reached',
+    automationexited: 'automation.exited',
+    telegrambound: 'telegram.bound',
+    smsconfirmed: 'sms.confirmed',
+    whatsappconfirmed: 'whatsapp.confirmed',
+    whatsappnumber_changed: 'whatsapp.number_changed',
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
+    emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+    emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+    smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+    smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+    telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+    telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
 };
 export const CustomFieldType = {
     string: 'string',
@@ -1781,10 +1904,10 @@ export const MessageSurface = {
     test: 'test',
     preference: 'preference',
 };
-export const EmailBroadcastContentChannel = {
+export const EmailBroadcastResourceChannel = {
     email: 'email',
 };
-export const EmailBroadcastResourceChannel = {
+export const EmailBroadcastVariantChannel = {
     email: 'email',
 };
 export const EmailComplainedHistoryEventAction = {
@@ -1957,8 +2080,9 @@ export const EventResultStatus = {
 };
 export const FrequencyCapChannel = {
     email: 'email',
-    sms: 'sms',
     telegram: 'telegram',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const GenericConfigKind = {
     generic: 'generic',
@@ -1976,6 +2100,8 @@ export const GrantableScope = {
     'segments:write': 'segments:write',
     'topics:read': 'topics:read',
     'topics:write': 'topics:write',
+    'results:read': 'results:read',
+    'results:write': 'results:write',
     'broadcasts:read': 'broadcasts:read',
     'broadcasts:write': 'broadcasts:write',
     'automations:read': 'automations:read',
@@ -2026,6 +2152,7 @@ export const MessageDeliveredHistoryEventAction = {
 export const MessageDeliveryChannel = {
     email: 'email',
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const MessageDeliveredWebhookEventType = {
     messagedelivered: 'message.delivered',
@@ -2094,6 +2221,7 @@ export const MessageUndeliveredHistoryEventAction = {
 };
 export const MessageUndeliveredHistoryEventChannel = {
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const MessageUndeliveredWebhookEventType = {
     messageundelivered: 'message.undelivered',
@@ -2167,6 +2295,7 @@ export const Permission = {
     'join_domains:manage': 'join_domains:manage',
     'tracking_domains:manage': 'tracking_domains:manage',
     'onsite_forms:publish': 'onsite_forms:publish',
+    'results:manage': 'results:manage',
     'holds:resolve': 'holds:resolve',
     'account_link:open': 'account_link:open',
     'workspace:delete': 'workspace:delete',
@@ -2215,12 +2344,16 @@ export const ReservedActionPrefix = {
     automation: 'automation.',
     telegram: 'telegram.',
     sms: 'sms.',
+    whatsapp: 'whatsapp.',
     message: 'message.',
     onsite_form: 'onsite_form.',
     audit: 'audit.',
     needs_attention: 'needs_attention.',
     suppression: 'suppression.',
     instance_activity: 'instance_activity.',
+};
+export const WorkspaceResultSystemSelectionKind = {
+    system: 'system',
 };
 export const SetFieldActionType = {
     set_field: 'set_field',
@@ -2283,6 +2416,7 @@ export const SendingDomainEnvelopeState = {
 };
 export const SendingWindowChannel = {
     sms: 'sms',
+    whatsapp: 'whatsapp',
 };
 export const SetupScope = {
     'contacts:import': 'contacts:import',
@@ -2301,10 +2435,10 @@ export const SkippedEntryReason = {
     missed: 'missed',
     send_locked: 'send_locked',
 };
-export const SmsBroadcastContentChannel = {
+export const SmsBroadcastResourceChannel = {
     sms: 'sms',
 };
-export const SmsBroadcastResourceChannel = {
+export const SmsBroadcastVariantChannel = {
     sms: 'sms',
 };
 export const SmsConfirmedHistoryEventAction = {
@@ -2448,13 +2582,61 @@ export const TelegramEngagementTrackingDeniedHistoryEventAction = {
 export const TelegramEngagementTrackingDeniedHistoryEventChannel = {
     telegram: 'telegram',
 };
+export const WhatsappReceivedHistoryEventAction = {
+    whatsappreceived: 'whatsapp.received',
+};
+export const WhatsappReceivedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappReadHistoryEventAction = {
+    whatsappread: 'whatsapp.read',
+};
+export const WhatsappReadHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappConfirmedHistoryEventAction = {
+    whatsappconfirmed: 'whatsapp.confirmed',
+};
+export const WhatsappConfirmedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappUnsubscribedHistoryEventAction = {
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+};
+export const WhatsappUnsubscribedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappResubscribedHistoryEventAction = {
+    whatsappresubscribed: 'whatsapp.resubscribed',
+};
+export const WhatsappResubscribedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappNumberChangedHistoryEventAction = {
+    whatsappnumber_changed: 'whatsapp.number_changed',
+};
+export const WhatsappNumberChangedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappEngagementTrackingGrantedHistoryEventAction = {
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+};
+export const WhatsappEngagementTrackingGrantedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsappEngagementTrackingDeniedHistoryEventAction = {
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
+};
+export const WhatsappEngagementTrackingDeniedHistoryEventChannel = {
+    whatsapp: 'whatsapp',
+};
 export const TelegramBoundWebhookEventType = {
     telegrambound: 'telegram.bound',
 };
-export const TelegramBroadcastContentChannel = {
+export const TelegramBroadcastResourceChannel = {
     telegram: 'telegram',
 };
-export const TelegramBroadcastResourceChannel = {
+export const TelegramBroadcastVariantChannel = {
     telegram: 'telegram',
 };
 export const TelegramEngagementTrackingDeniedWebhookEventType = {
@@ -2506,6 +2688,18 @@ export const TrackingDomainServingState = {
 export const TrackingReason = {
     host_taken: 'host_taken',
 };
+export const UpdateEmailBroadcastVariantInputChannel = {
+    email: 'email',
+};
+export const UpdateSmsBroadcastVariantInputChannel = {
+    sms: 'sms',
+};
+export const UpdateTelegramBroadcastVariantInputChannel = {
+    telegram: 'telegram',
+};
+export const UpdateWhatsAppBroadcastVariantInputChannel = {
+    whatsapp: 'whatsapp',
+};
 export const Versions = {
     '100': '1.0.0',
 };
@@ -2528,4 +2722,40 @@ export const WebhookDisabledReason = {
     owner: 'owner',
     gone: 'gone',
     persistent_failure: 'persistent_failure',
+};
+export const WhatsappConfirmedWebhookEventType = {
+    whatsappconfirmed: 'whatsapp.confirmed',
+};
+export const WhatsappUnsubscribedWebhookEventType = {
+    whatsappunsubscribed: 'whatsapp.unsubscribed',
+};
+export const WhatsappReceivedWebhookEventType = {
+    whatsappreceived: 'whatsapp.received',
+};
+export const WhatsappReadWebhookEventType = {
+    whatsappread: 'whatsapp.read',
+};
+export const WhatsappResubscribedWebhookEventType = {
+    whatsappresubscribed: 'whatsapp.resubscribed',
+};
+export const WhatsappNumberChangedWebhookEventType = {
+    whatsappnumber_changed: 'whatsapp.number_changed',
+};
+export const WhatsappEngagementTrackingGrantedWebhookEventType = {
+    whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+};
+export const WhatsappEngagementTrackingDeniedWebhookEventType = {
+    whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
+};
+export const WhatsAppBroadcastResourceChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsAppBroadcastVariantChannel = {
+    whatsapp: 'whatsapp',
+};
+export const WhatsAppButtonKind = {
+    url: 'url',
+    phone_number: 'phone_number',
+    quick_reply: 'quick_reply',
+    other: 'other',
 };

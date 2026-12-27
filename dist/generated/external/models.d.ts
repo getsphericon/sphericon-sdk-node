@@ -69,6 +69,25 @@ export interface AbuseWarning {
        */
     total: number;
 }
+/**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
+export declare const CallbackSetup: {
+    readonly registered: 'registered';
+    readonly manual: 'manual';
+    readonly none: 'none';
+};
+/**
+ * How the callbacks a Provider sends only to the account's address reach the app (ADR 0309).
+ */
+export interface AccountCallback {
+    setup: CallbackSetup;
+    /** The address to paste into the Provider; present only while `setup` is `manual`. */
+    url?: string;
+    /** The verify token to paste beside it; present only while `setup` is `manual`. */
+    verifyToken?: string;
+}
 export type AnalyticsEmailRowChannel = typeof AnalyticsEmailRowChannel[keyof typeof AnalyticsEmailRowChannel];
 export declare const AnalyticsEmailRowChannel: {
     readonly email: 'email';
@@ -79,6 +98,14 @@ export declare const AnalyticsEmailRowChannel: {
  * @pattern ^[A-Z]{3}$
  */
 export type CurrencyCode = string;
+/**
+ * An exact amount of money: a decimal in the main unit of its currency, with all the places ISO 4217
+ * gives that currency, such as `1234.00` for USD and `1234` for JPY. It is a string, so no parser
+ * reads it as a binary float; the currency is in the same response. Negative when refunds outweigh
+ * sales.
+ * @pattern ^-?\d+(\.\d+)?$
+ */
+export type MoneyAmount = string;
 export type Timestamp = string;
 /**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
@@ -92,11 +119,11 @@ export type Timestamp = string;
 export interface RevenuePerRecipient {
     /** The Reporting currency, null until the first order or an owner or admin sets it */
     reportingCurrency: CurrencyCode | null;
-    /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
-    amount: number;
+    /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included */
+    amount: MoneyAmount;
     /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
     trackedMessages: number;
-    /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+    /** `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message */
     value: number | null;
     /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
     creditClosesAt: Timestamp | null;
@@ -272,10 +299,61 @@ export interface AnalyticsTelegramRow {
     /** The period by `interval`, oldest first; absent without `interval` */
     series?: AnalyticsTelegramFigures[];
 }
+export type AnalyticsWhatsAppRowChannel = typeof AnalyticsWhatsAppRowChannel[keyof typeof AnalyticsWhatsAppRowChannel];
+export declare const AnalyticsWhatsAppRowChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * WhatsApp over some Report days. A read is no open.
+ */
+export interface AnalyticsWhatsAppFigures {
+    /** The first Report day, `YYYY-MM-DD` */
+    from: string;
+    /** The last Report day, included */
+    to: string;
+    /** Messages sent */
+    sent: number;
+    /** `sent` by what asked for it */
+    surfaces: AnalyticsSurfaces;
+    /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+    unconfirmed: number;
+    cohort: AnalyticsClickCohort;
+    /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+    subscribed: number;
+    /** Times a person unsubscribed on the Channel */
+    unsubscribed: number;
+    /** Of the messages sent, those delivered, a read one with no delivery report among them */
+    delivered: number;
+    /** Of the messages sent, those read; read receipts can be off, so the rest are not known unread */
+    read: number;
+    /** Of the messages sent, those reported undelivered */
+    undelivered: number;
+    /** Undelivered ÷ sent (0–1) */
+    undeliveredRate: number;
+    /** Messages that failed to send, of the day their send was taken up */
+    failed: number;
+    /** Messages skipped at send time, of the day their send was taken up */
+    skipped: number;
+    /** Messages received from people on those days */
+    received: number;
+}
+export interface AnalyticsWhatsAppRow {
+    channel: AnalyticsWhatsAppRowChannel;
+    /** Contacts a marketing Broadcast on the Channel would reach now */
+    reachable: number;
+    /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+    revenuePerRecipient: RevenuePerRecipient;
+    /** The same of the messages sent in the period before */
+    previousRevenuePerRecipient: RevenuePerRecipient;
+    current: AnalyticsWhatsAppFigures;
+    previous: AnalyticsWhatsAppFigures;
+    /** The period by `interval`, oldest first; absent without `interval` */
+    series?: AnalyticsWhatsAppFigures[];
+}
 /**
  * One Channel's results, with the figures that Channel has
  */
-export type AnalyticsChannel = AnalyticsEmailRow | AnalyticsSmsRow | AnalyticsTelegramRow;
+export type AnalyticsChannel = AnalyticsEmailRow | AnalyticsSmsRow | AnalyticsTelegramRow | AnalyticsWhatsAppRow;
 /**
  * What every Channel has over some Report days. `sent`, `surfaces`, `unconfirmed` and `cohort` are of
  * the messages sent on those days, whenever they were clicked, so a recent period's rates still grow;
@@ -339,8 +417,8 @@ export declare const AnalyticsInterval: {
     readonly month: 'month';
 };
 /**
- * The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the
- * Reporting currency (cents for USD). Each sale, refund and cancellation counts on the day it
+ * The revenue of the Orders the Workspace sent, over some Report days, in the Reporting
+ * currency. Each sale, refund and cancellation counts on the day it
  * happened. Orders in another currency are in no figure.
  */
 export interface AnalyticsRevenueFigures {
@@ -349,9 +427,9 @@ export interface AnalyticsRevenueFigures {
     /** The last Report day, included */
     to: string;
     /** Net revenue of every Order, whether or not a message led to it */
-    revenue: number;
+    revenue: MoneyAmount;
     /** The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message */
-    attributedRevenue: number;
+    attributedRevenue: MoneyAmount;
     /** Orders completed */
     orders: number;
     /** The part of `orders` credited to a Broadcast or an Automation */
@@ -369,6 +447,78 @@ export interface AnalyticsRevenue {
     series?: AnalyticsRevenueFigures[];
 }
 /**
+ * An id: a decimal string
+ * @pattern ^[1-9][0-9]{0,17}$
+ */
+export type EntityId = string;
+/**
+ * Surrounding spaces are trimmed; a name empty then is refused (400)
+ * @maxLength 100
+ */
+export type Name = string;
+/**
+ * The Events of one Result over some Report days: a count is by the day of the Event
+ */
+export interface AnalyticsResultCounts {
+    /** The first Report day, `YYYY-MM-DD` */
+    from: string;
+    /** The last Report day, included */
+    to: string;
+    /** Events that matched the Result, credited to a message or not */
+    total: number;
+    /** Those of them that followed a click of a message */
+    credited: number;
+}
+/**
+ * A Channel a Result's figures are split by
+ */
+export type AnalyticsResultChannelName = typeof AnalyticsResultChannelName[keyof typeof AnalyticsResultChannelName];
+export declare const AnalyticsResultChannelName: {
+    readonly email: 'email';
+    readonly telegram: 'telegram';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * A report's figure of one Result over its messages (ADR 0404)
+ */
+export interface WorkspaceResultFigure {
+    /** Credited Events */
+    count: number;
+    /** Share of tracked messages with one (0-1) */
+    rate: number;
+    /** Share of the past credited, while partial */
+    counting: number | null;
+}
+/**
+ * What one Channel's messages led to. The count is by the day of the Event, the rate is of the
+ * tracked messages sent on those days, whenever the Event came: do not divide one by the other.
+ */
+export interface AnalyticsResultChannel {
+    channel: AnalyticsResultChannelName;
+    /** Tracked messages sent in the period: the rate's denominator */
+    tracked: number;
+    previousTracked: number;
+    current: WorkspaceResultFigure;
+    previous: WorkspaceResultFigure;
+}
+/**
+ * One Result of the Workspace's list. A credit says which message was clicked before the Event,
+ * not that it caused it.
+ */
+export interface AnalyticsResult {
+    resultId: EntityId;
+    name: Name;
+    /** Share of the past credited, while partial */
+    counting: number | null;
+    current: AnalyticsResultCounts;
+    previous: AnalyticsResultCounts;
+    /** The period by `interval`, oldest first; absent without `interval` */
+    series?: AnalyticsResultCounts[];
+    /** Their credited counts add up to `credited` */
+    channels: AnalyticsResultChannel[];
+}
+/**
  * The results of the whole Workspace over a period and over the one before it (ADR 0370)
  */
 export interface AnalyticsOverviewResource {
@@ -382,6 +532,8 @@ export interface AnalyticsOverviewResource {
     revenue: AnalyticsRevenue;
     /** A row for each Channel the Workspace can send on, or sent on in either period */
     channels: AnalyticsChannel[];
+    /** The Result asked for by `resultId`, else the first of the list; null while the list is empty */
+    result: AnalyticsResult | null;
 }
 /**
  * The headers every success response of /api declares, whoever writes them: the rate limit and the
@@ -390,11 +542,6 @@ export interface AnalyticsOverviewResource {
 export interface ApiResponseHeaders {
     [key: string]: unknown;
 }
-/**
- * An id: a decimal string
- * @pattern ^[1-9][0-9]{0,17}$
- */
-export type EntityId = string;
 /**
  * Every API token scope: the one vocabulary of the external API
  */
@@ -412,6 +559,8 @@ export declare const ApiTokenScope: {
     readonly 'segments:write': 'segments:write';
     readonly 'topics:read': 'topics:read';
     readonly 'topics:write': 'topics:write';
+    readonly 'results:read': 'results:read';
+    readonly 'results:write': 'results:write';
     readonly 'broadcasts:read': 'broadcasts:read';
     readonly 'broadcasts:write': 'broadcasts:write';
     readonly 'automations:read': 'automations:read';
@@ -525,11 +674,6 @@ export interface ApplyTagActionInput {
     tag: string;
 }
 /**
- * At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
- * @maxLength 100
- */
-export type Name = string;
-/**
  * Request body for applying a tag to a contact
  */
 export interface ApplyTagInput {
@@ -607,6 +751,7 @@ export declare const BroadcastChannel: {
     readonly email: 'email';
     readonly telegram: 'telegram';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * A Broadcast that needs attention.
@@ -676,6 +821,7 @@ export declare const AttentionKind: {
     readonly sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken';
     readonly connectionProviderStopped: 'connectionProviderStopped';
     readonly connectionProviderRefused: 'connectionProviderRefused';
+    readonly integrationProviderRefused: 'integrationProviderRefused';
     readonly connectionSettingsUnusable: 'connectionSettingsUnusable';
     readonly connectionImportStreamNotOffered: 'connectionImportStreamNotOffered';
     readonly connectionTopicNotOffered: 'connectionTopicNotOffered';
@@ -693,6 +839,7 @@ export declare const AttentionKind: {
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
+    readonly integrationNumberlessMessages: 'integrationNumberlessMessages';
     readonly postalAddressMissing: 'postalAddressMissing';
     readonly consentStatementMissing: 'consentStatementMissing';
     readonly notifyCapReached: 'notifyCapReached';
@@ -776,6 +923,7 @@ export declare const HoldReason: {
     readonly provider_stopped: 'provider_stopped';
     readonly provider_refused: 'provider_refused';
     readonly settings_unusable: 'settings_unusable';
+    readonly template_unavailable: 'template_unavailable';
     readonly high_bounces: 'high_bounces';
     readonly content_refused: 'content_refused';
 };
@@ -926,6 +1074,7 @@ export declare const AttentionWebhookKind: {
     readonly sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken';
     readonly connectionProviderStopped: 'connectionProviderStopped';
     readonly connectionProviderRefused: 'connectionProviderRefused';
+    readonly integrationProviderRefused: 'integrationProviderRefused';
     readonly connectionSettingsUnusable: 'connectionSettingsUnusable';
     readonly connectionImportStreamNotOffered: 'connectionImportStreamNotOffered';
     readonly connectionTopicNotOffered: 'connectionTopicNotOffered';
@@ -943,6 +1092,7 @@ export declare const AttentionWebhookKind: {
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
+    readonly integrationNumberlessMessages: 'integrationNumberlessMessages';
     readonly postalAddressMissing: 'postalAddressMissing';
     readonly consentStatementMissing: 'consentStatementMissing';
     readonly notifyCapReached: 'notifyCapReached';
@@ -1235,6 +1385,9 @@ export declare const AuditAction: {
     readonly webhook_endpointcreate: 'webhook_endpoint.create';
     readonly webhook_endpointupdate: 'webhook_endpoint.update';
     readonly webhook_endpointdelete: 'webhook_endpoint.delete';
+    readonly workspace_resultcreate: 'workspace_result.create';
+    readonly workspace_resultupdate: 'workspace_result.update';
+    readonly workspace_resultdelete: 'workspace_result.delete';
 };
 /**
  * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
@@ -1513,10 +1666,52 @@ export interface AutomationTelegramFigures {
     unsubscribed: number;
     channel: AutomationTelegramFiguresChannel;
 }
+export type AutomationWhatsAppFiguresChannel = typeof AutomationWhatsAppFiguresChannel[keyof typeof AutomationWhatsAppFiguresChannel];
+export declare const AutomationWhatsAppFiguresChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * WhatsApp delivery and engagement for this Automation.
+ */
+export interface AutomationWhatsAppFigures {
+    /** Human click Events on this Channel, including repeated clicks. */
+    clicks: number;
+    /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+    unsubscribed: number;
+    channel: AutomationWhatsAppFiguresChannel;
+    /** Outbound messages with a delivery stamp, or read with no delivery report. */
+    delivered: number;
+    /** Outbound messages the person read; read receipts can be off, so no read does not mean unread. */
+    read: number;
+    /** Outbound messages with an undelivered stamp. */
+    undelivered: number;
+}
 /**
  * One Channel's delivery and engagement figures.
  */
-export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures;
+export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures | AutomationWhatsAppFigures;
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
+export declare const ChannelStateChannel: {
+    readonly email: 'email';
+    readonly telegram: 'telegram';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * One Result's figure over one Channel's messages
+ */
+export interface AutomationChannelResult {
+    channel: ChannelStateChannel;
+    /** Credited Events */
+    count: number;
+    /** Share of tracked messages with one (0-1) */
+    rate: number;
+    /** Share of the past credited, while partial */
+    counting: number | null;
+}
 export type AutomationCompletedHistoryEventAction = typeof AutomationCompletedHistoryEventAction[keyof typeof AutomationCompletedHistoryEventAction];
 export declare const AutomationCompletedHistoryEventAction: {
     readonly automationcompleted: 'automation.completed';
@@ -1780,6 +1975,12 @@ export declare const AutomationExitAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -1790,15 +1991,6 @@ export declare const AutomationExitAction: {
 export type AutomationExitSystemSelectionKind = typeof AutomationExitSystemSelectionKind[keyof typeof AutomationExitSystemSelectionKind];
 export declare const AutomationExitSystemSelectionKind: {
     readonly system: 'system';
-};
-/**
- * A Channel a Contact has a Channel state on
- */
-export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
-export declare const ChannelStateChannel: {
-    readonly email: 'email';
-    readonly sms: 'sms';
-    readonly telegram: 'telegram';
 };
 export interface AutomationExitSystemSelection {
     kind: AutomationExitSystemSelectionKind;
@@ -2382,6 +2574,12 @@ export declare const AutomationGoalAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -2706,6 +2904,81 @@ export interface SmsStep {
     /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
     linkTracking: boolean;
     /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
+    integrationId: EntityId | null;
+}
+export type WhatsAppStepType = typeof WhatsAppStepType[keyof typeof WhatsAppStepType];
+export declare const WhatsAppStepType: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The value of one variable, as stored
+ */
+export interface StoredWhatsAppVariable {
+    /** What stands between the braces in the template's text, such as `1` or `first_name` */
+    placeholder: string;
+    /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+    parameterName: string;
+    /** A Liquid expression the value is rendered from */
+    value: string;
+}
+/**
+ * The kind of file a template's media header carries
+ */
+export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
+export declare const WhatsAppMediaKind: {
+    readonly image: 'image';
+    readonly video: 'video';
+    readonly document: 'document';
+};
+/**
+ * The file of a media header, as stored
+ */
+export interface StoredWhatsAppHeaderMedia {
+    /** The kind of the file, as the template's header takes it */
+    kind: WhatsAppMediaKind;
+    /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+    url: string;
+}
+/**
+ * The suffix of one URL button, as stored
+ */
+export interface StoredWhatsAppButtonValue {
+    /** The button's place among the template's buttons, from 0 */
+    index: number;
+    /** The name of the URL's variable, empty for a numbered one */
+    parameterName: string;
+    /** The button's URL as the template list gives it, with its variable */
+    url: string;
+    /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+    suffix: string;
+}
+/**
+ * A WhatsApp message as a Broadcast keeps it: its template and the values it takes
+ */
+export interface StoredWhatsAppContent {
+    /** The template's name */
+    templateName: string;
+    /** The template's language code, such as `en_US` */
+    templateLanguage: string;
+    /** The body's variables, in the template's order */
+    body: StoredWhatsAppVariable[];
+    /** The text header's variable, omitted when the header has none */
+    headerText?: StoredWhatsAppVariable;
+    /** The file of a media header, omitted when the template has none */
+    headerMedia?: StoredWhatsAppHeaderMedia;
+    /** The suffixes of the URL buttons that take one */
+    buttons: StoredWhatsAppButtonValue[];
+}
+/**
+ * A Step that sends a WhatsApp message through the Integration it names
+ */
+export interface WhatsAppStep {
+    /** The Step's id */
+    id: StepId;
+    type: WhatsAppStepType;
+    /** The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url` */
+    content: StoredWhatsAppContent | null;
+    /** The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default */
     integrationId: EntityId | null;
 }
 export type WaitStepType = typeof WaitStepType[keyof typeof WaitStepType];
@@ -3050,8 +3323,9 @@ export declare const EngagementTrackingLeafKind: {
 export type EngagementTrackingChannel = typeof EngagementTrackingChannel[keyof typeof EngagementTrackingChannel];
 export declare const EngagementTrackingChannel: {
     readonly email: 'email';
-    readonly sms: 'sms';
     readonly telegram: 'telegram';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 export type EngagementTrackingStateTestKind = typeof EngagementTrackingStateTestKind[keyof typeof EngagementTrackingStateTestKind];
 export declare const EngagementTrackingStateTestKind: {
@@ -3173,6 +3447,14 @@ export declare const CountSystemEventAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappread: 'whatsapp.read';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappresubscribed: 'whatsapp.resubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -3334,10 +3616,11 @@ export interface OrderRevenueTest {
     /** How the revenue is bounded */
     operator: EventCountOperator;
     /**
-       * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
-       * @minimum 0
+       * The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+       * more, and refused with more decimal places than ISO 4217 gives the currency
+       * @pattern ^\d+(\.\d+)?$
        */
-    amount: number;
+    amount: string;
     /** The currency of the Orders summed and of the bound */
     currency: CurrencyCode;
     /**
@@ -3542,6 +3825,12 @@ export declare const AutomationWaitAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -3817,7 +4106,7 @@ export interface RecordOptOutStep {
 /**
  * One Step of a Split's path, by `type`: the arms of AutomationStep
  */
-export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 /**
  * A path of a Split: its share of the Contacts and its Steps
  */
@@ -3854,7 +4143,7 @@ export interface SplitStep {
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
-export type PathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type PathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 /**
  * A path of a Branch: the Condition that sends an Enrollment down it and its Steps
  */
@@ -3891,7 +4180,7 @@ export interface BranchStep {
 /**
  * One Step of an automation, by `type`
  */
-export type AutomationStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type AutomationStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 /**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
@@ -4020,6 +4309,72 @@ export interface SmsStepInput {
     /** Whether the links of the text go out as short tracked links (ADR 0083). On when omitted. */
     linkTracking?: boolean;
     /** The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default */
+    integrationId?: EntityId | null;
+}
+export type WhatsAppStepInputType = typeof WhatsAppStepInputType[keyof typeof WhatsAppStepInputType];
+export declare const WhatsAppStepInputType: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The value of one variable of a template
+ */
+export interface WhatsAppVariable {
+    /** What stands between the braces in the template's text, such as `1` or `first_name` */
+    placeholder: string;
+    /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+    parameterName: string;
+    /** A Liquid expression the value is rendered from */
+    value: string;
+}
+/**
+ * The file of a template's media header
+ */
+export interface WhatsAppHeaderMedia {
+    /** The kind of the file, as the template's header takes it */
+    kind: WhatsAppMediaKind;
+    /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+    url: string;
+}
+/**
+ * The suffix of one URL button
+ */
+export interface WhatsAppButtonValue {
+    /** The button's place among the template's buttons, from 0 */
+    index: number;
+    /** The name of the URL's variable, empty for a numbered one */
+    parameterName: string;
+    /** The button's URL as the template list gives it, with its variable */
+    url: string;
+    /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+    suffix: string;
+}
+/**
+ * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
+ */
+export interface WhatsAppContent {
+    /** The template's name */
+    templateName: string;
+    /** The template's language code, such as `en_US` */
+    templateLanguage: string;
+    /** The body's variables, in the template's order */
+    body: WhatsAppVariable[];
+    /** The text header's variable, omitted when the header has none */
+    headerText?: WhatsAppVariable;
+    /** The file of a media header, omitted when the template has none */
+    headerMedia?: WhatsAppHeaderMedia;
+    /** The suffixes of the URL buttons that take one */
+    buttons: WhatsAppButtonValue[];
+}
+/**
+ * A Step that sends a WhatsApp message, as a request writes it
+ */
+export interface WhatsAppStepInput {
+    /** The Step's id; omitted, the Step is given one */
+    id?: StepId;
+    type: WhatsAppStepInputType;
+    /** The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed. */
+    content?: WhatsAppContent | null;
+    /** The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default */
     integrationId?: EntityId | null;
 }
 export type WaitStepInputType = typeof WaitStepInputType[keyof typeof WaitStepInputType];
@@ -4481,10 +4836,11 @@ export interface OrderRevenueTestInput {
     /** How the revenue is bounded */
     operator: EventCountOperator;
     /**
-       * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
-       * @minimum 0
+       * The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+       * more, and refused with more decimal places than ISO 4217 gives the currency
+       * @pattern ^\d+(\.\d+)?$
        */
-    amount: number;
+    amount: string;
     /** The currency of the Orders summed and of the bound */
     currency: CurrencyCode;
     /**
@@ -4905,7 +5261,7 @@ export interface SendingSourceInput {
     topicId?: EntityId;
 }
 /**
- * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
  */
 export interface RecordOptOutStepInput {
     /** The Step's id; omitted, the Step is given one */
@@ -4919,7 +5275,7 @@ export interface RecordOptOutStepInput {
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 /**
  * A path of a Split, as a request writes it
  */
@@ -4962,7 +5318,7 @@ export interface SplitStepInput {
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 /**
  * A path of a Branch, as a request writes it
  */
@@ -5000,7 +5356,7 @@ export interface BranchStepInput {
 /**
  * One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
  */
-export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 /**
  * A path of Steps, as a request writes it
  */
@@ -5052,8 +5408,8 @@ export interface MessageRevenue {
     reportingCurrency: CurrencyCode | null;
     /** Orders completed that are credited to it, in the Reporting currency */
     orders: number;
-    /** Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD) */
-    amount: number;
+    /** Net revenue of those Orders */
+    amount: MoneyAmount;
 }
 /**
  * One period of an automation's results. Each count is what happened in the period: an
@@ -5151,6 +5507,36 @@ export interface AutomationResults {
     series: AutomationResultsPoint[];
 }
 /**
+ * One Result of the Workspace's list over the Automation's whole history (ADR 0404)
+ */
+export interface AutomationWorkspaceResult {
+    resultId: EntityId;
+    name: Name;
+    /** Credited Events */
+    count: number;
+    /** Share of tracked messages with one (0-1) */
+    rate: number;
+    /** Share of the past credited, while partial */
+    counting: number | null;
+    /** Those of `count` that happened after the Enrollment that sent the clicked message ended */
+    afterEnd: number;
+    /** The same figure for each Channel that has sent */
+    channels: AutomationChannelResult[];
+}
+/**
+ * One Result's figure
+ */
+export interface WorkspaceResultNamedFigure {
+    resultId: EntityId;
+    name: Name;
+    /** Credited Events */
+    count: number;
+    /** Share of tracked messages with one (0-1) */
+    rate: number;
+    /** Share of the past credited, while partial */
+    counting: number | null;
+}
+/**
  * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
  * are Send-eligibility's; a client switches over the list.
  */
@@ -5206,6 +5592,17 @@ export interface AutomationStepFigures {
     /** Messages the provider accepted */
     sent: number;
     /**
+       * Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+       * is the Step's click rate
+       */
+    clicked: number;
+    /**
+       * Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+       * messages as the click rate
+       * @maxItems 20
+       */
+    workspaceResults: WorkspaceResultNamedFigure[];
+    /**
        * Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
        * enrollment moved on to the next step as after a sent one. Not in `sent`
        */
@@ -5249,6 +5646,17 @@ export interface AutomationVersionStepFigures {
     figures: AutomationChannelFigures;
     /** Messages the provider accepted */
     sent: number;
+    /**
+       * Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+       * is the Step's click rate
+       */
+    clicked: number;
+    /**
+       * Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+       * messages as the click rate
+       * @maxItems 20
+       */
+    workspaceResults: WorkspaceResultNamedFigure[];
     /** Messages handed to the provider whose answer never came, as in AutomationStepFigures */
     unconfirmed: number;
     /** Messages skipped, as in AutomationStepFigures */
@@ -5336,7 +5744,7 @@ export interface ComparedPath {
     count: number;
     /** Samples that succeeded: conversions, clicked messages or credited orders */
     successes: number;
-    /** The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency */
+    /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
     value: number;
 }
 /**
@@ -5412,6 +5820,17 @@ export interface AutomationReport {
     links: LinkClicks[];
     /** What the automation's enrollments did over the chosen period and the period before it */
     results: AutomationResults;
+    /**
+       * Each Result after a click of any of the Automation's messages, over its whole history
+       * whatever the period (ADR 0404), in the list's order; empty while the list is
+       * @maxItems 20
+       */
+    workspaceResults: AutomationWorkspaceResult[];
+    /**
+       * The Result whose matcher is that of the goal of the live version, else of the draft, filter
+       * included; null when the goal is no Result
+       */
+    goalResultId: EntityId | null;
     /**
        * The send Steps' messages by Step id, each summed over every version that had the Step and
        * sorted by the newest of those versions, then by its place there: one entry per Step any of the
@@ -5509,6 +5928,12 @@ export declare const AutomationStartAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -5724,6 +6149,7 @@ export declare const AutomationStepKind: {
     readonly email: 'email';
     readonly telegram: 'telegram';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
     readonly wait: 'wait';
     readonly wait_until: 'wait_until';
     readonly end: 'end';
@@ -6125,6 +6551,8 @@ export interface BroadcastReport {
     skippedByReason: SkippedReasonCount[];
     /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
     waitingByCause: DeferralCauseCount[];
+    /** About when sending goes on, while broadcasts have used their part of a maximum per 24 hours (ADR 0406), the workspace's send cap or the provider limit; null while the broadcast waits for neither */
+    resumesAt: Timestamp | null;
     /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window */
     singleZoneCount: number | null;
     /** Messages that failed to send */
@@ -6149,6 +6577,8 @@ export interface BroadcastReport {
     deliveredCount: number | null;
     /** Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none */
     undeliveredCount: number | null;
+    /** Messages the person read; null off WhatsApp. Read receipts can be off, so no read does not mean unread. It is no open. */
+    readCount: number | null;
     /** Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none */
     bouncedCount: number | null;
     /** Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none */
@@ -6165,6 +6595,11 @@ export interface BroadcastReport {
     revenuePerRecipient: RevenuePerRecipient;
     /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email. */
     mailboxProviders: MailboxProviderFigures[] | null;
+    /**
+       * Each Result after a click (ADR 0404)
+       * @maxItems 20
+       */
+    results: WorkspaceResultNamedFigure[];
     /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
     firstDueAt: Timestamp | null;
     /** When the last recipient is due; null unless a local-time broadcast has been frozen */
@@ -6251,9 +6686,9 @@ export declare const ReviewWarningCode: {
 export interface ReviewWarningFigures {
     /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
     recipients?: number;
-    /** The messages per 24 hours the send cap lets out (`send_cap`) */
+    /** The messages per 24 hours the send cap lets broadcasts send (`send_cap`) */
     perDay?: number;
-    /** When the send cap would have let the broadcast out in full (`send_cap`) */
+    /** About when the broadcast would have gone out in full (`send_cap`) */
     finishesAt?: Timestamp;
     /** The sending domain the broadcast goes out from (`volume_jump`) */
     sendingDomain?: string;
@@ -6375,7 +6810,7 @@ export interface BusinessEventDeliveryResource {
     outcome: BusinessEventDeliveryOutcome;
     operations?: BusinessOperation[];
     receivedAt: Timestamp;
-    /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+    /** When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it. */
     acknowledgedAt?: Timestamp;
     /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
     acknowledgedBy?: EntityId;
@@ -6391,15 +6826,6 @@ export interface BusinessEventDeliveryPage {
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
 }
-/**
- * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
- */
-export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
-export declare const CallbackSetup: {
-    readonly registered: 'registered';
-    readonly manual: 'manual';
-    readonly none: 'none';
-};
 /**
  * The surface that asked for the send a Captured message belongs to
  */
@@ -6821,6 +7247,7 @@ export declare const ConsentChannel: {
     readonly email: 'email';
     readonly telegram: 'telegram';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one
@@ -6909,6 +7336,7 @@ export declare const ProviderCapability: {
     readonly hookSetup: 'hookSetup';
     readonly telegramBot: 'telegramBot';
     readonly emailSend: 'emailSend';
+    readonly whatsappSend: 'whatsappSend';
 };
 /**
  * Whether the provider's delivery callbacks are set up to reach the app.
@@ -6944,6 +7372,22 @@ export interface SenderWarning {
     property: string;
 }
 /**
+ * What a check found of one sender of the account
+ */
+export interface ConnectionSenderCheck {
+    integrationId: EntityId;
+    /** The Integration's name */
+    name: string;
+    /** Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses */
+    availability: ConnectionCheckState;
+    /** Why it cannot, when the Provider says */
+    issue?: ConnectionCheckIssue;
+    /** The messages a second the Provider takes through this sender; null when it reports none */
+    perSecond: number | null;
+    /** The recipients a day the Provider allows the account this sender belongs to; null when it reports none */
+    perDay: number | null;
+}
+/**
  * Account checks are independent of stored activation state.
  */
 export interface ConnectionCheck {
@@ -6955,6 +7399,8 @@ export interface ConnectionCheck {
     /** What the check found wrong with a setting, by code and property. */
     warnings: SenderWarning[];
     accountBalance?: ConnectionAccountBalance;
+    /** What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does. */
+    senders?: ConnectionSenderCheck[];
 }
 /**
  * A sending route that still depends on the Connection.
@@ -6988,8 +7434,9 @@ export interface ConnectionOption {
 export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
 export declare const IntegrationChannel: {
     readonly email: 'email';
-    readonly sms: 'sms';
     readonly telegram: 'telegram';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * The upstream settings that determine the available resources.
@@ -7293,6 +7740,7 @@ export declare const UsedByKind: {
     readonly enrollment: 'enrollment';
     readonly onsiteForm: 'onsiteForm';
     readonly adAudience: 'adAudience';
+    readonly workspaceResult: 'workspaceResult';
 };
 /**
  * A row that uses the one a removal was refused for: what a client shows to say what to
@@ -7368,23 +7816,30 @@ export interface ProblemDetails {
 /**
  * A trait of an item worth the importer's attention; the contact is stored all the same.
  * `disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a
- * function rather than a person, such as `info@` or `sales@`. `consent_time_in_future`: a consent's
+ * function rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain
+ * looks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the
+ * likely address. `consent_time_in_future`: a consent's
  * `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
  * `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
  * left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`
  * that had a confirmation and the new number has none, so consent to texts did not move with it and
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
- * number keeps its confirmation. To avoid it, send `smsConsent` with the new number, or ask the
+ * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the
  * person to confirm it. A changed `email` raises no such warning.
  */
 export type ContactBatchWarning = typeof ContactBatchWarning[keyof typeof ContactBatchWarning];
 export declare const ContactBatchWarning: {
     readonly disposable_email: 'disposable_email';
     readonly role_email: 'role_email';
+    readonly email_typo: 'email_typo';
     readonly consent_time_in_future: 'consent_time_in_future';
     readonly keys_name_two_contacts: 'keys_name_two_contacts';
     readonly phone_consent_not_carried: 'phone_consent_not_carried';
 };
+/**
+ * @maxLength 320
+ */
+export type EmailAddress = string;
 /**
  * Per-item result of a contacts batch, in request order
  */
@@ -7403,6 +7858,11 @@ export interface ContactBatchItemResult {
     error: ProblemDetails | null;
     /** Traits of the item worth a look; absent when there are none or the item failed */
     warnings?: ContactBatchWarning[];
+    /**
+       * The address the item likely meant, set with the `email_typo` warning; null otherwise and when
+       * the item failed. The suggestion is never written to the contact
+       */
+    suggestedEmail: EmailAddress | null;
 }
 /**
  * A Contact's city
@@ -7567,6 +8027,8 @@ export interface ContactEngagementTrackingInput {
     email?: EngagementTrackingObservationInput;
     /** The consent of the contact's phone on SMS: the item's, else the one the contact has */
     sms?: EngagementTrackingObservationInput;
+    /** The consent of the contact's phone on WhatsApp: the item's, else the one the contact has */
+    whatsapp?: EngagementTrackingObservationInput;
 }
 /**
  * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
@@ -7804,6 +8266,19 @@ export interface ContactExportSuppression {
     createdAt: Timestamp;
 }
 /**
+ * A WhatsApp user id keyed to the contact's number (ADR 0155)
+ */
+export interface ContactExportWhatsappUserId {
+    /** Unique identifier */
+    id: EntityId;
+    /** The person's id in one WhatsApp business portfolio */
+    whatsappUserId: string;
+    /** The number the id stands for, or its hash once its contact was erased */
+    destination: string | null;
+    /** Creation timestamp */
+    createdAt: Timestamp;
+}
+/**
  * An event tracked for the contact or its visitors
  */
 export interface ContactExportEvent {
@@ -7871,6 +8346,8 @@ export interface ContactExportOutboundMessage {
     bouncedAt: Timestamp | null;
     /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
     undeliveredAt: Timestamp | null;
+    /** When the person read the message (WhatsApp) */
+    readAt: Timestamp | null;
     /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
     undeliveredCode: string | null;
     /** When the SMS provider refused the message for its content, at send time or in a final delivery report */
@@ -7930,6 +8407,8 @@ export interface ContactExportDocument {
     suppressions: ContactExportSuppression[];
     /** Confirmations for the contact's addresses */
     confirmations: ContactExportConfirmation[];
+    /** WhatsApp user ids of the contact's number */
+    whatsappUserIds: ContactExportWhatsappUserId[];
     /** All events of the contact and its visitors */
     events: ContactExportEvent[];
     /** Delivery metadata of messages sent to the contact's addresses */
@@ -8026,6 +8505,7 @@ export type ContactOptOutsCarriedHistoryEventChannel = typeof ContactOptOutsCarr
 export declare const ContactOptOutsCarriedHistoryEventChannel: {
     readonly email: 'email';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * The public details of a System event. The containing history row supplies identity and time.
@@ -8052,7 +8532,7 @@ export interface OptOutsCarriedWebhookData {
     channel: EngagementTrackingChannel;
     /** The Contact's new address, on email */
     email: string | null;
-    /** The Contact's new number, on sms */
+    /** The Contact's new number, on sms and whatsapp */
     phone: string | null;
     /** The Sending sources whose Unsubscribes were carried to the new destination */
     sources: CarriedSourceWebhookData[];
@@ -8079,10 +8559,6 @@ export interface ContactOptOutsCarriedWebhookEvent {
     /** What happened, shaped by `type` */
     data: OptOutsCarriedWebhookData;
 }
-/**
- * @maxLength 320
- */
-export type EmailAddress = string;
 export type TimeZoneName = string;
 /**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
@@ -8314,8 +8790,8 @@ export interface ControlGroupPeriodReport {
     /** Every other Contact */
     restContacts: number;
     /**
-       * Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the
-       * Reporting currency (cents for USD); Orders in another currency count nowhere
+       * Net revenue per Contact of the Orders' Movements in the period, in the main unit of the
+       * Reporting currency (dollars for USD); Orders in another currency count nowhere
        */
     revenuePerContact: ControlGroupComparison;
     /** The share of the Contacts with at least one Order completed in the period, 0 to 1 */
@@ -8501,17 +8977,17 @@ export interface CreateContactInput {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type EmailBroadcastContentInputChannel = typeof EmailBroadcastContentInputChannel[keyof typeof EmailBroadcastContentInputChannel];
-export declare const EmailBroadcastContentInputChannel: {
+export type EmailBroadcastVariantInputChannel = typeof EmailBroadcastVariantInputChannel[keyof typeof EmailBroadcastVariantInputChannel];
+export declare const EmailBroadcastVariantInputChannel: {
     readonly email: 'email';
 };
 /**
- * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * The content of an Email Broadcast's Variant (ADR 0078, ADR 0152). On create an omitted field takes its default; on
  * update an omitted field keeps its value and null clears it.
  */
-export interface EmailBroadcastContentInput {
+export interface EmailBroadcastVariantInput {
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-    channel: EmailBroadcastContentInputChannel;
+    channel: EmailBroadcastVariantInputChannel;
     /** Email subject line */
     subject?: string;
     /** The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one. */
@@ -8520,8 +8996,6 @@ export interface EmailBroadcastContentInput {
     style?: MessageStyleInput;
     /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
     fromName?: string | null;
-    /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
-    fromEmail?: EmailAddress | null;
     /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one. */
     doc?: EmailBlock[];
 }
@@ -8537,8 +9011,14 @@ export interface CreateEmailBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
-    content?: EmailBroadcastContentInput;
+    /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
+    fromEmail?: EmailAddress | null;
+    /**
+       * What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: EmailBroadcastVariantInput[];
 }
 export type GenericConfigInputKind = typeof GenericConfigInputKind[keyof typeof GenericConfigInputKind];
 export declare const GenericConfigInputKind: {
@@ -8633,6 +9113,14 @@ export declare const RuleTriggerAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappread: 'whatsapp.read';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappresubscribed: 'whatsapp.resubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -8818,7 +9306,7 @@ export declare const RecordOptOutActionInputType: {
     readonly record_opt_out: 'record_opt_out';
 };
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export interface RecordOptOutActionInput {
     type: RecordOptOutActionInputType;
@@ -8889,18 +9377,18 @@ export interface CreateSendingDomainInput {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type SmsBroadcastContentInputChannel = typeof SmsBroadcastContentInputChannel[keyof typeof SmsBroadcastContentInputChannel];
-export declare const SmsBroadcastContentInputChannel: {
+export type SmsBroadcastVariantInputChannel = typeof SmsBroadcastVariantInputChannel[keyof typeof SmsBroadcastVariantInputChannel];
+export declare const SmsBroadcastVariantInputChannel: {
     readonly sms: 'sms';
 };
 /**
- * SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
+ * The content of an SMS Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as an SMS step. On create an
  * omitted field takes its default (an empty text, link tracking on); on update an omitted field
  * keeps its value.
  */
-export interface SmsBroadcastContentInput {
+export interface SmsBroadcastVariantInput {
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-    channel: SmsBroadcastContentInputChannel;
+    channel: SmsBroadcastVariantInputChannel;
     /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
     text?: string;
     /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
@@ -8918,8 +9406,12 @@ export interface CreateSmsBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; omitted is an empty text with link tracking on */
-    content?: SmsBroadcastContentInput;
+    /**
+       * What the broadcast says, one Variant for now; omitted is an empty text with link tracking on
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: SmsBroadcastVariantInput[];
 }
 /**
  * A Channel a destination can be suppressed on
@@ -8929,6 +9421,7 @@ export declare const SuppressionChannel: {
     readonly email: 'email';
     readonly telegram: 'telegram';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * Request body for suppressing a destination
@@ -8945,18 +9438,18 @@ export interface CreateSuppressionInput {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type TelegramBroadcastContentInputChannel = typeof TelegramBroadcastContentInputChannel[keyof typeof TelegramBroadcastContentInputChannel];
-export declare const TelegramBroadcastContentInputChannel: {
+export type TelegramBroadcastVariantInputChannel = typeof TelegramBroadcastVariantInputChannel[keyof typeof TelegramBroadcastVariantInputChannel];
+export declare const TelegramBroadcastVariantInputChannel: {
     readonly telegram: 'telegram';
 };
 /**
- * Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On
+ * The content of a Telegram Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as a Telegram step. On
  * create an omitted field takes its default (an empty text, no image, no buttons, the link preview
  * on, no unsubscribe button); on update an omitted field keeps its value.
  */
-export interface TelegramBroadcastContentInput {
+export interface TelegramBroadcastVariantInput {
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-    channel: TelegramBroadcastContentInputChannel;
+    channel: TelegramBroadcastVariantInputChannel;
     /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it. */
     text?: string;
     /** An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image. */
@@ -8986,8 +9479,12 @@ export interface CreateTelegramBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
-    content?: TelegramBroadcastContentInput;
+    /**
+       * What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: TelegramBroadcastVariantInput[];
 }
 /**
  * What an email Template is for, chosen when it is created and never changed (ADR 0255)
@@ -9079,6 +9576,14 @@ export declare const SystemEventAction: {
     readonly smsreceived: 'sms.received';
     readonly smsconfirmed: 'sms.confirmed';
     readonly smsunsubscribed: 'sms.unsubscribed';
+    readonly whatsappreceived: 'whatsapp.received';
+    readonly whatsappread: 'whatsapp.read';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+    readonly whatsappresubscribed: 'whatsapp.resubscribed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
     readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
     readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
@@ -9147,6 +9652,99 @@ export interface CreateWebhookInput {
     eventTypes?: WebhookEventSelectionInput[];
     /** Whether the endpoint receives deliveries (default true) */
     enabled?: boolean;
+}
+/**
+ * The Channel the content is for: the Broadcast's own
+ */
+export type WhatsAppBroadcastVariantInputChannel = typeof WhatsAppBroadcastVariantInputChannel[keyof typeof WhatsAppBroadcastVariantInputChannel];
+export declare const WhatsAppBroadcastVariantInputChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The content of a WhatsApp Broadcast's Variant: a template and its values. Omitted on create is none yet, which Schedule refuses; omitted on update keeps it
+ */
+export interface WhatsAppBroadcastVariantInput {
+    /** The Channel the content is for: the Broadcast's own */
+    channel: WhatsAppBroadcastVariantInputChannel;
+    /** The template and the values it takes, written whole */
+    content?: WhatsAppContent;
+}
+/**
+ * Request body for creating a WhatsApp broadcast: an omitted field takes its default. A Workspace with no WhatsApp integration is refused with 400.
+ */
+export interface CreateWhatsAppBroadcastInput {
+    /** Internal broadcast name */
+    name: Name;
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    segmentId?: EntityId;
+    /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+    topicId?: EntityId | null;
+    /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+    integrationId?: EntityId | null;
+    /**
+       * What the broadcast says, one Variant for now
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: WhatsAppBroadcastVariantInput[];
+}
+export type WorkspaceResultSystemSelectionInputKind = typeof WorkspaceResultSystemSelectionInputKind[keyof typeof WorkspaceResultSystemSelectionInputKind];
+export declare const WorkspaceResultSystemSelectionInputKind: {
+    readonly system: 'system';
+};
+/**
+ * System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may
+ * name, less every Event about a message.
+ */
+export type WorkspaceResultAction = typeof WorkspaceResultAction[keyof typeof WorkspaceResultAction];
+export declare const WorkspaceResultAction: {
+    readonly onsite_formclicked: 'onsite_form.clicked';
+    readonly onsite_formsubmitted: 'onsite_form.submitted';
+    readonly contactcreated: 'contact.created';
+    readonly emailconfirmed: 'email.confirmed';
+    readonly contacttagged: 'contact.tagged';
+    readonly contactuntagged: 'contact.untagged';
+    readonly contactfield_changed: 'contact.field_changed';
+    readonly automationenrolled: 'automation.enrolled';
+    readonly automationcompleted: 'automation.completed';
+    readonly automationgoal_reached: 'automation.goal_reached';
+    readonly automationexited: 'automation.exited';
+    readonly telegrambound: 'telegram.bound';
+    readonly smsconfirmed: 'sms.confirmed';
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
+    readonly emailengagement_tracking_granted: 'email.engagement_tracking_granted';
+    readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
+    readonly smsengagement_tracking_granted: 'sms.engagement_tracking_granted';
+    readonly smsengagement_tracking_denied: 'sms.engagement_tracking_denied';
+    readonly telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted';
+    readonly telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied';
+};
+export interface WorkspaceResultSystemSelectionInput {
+    kind: WorkspaceResultSystemSelectionInputKind;
+    action: WorkspaceResultAction;
+    channels?: ChannelStateChannel[];
+}
+export type WorkspaceResultSelectionInput = WorkspaceResultSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+export interface ResultMatcherInput {
+    selection: WorkspaceResultSelectionInput;
+    filter?: EventFilterInput;
+}
+/**
+ * Request body for adding a Result, which goes after the others
+ */
+export interface CreateWorkspaceResultInput {
+    /** The name a report shows the Result under; unique within the list */
+    name: Name;
+    /**
+       * The Events the Result counts: an Event action, narrowed if wanted by a `filter` on the Event's
+       * properties. A customer action may be one the Workspace has not recorded yet. A click, an open, a
+       * delivery, a reply and any other Event about a message cannot be a Result. An order Event of the
+       * tracker is never counted.
+       */
+    matcher: ResultMatcherInput;
 }
 /**
  * The tests a Condition's Custom field test takes on a field of one type, each with the
@@ -9550,18 +10148,27 @@ export interface EmailBouncedWebhookEvent {
     data: EmailDeliveryWebhookData;
 }
 /**
- * The Channel the content is for
+ * The Channel the broadcast sends on, fixed when it was created
  */
-export type EmailBroadcastContentChannel = typeof EmailBroadcastContentChannel[keyof typeof EmailBroadcastContentChannel];
-export declare const EmailBroadcastContentChannel: {
+export type EmailBroadcastResourceChannel = typeof EmailBroadcastResourceChannel[keyof typeof EmailBroadcastResourceChannel];
+export declare const EmailBroadcastResourceChannel: {
     readonly email: 'email';
 };
 /**
- * Email's content of a Broadcast as stored
+ * The Channel the content is for
  */
-export interface EmailBroadcastContent {
+export type EmailBroadcastVariantChannel = typeof EmailBroadcastVariantChannel[keyof typeof EmailBroadcastVariantChannel];
+export declare const EmailBroadcastVariantChannel: {
+    readonly email: 'email';
+};
+/**
+ * A Variant of an Email Broadcast as stored: Email's content (ADR 0152)
+ */
+export interface EmailBroadcastVariant {
+    /** The Variant's id, which an update may send back */
+    id: EntityId;
     /** The Channel the content is for */
-    channel: EmailBroadcastContentChannel;
+    channel: EmailBroadcastVariantChannel;
     /** Email subject line */
     subject: string;
     /** The line an inbox shows after the subject; empty for none */
@@ -9570,32 +10177,29 @@ export interface EmailBroadcastContent {
     style: MessageStyle;
     /** Sender display name (defaults to the integration's) */
     fromName: string | null;
-    /** Sender email address (defaults to the integration's) */
-    fromEmail: EmailAddress | null;
     /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
     body: string;
     /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
     doc: EmailBlock[] | null;
 }
 /**
- * The Channel the broadcast sends on, fixed when it was created
- */
-export type EmailBroadcastResourceChannel = typeof EmailBroadcastResourceChannel[keyof typeof EmailBroadcastResourceChannel];
-export declare const EmailBroadcastResourceChannel: {
-    readonly email: 'email';
-};
-/**
  * An email broadcast
  */
 export interface EmailBroadcastResource {
     /** The Channel the broadcast sends on, fixed when it was created */
     channel: EmailBroadcastResourceChannel;
+    /** Sender email address; null is the integration's default */
+    fromEmail: EmailAddress | null;
     /** Unique identifier */
     id: EntityId;
     /** Internal broadcast name */
     name: string;
-    /** What the broadcast says, in the shape of its Channel */
-    content: EmailBroadcastContent;
+    /**
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants: EmailBroadcastVariant[];
     /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
@@ -9868,7 +10472,7 @@ export declare const EmailEngagementTrackingDeniedWebhookEventType: {
     readonly emailengagement_tracking_denied: 'email.engagement_tracking_denied';
 };
 /**
- * The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings
+ * The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.`, `telegram.` and `whatsapp.` siblings
  */
 export interface EngagementTrackingWebhookData {
     contactId: EntityId | null;
@@ -10760,8 +11364,9 @@ export interface EventResult {
 export type FrequencyCapChannel = typeof FrequencyCapChannel[keyof typeof FrequencyCapChannel];
 export declare const FrequencyCapChannel: {
     readonly email: 'email';
-    readonly sms: 'sms';
     readonly telegram: 'telegram';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * The most marketing messages one Destination receives in a Frequency cap's period
@@ -10813,8 +11418,18 @@ export interface GenericConfig {
     values: SenderValues;
     /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
     address: string;
-    /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+    /**
+       * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+       * another Channel.
+       */
     callbackSetup?: CallbackSetup;
+    /**
+       * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+       * only while `callbackSetup` is `manual`.
+       */
+    verifyToken?: string;
+    /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+    accountCallback?: AccountCallback;
 }
 /**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
@@ -10835,6 +11450,8 @@ export declare const GrantableScope: {
     readonly 'segments:write': 'segments:write';
     readonly 'topics:read': 'topics:read';
     readonly 'topics:write': 'topics:write';
+    readonly 'results:read': 'results:read';
+    readonly 'results:write': 'results:write';
     readonly 'broadcasts:read': 'broadcasts:read';
     readonly 'broadcasts:write': 'broadcasts:write';
     readonly 'automations:read': 'automations:read';
@@ -10991,6 +11608,10 @@ export interface IntegrationResource {
     isDefault: boolean;
     /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. */
     connectionHold: HoldReason | null;
+    /** Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`. */
+    senderHold: HoldReason | null;
+    /** The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand. */
+    throughputPerSecond: number | null;
     /** Provider config (secrets redacted) */
     config: IntegrationConfig;
     /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
@@ -11046,6 +11667,13 @@ export interface IntegrationPage {
  */
 export interface IssueTelegramStartLinkInput {
     /** The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400. */
+    integrationId?: EntityId | null;
+}
+/**
+ * Request body for issuing a WhatsApp start link
+ */
+export interface IssueWhatsAppStartLinkInput {
+    /** The WhatsApp integration (the business number) the link is for; null or omitted means the workspace's default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400. */
     integrationId?: EntityId | null;
 }
 /**
@@ -11256,6 +11884,7 @@ export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof 
 export declare const MessageDeliveryChannel: {
     readonly email: 'email';
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 export interface MessageDeliveryEventProperties {
     broadcastId?: number;
@@ -11507,8 +12136,10 @@ export interface MessageResource {
     deliveredAt: Timestamp | null;
     /** When the provider first reported the message bounced */
     bouncedAt: Timestamp | null;
-    /** When the provider reported the message undelivered (SMS) */
+    /** When the provider reported the message undelivered (SMS, WhatsApp) */
     undeliveredAt: Timestamp | null;
+    /** When the person read the message (WhatsApp); it is no open */
+    readAt: Timestamp | null;
     /** The provider's error code of the undelivered report; null when it gave none */
     undeliveredCode: string | null;
     /** When the provider first reported a spam complaint about the message */
@@ -11530,6 +12161,19 @@ export interface MessagePage {
     totalItems: number;
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
+}
+export interface MessageReadEventProperties {
+    broadcastId?: number;
+    automationId?: number;
+    outboundMessageId?: number;
+    automationVersion?: number;
+    automationStepId?: string;
+    enrollmentId?: number;
+    destination?: string;
+    integrationId?: number;
+    providerMessageId?: string;
+    surface?: string;
+    sendingSource?: string;
 }
 export interface MessageReferenceEventProperties {
     broadcastId?: number;
@@ -11677,6 +12321,7 @@ export declare const MessageUndeliveredHistoryEventAction: {
 export type MessageUndeliveredHistoryEventChannel = typeof MessageUndeliveredHistoryEventChannel[keyof typeof MessageUndeliveredHistoryEventChannel];
 export declare const MessageUndeliveredHistoryEventChannel: {
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * The public details of a System event. The containing history row supplies identity and time.
@@ -11927,6 +12572,16 @@ export interface OperationalWebhookSelection {
     kind: OperationalWebhookSelectionKind;
     action: WebhookOperationalAction;
 }
+/**
+ * The Sending source the Telegram user left. Chat and provider stops cover everything.
+ */
+export interface OptOutWebhookScope {
+    kind: SendingSourceKind;
+    /** The Automation of an `automation` scope; null on every other kind */
+    automationId: EntityId | null;
+    /** The Topic of a `topic` scope; null on every other kind */
+    topicId: EntityId | null;
+}
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 export declare const PathPreviewVersion: {
     readonly draft: 'draft';
@@ -12045,6 +12700,7 @@ export declare const Permission: {
     readonly 'join_domains:manage': 'join_domains:manage';
     readonly 'tracking_domains:manage': 'tracking_domains:manage';
     readonly 'onsite_forms:publish': 'onsite_forms:publish';
+    readonly 'results:manage': 'results:manage';
     readonly 'holds:resolve': 'holds:resolve';
     readonly 'account_link:open': 'account_link:open';
     readonly 'workspace:delete': 'workspace:delete';
@@ -12334,6 +12990,16 @@ export interface RemoveTagAction {
     tag: string;
 }
 /**
+ * The new order of the Results list
+ */
+export interface ReorderWorkspaceResultsInput {
+    /**
+       * The id of every Result of the list, each once, the one that matters most first
+       * @maxItems 20
+       */
+    ids: EntityId[];
+}
+/**
  * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
  * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
  * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
@@ -12347,6 +13013,7 @@ export declare const ReservedActionPrefix: {
     readonly automation: 'automation.';
     readonly telegram: 'telegram.';
     readonly sms: 'sms.';
+    readonly whatsapp: 'whatsapp.';
     readonly message: 'message.';
     readonly onsite_form: 'onsite_form.';
     readonly audit: 'audit.';
@@ -12354,6 +13021,23 @@ export declare const ReservedActionPrefix: {
     readonly suppression: 'suppression.';
     readonly instance_activity: 'instance_activity.';
 };
+export type WorkspaceResultSystemSelectionKind = typeof WorkspaceResultSystemSelectionKind[keyof typeof WorkspaceResultSystemSelectionKind];
+export declare const WorkspaceResultSystemSelectionKind: {
+    readonly system: 'system';
+};
+export interface WorkspaceResultSystemSelection {
+    kind: WorkspaceResultSystemSelectionKind;
+    action: WorkspaceResultAction;
+    channels?: ChannelStateChannel[];
+}
+export type WorkspaceResultSelection = WorkspaceResultSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+/**
+ * The Event matcher of a Result: the Events the Result counts (ADR 0404).
+ */
+export interface ResultMatcher {
+    selection: WorkspaceResultSelection;
+    filter?: EventFilter;
+}
 /**
  * The body of an editor's operation on stored content (Publish, Revert): the revision of what the
  * editor shows (ADR 0119)
@@ -12998,12 +13682,13 @@ export interface SendingDomainRatesList {
     items: SendingDomainRatesResource[];
 }
 /**
- * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
- * hour
+ * A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+ * any hour
  */
 export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof SendingWindowChannel];
 export declare const SendingWindowChannel: {
     readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
 };
 /**
  * The hours a Sending window is open on one day of the week, in the recipient's local time
@@ -13150,30 +13835,32 @@ export interface SkippedEntryPage {
     totalPages: number;
 }
 /**
- * The Channel the content is for
- */
-export type SmsBroadcastContentChannel = typeof SmsBroadcastContentChannel[keyof typeof SmsBroadcastContentChannel];
-export declare const SmsBroadcastContentChannel: {
-    readonly sms: 'sms';
-};
-/**
- * SMS's content of a Broadcast as stored
- */
-export interface SmsBroadcastContent {
-    /** The Channel the content is for */
-    channel: SmsBroadcastContentChannel;
-    /** The text, plain, with Liquid merge tags */
-    text: string;
-    /** Whether each link of the text goes out as a short tracked link */
-    linkTracking: boolean;
-}
-/**
  * The Channel the broadcast sends on, fixed when it was created
  */
 export type SmsBroadcastResourceChannel = typeof SmsBroadcastResourceChannel[keyof typeof SmsBroadcastResourceChannel];
 export declare const SmsBroadcastResourceChannel: {
     readonly sms: 'sms';
 };
+/**
+ * The Channel the content is for
+ */
+export type SmsBroadcastVariantChannel = typeof SmsBroadcastVariantChannel[keyof typeof SmsBroadcastVariantChannel];
+export declare const SmsBroadcastVariantChannel: {
+    readonly sms: 'sms';
+};
+/**
+ * A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152)
+ */
+export interface SmsBroadcastVariant {
+    /** The Variant's id, which an update may send back */
+    id: EntityId;
+    /** The Channel the content is for */
+    channel: SmsBroadcastVariantChannel;
+    /** The text, plain, with Liquid merge tags */
+    text: string;
+    /** Whether each link of the text goes out as a short tracked link */
+    linkTracking: boolean;
+}
 /**
  * An SMS broadcast
  */
@@ -13184,8 +13871,12 @@ export interface SmsBroadcastResource {
     id: EntityId;
     /** Internal broadcast name */
     name: string;
-    /** What the broadcast says, in the shape of its Channel */
-    content: SmsBroadcastContent;
+    /**
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants: SmsBroadcastVariant[];
     /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
@@ -13849,10 +14540,178 @@ export interface TelegramEngagementTrackingDeniedHistoryEvent {
     /** True when Erasure has removed the identity and personal properties. */
     redacted?: boolean;
 }
+export type WhatsappReceivedHistoryEventAction = typeof WhatsappReceivedHistoryEventAction[keyof typeof WhatsappReceivedHistoryEventAction];
+export declare const WhatsappReceivedHistoryEventAction: {
+    readonly whatsappreceived: 'whatsapp.received';
+};
+export type WhatsappReceivedHistoryEventChannel = typeof WhatsappReceivedHistoryEventChannel[keyof typeof WhatsappReceivedHistoryEventChannel];
+export declare const WhatsappReceivedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappReceivedHistoryEvent {
+    action: WhatsappReceivedHistoryEventAction;
+    channel: WhatsappReceivedHistoryEventChannel;
+    properties: InboundEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappReadHistoryEventAction = typeof WhatsappReadHistoryEventAction[keyof typeof WhatsappReadHistoryEventAction];
+export declare const WhatsappReadHistoryEventAction: {
+    readonly whatsappread: 'whatsapp.read';
+};
+export type WhatsappReadHistoryEventChannel = typeof WhatsappReadHistoryEventChannel[keyof typeof WhatsappReadHistoryEventChannel];
+export declare const WhatsappReadHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappReadHistoryEvent {
+    action: WhatsappReadHistoryEventAction;
+    channel: WhatsappReadHistoryEventChannel;
+    properties: MessageReadEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappConfirmedHistoryEventAction = typeof WhatsappConfirmedHistoryEventAction[keyof typeof WhatsappConfirmedHistoryEventAction];
+export declare const WhatsappConfirmedHistoryEventAction: {
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+};
+export type WhatsappConfirmedHistoryEventChannel = typeof WhatsappConfirmedHistoryEventChannel[keyof typeof WhatsappConfirmedHistoryEventChannel];
+export declare const WhatsappConfirmedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+export interface WhatsappConfirmationEventProperties {
+    provenance?: ConfirmationProvenance;
+    wording?: string;
+    source?: string;
+    brand?: string;
+    /** Whether the START that established consent also lifted a WhatsApp opt-out */
+    liftedRefusal?: boolean;
+}
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappConfirmedHistoryEvent {
+    action: WhatsappConfirmedHistoryEventAction;
+    channel: WhatsappConfirmedHistoryEventChannel;
+    properties: WhatsappConfirmationEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappUnsubscribedHistoryEventAction = typeof WhatsappUnsubscribedHistoryEventAction[keyof typeof WhatsappUnsubscribedHistoryEventAction];
+export declare const WhatsappUnsubscribedHistoryEventAction: {
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+};
+export type WhatsappUnsubscribedHistoryEventChannel = typeof WhatsappUnsubscribedHistoryEventChannel[keyof typeof WhatsappUnsubscribedHistoryEventChannel];
+export declare const WhatsappUnsubscribedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+export interface WhatsappOptOutEventProperties {
+    broadcastId?: number;
+    automationId?: number;
+    via: string;
+    scope: string;
+}
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappUnsubscribedHistoryEvent {
+    action: WhatsappUnsubscribedHistoryEventAction;
+    channel: WhatsappUnsubscribedHistoryEventChannel;
+    properties: WhatsappOptOutEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappResubscribedHistoryEventAction = typeof WhatsappResubscribedHistoryEventAction[keyof typeof WhatsappResubscribedHistoryEventAction];
+export declare const WhatsappResubscribedHistoryEventAction: {
+    readonly whatsappresubscribed: 'whatsapp.resubscribed';
+};
+export type WhatsappResubscribedHistoryEventChannel = typeof WhatsappResubscribedHistoryEventChannel[keyof typeof WhatsappResubscribedHistoryEventChannel];
+export declare const WhatsappResubscribedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+export interface WhatsappReturnEventProperties {
+    source: string;
+    via: string;
+}
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappResubscribedHistoryEvent {
+    action: WhatsappResubscribedHistoryEventAction;
+    channel: WhatsappResubscribedHistoryEventChannel;
+    properties: WhatsappReturnEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappNumberChangedHistoryEventAction = typeof WhatsappNumberChangedHistoryEventAction[keyof typeof WhatsappNumberChangedHistoryEventAction];
+export declare const WhatsappNumberChangedHistoryEventAction: {
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+};
+export type WhatsappNumberChangedHistoryEventChannel = typeof WhatsappNumberChangedHistoryEventChannel[keyof typeof WhatsappNumberChangedHistoryEventChannel];
+export declare const WhatsappNumberChangedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+export interface WhatsappNumberChangeEventProperties {
+    /** The number the person had before, in E.164 */
+    oldPhone: string;
+    /** The number the person has now, absent when WhatsApp did not tell it */
+    newPhone?: string;
+}
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappNumberChangedHistoryEvent {
+    action: WhatsappNumberChangedHistoryEventAction;
+    channel: WhatsappNumberChangedHistoryEventChannel;
+    properties: WhatsappNumberChangeEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappEngagementTrackingGrantedHistoryEventAction = typeof WhatsappEngagementTrackingGrantedHistoryEventAction[keyof typeof WhatsappEngagementTrackingGrantedHistoryEventAction];
+export declare const WhatsappEngagementTrackingGrantedHistoryEventAction: {
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+};
+export type WhatsappEngagementTrackingGrantedHistoryEventChannel = typeof WhatsappEngagementTrackingGrantedHistoryEventChannel[keyof typeof WhatsappEngagementTrackingGrantedHistoryEventChannel];
+export declare const WhatsappEngagementTrackingGrantedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappEngagementTrackingGrantedHistoryEvent {
+    action: WhatsappEngagementTrackingGrantedHistoryEventAction;
+    channel: WhatsappEngagementTrackingGrantedHistoryEventChannel;
+    properties: TrackingDecisionEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export type WhatsappEngagementTrackingDeniedHistoryEventAction = typeof WhatsappEngagementTrackingDeniedHistoryEventAction[keyof typeof WhatsappEngagementTrackingDeniedHistoryEventAction];
+export declare const WhatsappEngagementTrackingDeniedHistoryEventAction: {
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
+};
+export type WhatsappEngagementTrackingDeniedHistoryEventChannel = typeof WhatsappEngagementTrackingDeniedHistoryEventChannel[keyof typeof WhatsappEngagementTrackingDeniedHistoryEventChannel];
+export declare const WhatsappEngagementTrackingDeniedHistoryEventChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappEngagementTrackingDeniedHistoryEvent {
+    action: WhatsappEngagementTrackingDeniedHistoryEventAction;
+    channel: WhatsappEngagementTrackingDeniedHistoryEventChannel;
+    properties: TrackingDecisionEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 /**
  * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
  */
@@ -13900,18 +14759,27 @@ export interface TelegramBoundWebhookEvent {
     data: TelegramBindingWebhookData;
 }
 /**
- * The Channel the content is for
+ * The Channel the broadcast sends on, fixed when it was created
  */
-export type TelegramBroadcastContentChannel = typeof TelegramBroadcastContentChannel[keyof typeof TelegramBroadcastContentChannel];
-export declare const TelegramBroadcastContentChannel: {
+export type TelegramBroadcastResourceChannel = typeof TelegramBroadcastResourceChannel[keyof typeof TelegramBroadcastResourceChannel];
+export declare const TelegramBroadcastResourceChannel: {
     readonly telegram: 'telegram';
 };
 /**
- * Telegram's content of a Broadcast as stored
+ * The Channel the content is for
  */
-export interface TelegramBroadcastContent {
+export type TelegramBroadcastVariantChannel = typeof TelegramBroadcastVariantChannel[keyof typeof TelegramBroadcastVariantChannel];
+export declare const TelegramBroadcastVariantChannel: {
+    readonly telegram: 'telegram';
+};
+/**
+ * A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152)
+ */
+export interface TelegramBroadcastVariant {
+    /** The Variant's id, which an update may send back */
+    id: EntityId;
     /** The Channel the content is for */
-    channel: TelegramBroadcastContentChannel;
+    channel: TelegramBroadcastVariantChannel;
     /** The message text in Telegram's HTML subset, with Liquid merge tags */
     text: string;
     /** The https image sent with the message, its caption being the text; null for a text message */
@@ -13924,13 +14792,6 @@ export interface TelegramBroadcastContent {
     unsubscribeButton: string | null;
 }
 /**
- * The Channel the broadcast sends on, fixed when it was created
- */
-export type TelegramBroadcastResourceChannel = typeof TelegramBroadcastResourceChannel[keyof typeof TelegramBroadcastResourceChannel];
-export declare const TelegramBroadcastResourceChannel: {
-    readonly telegram: 'telegram';
-};
-/**
  * A Telegram broadcast
  */
 export interface TelegramBroadcastResource {
@@ -13940,8 +14801,12 @@ export interface TelegramBroadcastResource {
     id: EntityId;
     /** Internal broadcast name */
     name: string;
-    /** What the broadcast says, in the shape of its Channel */
-    content: TelegramBroadcastContent;
+    /**
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants: TelegramBroadcastVariant[];
     /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
@@ -14016,16 +14881,6 @@ export interface TelegramEngagementTrackingGrantedWebhookEvent {
     contactId: EntityId | null;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
-}
-/**
- * The Sending source the Telegram user left. Chat and provider stops cover everything.
- */
-export interface TelegramOptOutWebhookScope {
-    kind: SendingSourceKind;
-    /** The Automation of an `automation` scope; null on every other kind */
-    automationId: EntityId | null;
-    /** The Topic of a `topic` scope; null on every other kind */
-    topicId: EntityId | null;
 }
 /**
  * The data of `telegram.received`
@@ -14156,7 +15011,7 @@ export interface TelegramUnboundWebhookEvent {
  * The data of `telegram.unsubscribed`
  */
 export interface TelegramUnsubscribedWebhookData {
-    scope: TelegramOptOutWebhookScope;
+    scope: OptOutWebhookScope;
     contactId: EntityId;
     email: string | null;
     integrationId: EntityId | null;
@@ -14292,6 +15147,15 @@ export interface TestSendEmailBroadcastResult {
 export interface TestSendSmsBroadcastInput {
     /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
     phone: string;
+}
+/**
+ * Request body for the Test send of a WhatsApp message
+ */
+export interface TestSendWhatsAppInput {
+    /** Phone number to send to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
+    phone: string;
+    /** The message to send */
+    content: WhatsAppContent;
 }
 /**
  * Request body for sending a sample event to a webhook endpoint
@@ -14550,6 +15414,32 @@ export interface UpdateCustomFieldInput {
     type?: CustomFieldType;
 }
 /**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type UpdateEmailBroadcastVariantInputChannel = typeof UpdateEmailBroadcastVariantInputChannel[keyof typeof UpdateEmailBroadcastVariantInputChannel];
+export declare const UpdateEmailBroadcastVariantInputChannel: {
+    readonly email: 'email';
+};
+/**
+ * The Variant of an email Broadcast as an update writes it: an omitted field keeps its value
+ */
+export interface UpdateEmailBroadcastVariantInput {
+    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    id?: EntityId;
+    /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+    channel: UpdateEmailBroadcastVariantInputChannel;
+    /** Email subject line */
+    subject?: string;
+    /** The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one. */
+    previewText?: PreviewText;
+    /** The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one */
+    style?: MessageStyleInput;
+    /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
+    fromName?: string | null;
+    /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one. */
+    doc?: EmailBlock[];
+}
+/**
  * Request body for updating a draft email broadcast
  */
 export interface UpdateEmailBroadcastInput {
@@ -14561,8 +15451,14 @@ export interface UpdateEmailBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-    content?: EmailBroadcastContentInput;
+    /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it. */
+    fromEmail?: EmailAddress | null;
+    /**
+       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: UpdateEmailBroadcastVariantInput[];
 }
 /**
  * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
@@ -14612,6 +15508,26 @@ export interface UpdateSendingDomainInput {
     defaultReplyTo?: EmailAddress | null;
 }
 /**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type UpdateSmsBroadcastVariantInputChannel = typeof UpdateSmsBroadcastVariantInputChannel[keyof typeof UpdateSmsBroadcastVariantInputChannel];
+export declare const UpdateSmsBroadcastVariantInputChannel: {
+    readonly sms: 'sms';
+};
+/**
+ * The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value
+ */
+export interface UpdateSmsBroadcastVariantInput {
+    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    id?: EntityId;
+    /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+    channel: UpdateSmsBroadcastVariantInputChannel;
+    /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+    text?: string;
+    /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
+    linkTracking?: boolean;
+}
+/**
  * Request body for updating a draft SMS broadcast
  */
 export interface UpdateSmsBroadcastInput {
@@ -14623,8 +15539,44 @@ export interface UpdateSmsBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-    content?: SmsBroadcastContentInput;
+    /**
+       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: UpdateSmsBroadcastVariantInput[];
+}
+/**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type UpdateTelegramBroadcastVariantInputChannel = typeof UpdateTelegramBroadcastVariantInputChannel[keyof typeof UpdateTelegramBroadcastVariantInputChannel];
+export declare const UpdateTelegramBroadcastVariantInputChannel: {
+    readonly telegram: 'telegram';
+};
+/**
+ * The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value
+ */
+export interface UpdateTelegramBroadcastVariantInput {
+    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    id?: EntityId;
+    /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+    channel: UpdateTelegramBroadcastVariantInputChannel;
+    /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it. */
+    text?: string;
+    /** An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image. */
+    imageUrl?: string;
+    /**
+       * Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
+       * @maxItems 8
+       */
+    buttons?: TelegramButtonInput[];
+    /** Whether a link in the text unfolds a preview. On when omitted; no effect with an image. */
+    linkPreview?: boolean;
+    /**
+       * The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out. An empty string removes the button.
+       * @maxLength 64
+       */
+    unsubscribeButton?: string;
 }
 /**
  * Request body for updating a draft Telegram broadcast
@@ -14638,8 +15590,12 @@ export interface UpdateTelegramBroadcastInput {
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
-    /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-    content?: TelegramBroadcastContentInput;
+    /**
+       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: UpdateTelegramBroadcastVariantInput[];
 }
 /**
  * Request body for updating a template
@@ -14673,6 +15629,55 @@ export interface UpdateWebhookInput {
     eventTypes?: WebhookEventSelectionInput[];
     /** Whether the endpoint receives deliveries */
     enabled?: boolean;
+}
+/**
+ * The Channel the content is for: the Broadcast's own
+ */
+export type UpdateWhatsAppBroadcastVariantInputChannel = typeof UpdateWhatsAppBroadcastVariantInputChannel[keyof typeof UpdateWhatsAppBroadcastVariantInputChannel];
+export declare const UpdateWhatsAppBroadcastVariantInputChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The Variant of a WhatsApp Broadcast as an update writes it
+ */
+export interface UpdateWhatsAppBroadcastVariantInput {
+    /** The id of the Variant to write; omitted is the Broadcast's one Variant */
+    id?: EntityId;
+    /** The Channel the content is for: the Broadcast's own */
+    channel: UpdateWhatsAppBroadcastVariantInputChannel;
+    /** The template and the values it takes, written whole */
+    content?: WhatsAppContent;
+}
+/**
+ * Request body for updating a draft WhatsApp broadcast
+ */
+export interface UpdateWhatsAppBroadcastInput {
+    /** Internal broadcast name */
+    name?: Name;
+    /** The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not. */
+    segmentId?: EntityId;
+    /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+    topicId?: EntityId | null;
+    /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+    integrationId?: EntityId | null;
+    /**
+       * What the broadcast says, one Variant for now. Omitted keeps the content.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants?: UpdateWhatsAppBroadcastVariantInput[];
+}
+/**
+ * Request body for renaming a Result or changing what it counts
+ */
+export interface UpdateWorkspaceResultInput {
+    /** The name a report shows the Result under; unique within the list */
+    name?: Name;
+    /**
+       * The Events the Result counts, as when adding it. It replaces the whole matcher, its filter
+       * included: every past figure of the Result is then counted by the new one.
+       */
+    matcher?: ResultMatcherInput;
 }
 /**
  * One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills
@@ -14736,6 +15741,12 @@ export interface UpsertContactInput {
        * stays unreachable on SMS. An item with it and no phone fails
        */
     smsConsent?: ImportedConsentEvidence;
+    /**
+       * The evidence of the WhatsApp consent the contact's phone gave outside sphericon: records an
+       * `imported` WhatsApp confirmation for the phone, as `POST /confirmations` does. Without it a
+       * phone stays unreachable on WhatsApp. An item with it and no phone fails
+       */
+    whatsappConsent?: ImportedConsentEvidence;
     /**
        * The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
        * `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email
@@ -14848,11 +15859,305 @@ export declare const WebhookDisabledReason: {
     readonly persistent_failure: 'persistent_failure';
 };
 /**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappConfirmedWebhookEventType = typeof WhatsappConfirmedWebhookEventType[keyof typeof WhatsappConfirmedWebhookEventType];
+export declare const WhatsappConfirmedWebhookEventType: {
+    readonly whatsappconfirmed: 'whatsapp.confirmed';
+};
+/**
+ * The data of `whatsapp.confirmed` (ADR 0077)
+ */
+export interface WhatsappConfirmedWebhookData {
+    contactId: EntityId | null;
+    /** Whether a keyword Confirmation also lifted a WhatsApp opt-out. Null for imported and earlier proof. */
+    liftedRefusal: boolean | null;
+    /** The confirmed number in E.164 */
+    phone: string;
+    provenance: ConfirmationProvenance;
+    /** The wording the person was shown, on an imported Confirmation */
+    wording: string | null;
+    /** Where the consent was collected, on an imported Confirmation */
+    source: string | null;
+    /** The brand the person agreed to hear from, on an imported Confirmation */
+    brand: string | null;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappConfirmedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappConfirmedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappConfirmedWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappUnsubscribedWebhookEventType = typeof WhatsappUnsubscribedWebhookEventType[keyof typeof WhatsappUnsubscribedWebhookEventType];
+export declare const WhatsappUnsubscribedWebhookEventType: {
+    readonly whatsappunsubscribed: 'whatsapp.unsubscribed';
+};
+/**
+ * The data of `whatsapp.unsubscribed`
+ */
+export interface WhatsappUnsubscribedWebhookData {
+    contactId: EntityId;
+    email: string | null;
+    /** The number that opted out, in E.164 */
+    phone: string;
+    /** How the person stopped */
+    via: OptOutVia;
+    /** The Sending source left: everything, but for one chosen on the Preference page */
+    scope: OptOutWebhookScope;
+    broadcastId: EntityId | null;
+    automationId: EntityId | null;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappUnsubscribedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappUnsubscribedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappUnsubscribedWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappReceivedWebhookEventType = typeof WhatsappReceivedWebhookEventType[keyof typeof WhatsappReceivedWebhookEventType];
+export declare const WhatsappReceivedWebhookEventType: {
+    readonly whatsappreceived: 'whatsapp.received';
+};
+/**
+ * The data of `whatsapp.received`
+ */
+export interface WhatsappReceivedWebhookData {
+    contactId: EntityId;
+    email: string | null;
+    /** The number the message came from, in E.164 */
+    phone: string;
+    integrationId: EntityId;
+    /** The text, cut at 1 KiB */
+    text: string;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappReceivedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappReceivedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappReceivedWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappReadWebhookEventType = typeof WhatsappReadWebhookEventType[keyof typeof WhatsappReadWebhookEventType];
+export declare const WhatsappReadWebhookEventType: {
+    readonly whatsappread: 'whatsapp.read';
+};
+/**
+ * The data of `whatsapp.read`
+ */
+export interface WhatsappReadWebhookData {
+    observedAt: Timestamp | null;
+    contactId: EntityId | null;
+    email: string | null;
+    destination: string | null;
+    integrationId: EntityId;
+    outboundMessageId: EntityId;
+    providerMessageId: string | null;
+    broadcastId: EntityId | null;
+    automationId: EntityId | null;
+    automationStep: WebhookAutomationStep | null;
+    enrollmentId: EntityId | null;
+    surface: MessageSurface | null;
+    sendingSource: SendingSourceKind | null;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappReadWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappReadWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappReadWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappResubscribedWebhookEventType = typeof WhatsappResubscribedWebhookEventType[keyof typeof WhatsappResubscribedWebhookEventType];
+export declare const WhatsappResubscribedWebhookEventType: {
+    readonly whatsappresubscribed: 'whatsapp.resubscribed';
+};
+/**
+ * The data of `whatsapp.resubscribed`
+ */
+export interface WhatsappResubscribedWebhookData {
+    contactId: EntityId;
+    email: string | null;
+    /** The number that returned, in E.164 */
+    phone: string;
+    /** How the person returned */
+    via: string;
+    observedAt: Timestamp;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappResubscribedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappResubscribedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappResubscribedWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappNumberChangedWebhookEventType = typeof WhatsappNumberChangedWebhookEventType[keyof typeof WhatsappNumberChangedWebhookEventType];
+export declare const WhatsappNumberChangedWebhookEventType: {
+    readonly whatsappnumber_changed: 'whatsapp.number_changed';
+};
+/**
+ * The data of `whatsapp.number_changed` (ADR 0155)
+ */
+export interface WhatsappNumberChangedWebhookData {
+    contactId: EntityId;
+    email: string | null;
+    /** The number the person had before, in E.164: the Contact's, which keeps its consent */
+    oldPhone: string;
+    /** The number the person has now, in E.164; null when WhatsApp did not tell it */
+    newPhone: string | null;
+    observedAt: Timestamp;
+}
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappNumberChangedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappNumberChangedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: WhatsappNumberChangedWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappEngagementTrackingGrantedWebhookEventType = typeof WhatsappEngagementTrackingGrantedWebhookEventType[keyof typeof WhatsappEngagementTrackingGrantedWebhookEventType];
+export declare const WhatsappEngagementTrackingGrantedWebhookEventType: {
+    readonly whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted';
+};
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappEngagementTrackingGrantedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappEngagementTrackingGrantedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: EngagementTrackingWebhookData;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type WhatsappEngagementTrackingDeniedWebhookEventType = typeof WhatsappEngagementTrackingDeniedWebhookEventType[keyof typeof WhatsappEngagementTrackingDeniedWebhookEventType];
+export declare const WhatsappEngagementTrackingDeniedWebhookEventType: {
+    readonly whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied';
+};
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface WhatsappEngagementTrackingDeniedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: WhatsappEngagementTrackingDeniedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What happened, shaped by `type` */
+    data: EngagementTrackingWebhookData;
+}
+/**
  * Every payload a Webhook endpoint receives, by its `type`. A `type` the mapping does not name is
  * a customer's own action (CustomerWebhookEvent). The set of types is open: a later release may
  * add one, and a receiver ignores a type it does not handle.
  */
-export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | ContactCreatedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
+export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | ContactCreatedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | WhatsappConfirmedWebhookEvent | WhatsappUnsubscribedWebhookEvent | WhatsappReceivedWebhookEvent | WhatsappReadWebhookEvent | WhatsappResubscribedWebhookEvent | WhatsappNumberChangedWebhookEvent | WhatsappEngagementTrackingGrantedWebhookEvent | WhatsappEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
 /**
  * An ordinary System or customer Event, or a named operational Event.
  */
@@ -14959,6 +16264,167 @@ export interface WebhookTestResult {
     kind?: WebhookErrorKind;
 }
 /**
+ * The Channel the broadcast sends on, fixed when it was created
+ */
+export type WhatsAppBroadcastResourceChannel = typeof WhatsAppBroadcastResourceChannel[keyof typeof WhatsAppBroadcastResourceChannel];
+export declare const WhatsAppBroadcastResourceChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * The Channel the content is for
+ */
+export type WhatsAppBroadcastVariantChannel = typeof WhatsAppBroadcastVariantChannel[keyof typeof WhatsAppBroadcastVariantChannel];
+export declare const WhatsAppBroadcastVariantChannel: {
+    readonly whatsapp: 'whatsapp';
+};
+/**
+ * A Variant of a WhatsApp Broadcast as stored
+ */
+export interface WhatsAppBroadcastVariant {
+    /** The Variant's id, which an update may send back */
+    id: EntityId;
+    /** The Channel the content is for */
+    channel: WhatsAppBroadcastVariantChannel;
+    /** The template and the values it takes; null while none is chosen */
+    content: StoredWhatsAppContent | null;
+}
+/**
+ * A WhatsApp broadcast
+ */
+export interface WhatsAppBroadcastResource {
+    /** The Channel the broadcast sends on, fixed when it was created */
+    channel: WhatsAppBroadcastResourceChannel;
+    /** Unique identifier */
+    id: EntityId;
+    /** Internal broadcast name */
+    name: string;
+    /**
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * @minItems 1
+       * @maxItems 1
+       */
+    variants: WhatsAppBroadcastVariant[];
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
+    segmentId: EntityId | null;
+    /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
+    topicId: EntityId | null;
+    /** Where the broadcast is in its sending. Broadcasts created here are always drafts. */
+    sendState: BroadcastSendState;
+    /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+    segmentVersion: VersionNumber | null;
+    /** When the broadcast is scheduled to send, or null while it is not scheduled */
+    schedule: BroadcastSchedule | null;
+    /** When the broadcast finished sending */
+    sentAt: Timestamp | null;
+    /** When the broadcast failed */
+    failedAt: Timestamp | null;
+    /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+    archivedAt: Timestamp | null;
+    /** The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it */
+    revision: Revision;
+    /** Creation timestamp */
+    createdAt: Timestamp;
+    /** Last update timestamp */
+    updatedAt: Timestamp;
+}
+/**
+ * What a template's button does
+ */
+export type WhatsAppButtonKind = typeof WhatsAppButtonKind[keyof typeof WhatsAppButtonKind];
+export declare const WhatsAppButtonKind: {
+    readonly url: 'url';
+    readonly phone_number: 'phone_number';
+    readonly quick_reply: 'quick_reply';
+    readonly other: 'other';
+};
+/**
+ * A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.
+ */
+export interface WhatsAppStartLinkResource {
+    /** `https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used. */
+    url: string;
+    /** When the link lapses, 30 days after it is issued */
+    expiresAt: Timestamp;
+}
+/**
+ * A variable of a template's text or button URL
+ */
+export interface WhatsAppTemplateVariable {
+    /** What stands between the braces */
+    placeholder: string;
+    /** The name its value is sent under, empty for a numbered one */
+    parameterName: string;
+}
+/**
+ * A template's header: a text, or a file of `mediaKind`
+ */
+export interface WhatsAppTemplateHeader {
+    /** The header's text, empty for a media header */
+    text: string;
+    /** The text's variable */
+    variables: WhatsAppTemplateVariable[];
+    /** The kind of file a media header takes, null for a text header */
+    mediaKind: WhatsAppMediaKind | null;
+}
+/**
+ * A template's body
+ */
+export interface WhatsAppTemplateBody {
+    /** The body's text */
+    text: string;
+    /** Its variables, in the order their values are sent in */
+    variables: WhatsAppTemplateVariable[];
+}
+/**
+ * One button of a template
+ */
+export interface WhatsAppTemplateButton {
+    /** The button's place among the template's buttons, from 0 */
+    index: number;
+    /** What the button does */
+    kind: WhatsAppButtonKind;
+    /** The button's label */
+    text: string;
+    /** The URL of a URL button, else empty */
+    url: string;
+    /** The number of a phone button, else empty */
+    phoneNumber: string;
+    /** The URL's variable, whose value is the button's suffix */
+    variables: WhatsAppTemplateVariable[];
+    /** Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain */
+    tracksSuffix: boolean;
+    /** Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply */
+    optOut: boolean;
+    /** Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the start of the unsubscribe link */
+    opensUnsubscribeLink: boolean;
+    /** Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL */
+    breaksUnsubscribeLink: boolean;
+}
+/**
+ * An approved marketing template of a number's Messaging account
+ */
+export interface WhatsAppTemplate {
+    /** The template's name */
+    name: string;
+    /** Its language code */
+    language: string;
+    /** The header, null when it has none */
+    header: WhatsAppTemplateHeader | null;
+    /** The body */
+    body: WhatsAppTemplateBody;
+    /** The footer's text, empty when it has none */
+    footer: string;
+    /** The buttons, in their order */
+    buttons: WhatsAppTemplateButton[];
+}
+/**
+ * The templates a number's marketing messages can use, read from Meta now
+ */
+export interface WhatsAppTemplateList {
+    /** The approved marketing templates whose every value a send can carry */
+    items: WhatsAppTemplate[];
+}
+/**
  * The Workspace the token acts in
  */
 export interface WorkspaceResource {
@@ -15010,6 +16476,40 @@ export interface WorkspaceResource {
     sendCap: SendCap | null;
     /** The revision of the Workspace this answer shows (ADR 0119) */
     revision: Revision;
+}
+/**
+ * A Result of the Workspace's Results list: a name and the Events it counts, such as a trial started
+ * or a lesson finished
+ */
+export interface WorkspaceResultResource {
+    /** Unique identifier */
+    id: EntityId;
+    /** The name a report shows the Result under; unique within the list */
+    name: string;
+    /** The Events the Result counts */
+    matcher: ResultMatcher;
+    /** Share (0-1) of the past counted while a new or changed matcher is counted over it: every figure of the Result is partial until this is null */
+    counting: number | null;
+    /** The revision of the state this answer shows, which is also the `ETag` of a read or a write of this Result: an update names it in `If-Match` */
+    revision: Revision;
+    /** Creation timestamp */
+    createdAt: Timestamp;
+    /** Last update timestamp */
+    updatedAt: Timestamp;
+}
+/**
+ * The whole Results list of the Workspace, in its order: the first Result matters most
+ */
+export interface WorkspaceResultList {
+    /** @maxItems 20 */
+    items: WorkspaceResultResource[];
+}
+/**
+ * The goals of the Workspace's Automations that may be added as Results
+ */
+export interface WorkspaceResultSuggestions {
+    /** Matchers ready to be sent as the `matcher` of a new Result */
+    items: ResultMatcher[];
 }
 /**
  * true lists the archived resources instead of the kept ones; the default hides them
@@ -15069,13 +16569,12 @@ export type EventsListFilterCreatedBeforeParameter = Timestamp;
  */
 export type EventsListFilterIncludeMachineParameter = boolean;
 /**
- * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+ * A unique value you choose, such as a UUID
  */
 export type IdempotencyKeyHeaderParameter = string;
 /**
- * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
- * write is made only if the resource is still at it. Required: `428` without it, `412` when the
- * resource has moved since
+ * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+ * moved since
  */
 export type IfMatchParameter = string;
 export type MessagesListFilterAutomationIdParameter = EntityId;
@@ -15095,6 +16594,8 @@ export type AnalyticsOverviewGetParams = {
     to?: string;
     /** Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period. */
     interval?: AnalyticsInterval;
+    /** The Result `result` is of. Without it, the first of the list. */
+    resultId?: EntityId;
 };
 export type AuditEntriesListParams = {
     /** Only entries at or after this time */
@@ -15122,12 +16623,12 @@ export type AuditEntriesListParams = {
     /** Only entries made under this request id */
     requestId?: AuditFilterRequestIdParameter;
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15135,12 +16636,12 @@ export type AuditEntriesListParams = {
 };
 export type AutomationsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15150,7 +16651,7 @@ export type AutomationsListParams = {
 };
 export type AutomationsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15158,15 +16659,14 @@ export type AutomationsCreateHeaders = {
 };
 export type AutomationsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type AutomationsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15174,7 +16674,7 @@ export type AutomationsArchiveHeaders = {
 };
 export type AutomationsDeactivateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15182,12 +16682,12 @@ export type AutomationsDeactivateHeaders = {
 };
 export type EnrollmentsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15197,15 +16697,14 @@ export type EnrollmentsListParams = {
 };
 export type AutomationsPublishHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
@@ -15219,26 +16718,25 @@ export type AutomationsReportParams = {
 };
 export type AutomationsRevertHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SkippedEntriesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15248,7 +16746,7 @@ export type SkippedEntriesListParams = {
 };
 export type AutomationsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15256,12 +16754,12 @@ export type AutomationsUnarchiveHeaders = {
 };
 export type BroadcastsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15273,7 +16771,7 @@ export type BroadcastsListParams = {
 };
 export type BusinessEventDeliveriesRetryHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15281,12 +16779,12 @@ export type BusinessEventDeliveriesRetryHeaders = {
 };
 export type CapturedMessagesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15294,7 +16792,7 @@ export type CapturedMessagesListParams = {
 };
 export type ConfirmationsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15302,12 +16800,12 @@ export type ConfirmationsCreateHeaders = {
 };
 export type ConfirmationsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15315,12 +16813,12 @@ export type ConfirmationsListParams = {
 };
 export type ConnectionsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15328,7 +16826,7 @@ export type ConnectionsListParams = {
 };
 export type ConnectionsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15336,20 +16834,19 @@ export type ConnectionsCreateHeaders = {
 };
 export type ConnectionsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type BusinessEventDeliveriesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15357,7 +16854,7 @@ export type BusinessEventDeliveriesListParams = {
 };
 export type StreamImportsPauseHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15365,7 +16862,7 @@ export type StreamImportsPauseHeaders = {
 };
 export type StreamImportsResumeHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15373,7 +16870,7 @@ export type StreamImportsResumeHeaders = {
 };
 export type StreamImportsStartHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15381,12 +16878,12 @@ export type StreamImportsStartHeaders = {
 };
 export type StreamImportsListSyncRunsParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15394,7 +16891,7 @@ export type StreamImportsListSyncRunsParams = {
 };
 export type ConnectionsPauseHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15402,7 +16899,7 @@ export type ConnectionsPauseHeaders = {
 };
 export type ConnectionsResumeHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15410,12 +16907,12 @@ export type ConnectionsResumeHeaders = {
 };
 export type ContactsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15434,7 +16931,7 @@ export type ContactsListParams = {
 };
 export type ContactsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15442,7 +16939,7 @@ export type ContactsCreateHeaders = {
 };
 export type ContactsBatchUpsertHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15450,15 +16947,14 @@ export type ContactsBatchUpsertHeaders = {
 };
 export type ContactsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type ConfirmationRequestsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15466,12 +16962,12 @@ export type ConfirmationRequestsCreateHeaders = {
 };
 export type MessagesListForContactParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15479,12 +16975,12 @@ export type MessagesListForContactParams = {
 };
 export type TagsListForContactParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15492,7 +16988,7 @@ export type TagsListForContactParams = {
 };
 export type TagsApplyHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15500,7 +16996,15 @@ export type TagsApplyHeaders = {
 };
 export type TelegramStartLinksIssueHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappStartLinksIssueHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15508,12 +17012,12 @@ export type TelegramStartLinksIssueHeaders = {
 };
 export type CustomFieldsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15521,9 +17025,8 @@ export type CustomFieldsListParams = {
 };
 export type CustomFieldsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
@@ -15533,7 +17036,7 @@ export type CustomFieldsUnreadCountParams = {
 };
 export type EmailBroadcastsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15541,15 +17044,14 @@ export type EmailBroadcastsCreateHeaders = {
 };
 export type EmailBroadcastsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type EmailBroadcastsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15557,7 +17059,7 @@ export type EmailBroadcastsArchiveHeaders = {
 };
 export type EmailBroadcastsCancelHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15565,37 +17067,34 @@ export type EmailBroadcastsCancelHeaders = {
 };
 export type EmailBroadcastsScheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type EmailBroadcastsSetSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type EmailBroadcastsDeleteSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type EmailBroadcastsTestSendHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15603,7 +17102,7 @@ export type EmailBroadcastsTestSendHeaders = {
 };
 export type EmailBroadcastsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15611,7 +17110,7 @@ export type EmailBroadcastsUnarchiveHeaders = {
 };
 export type EmailBroadcastsUnscheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15619,7 +17118,7 @@ export type EmailBroadcastsUnscheduleHeaders = {
 };
 export type EmailsSendHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15627,12 +17126,12 @@ export type EmailsSendHeaders = {
 };
 export type EngagementTrackingListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15640,7 +17139,7 @@ export type EngagementTrackingListParams = {
 };
 export type EngagementTrackingGrantsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15648,7 +17147,7 @@ export type EngagementTrackingGrantsCreateHeaders = {
 };
 export type EngagementTrackingRefusalsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15656,12 +17155,12 @@ export type EngagementTrackingRefusalsCreateHeaders = {
 };
 export type EventsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15692,7 +17191,7 @@ export type EventsListParams = {
 };
 export type EventsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15704,12 +17203,12 @@ export type EventPropertiesListParams = {
 };
 export type ImagesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15717,7 +17216,7 @@ export type ImagesListParams = {
 };
 export type ImagesCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15725,12 +17224,12 @@ export type ImagesCreateHeaders = {
 };
 export type IntegrationsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15738,7 +17237,7 @@ export type IntegrationsListParams = {
 };
 export type IntegrationsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15746,15 +17245,22 @@ export type IntegrationsCreateHeaders = {
 };
 export type IntegrationsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type IntegrationKeyRotationsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type IntegrationWhatsappTestSendHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15762,12 +17268,12 @@ export type IntegrationKeyRotationsCreateHeaders = {
 };
 export type MessagesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15800,7 +17306,7 @@ export type MessagesListParams = {
 };
 export type PreferenceLinksCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15808,7 +17314,7 @@ export type PreferenceLinksCreateHeaders = {
 };
 export type PrivacyErasuresCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15816,12 +17322,12 @@ export type PrivacyErasuresCreateHeaders = {
 };
 export type RulesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15829,7 +17335,7 @@ export type RulesListParams = {
 };
 export type RulesCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15837,15 +17343,14 @@ export type RulesCreateHeaders = {
 };
 export type RulesUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type RulesDeactivateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15853,12 +17358,12 @@ export type RulesDeactivateHeaders = {
 };
 export type RuleFiringsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15866,40 +17371,38 @@ export type RuleFiringsListParams = {
 };
 export type RulesPublishHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type RulesRevertHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SegmentsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15909,7 +17412,7 @@ export type SegmentsListParams = {
 };
 export type SegmentsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15917,15 +17420,14 @@ export type SegmentsCreateHeaders = {
 };
 export type SegmentsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SegmentsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15933,7 +17435,7 @@ export type SegmentsArchiveHeaders = {
 };
 export type SegmentsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15941,12 +17443,12 @@ export type SegmentsUnarchiveHeaders = {
 };
 export type SegmentVersionsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15954,12 +17456,12 @@ export type SegmentVersionsListParams = {
 };
 export type SendingDomainsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -15967,7 +17469,7 @@ export type SendingDomainsListParams = {
 };
 export type SendingDomainsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15983,7 +17485,7 @@ export type SendingDomainRatesListParams = {
 };
 export type SendingDomainsVerifyHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15991,7 +17493,7 @@ export type SendingDomainsVerifyHeaders = {
 };
 export type SmsBroadcastsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -15999,15 +17501,14 @@ export type SmsBroadcastsCreateHeaders = {
 };
 export type SmsBroadcastsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SmsBroadcastsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16015,7 +17516,7 @@ export type SmsBroadcastsArchiveHeaders = {
 };
 export type SmsBroadcastsCancelHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16023,37 +17524,34 @@ export type SmsBroadcastsCancelHeaders = {
 };
 export type SmsBroadcastsScheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SmsBroadcastsSetSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SmsBroadcastsDeleteSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type SmsBroadcastsTestSendHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16061,7 +17559,7 @@ export type SmsBroadcastsTestSendHeaders = {
 };
 export type SmsBroadcastsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16069,7 +17567,7 @@ export type SmsBroadcastsUnarchiveHeaders = {
 };
 export type SmsBroadcastsUnscheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16077,7 +17575,7 @@ export type SmsBroadcastsUnscheduleHeaders = {
 };
 export type SuppressionsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16085,12 +17583,12 @@ export type SuppressionsCreateHeaders = {
 };
 export type SuppressionsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16098,12 +17596,12 @@ export type SuppressionsListParams = {
 };
 export type TagsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16111,7 +17609,7 @@ export type TagsListParams = {
 };
 export type TelegramBroadcastsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16119,15 +17617,14 @@ export type TelegramBroadcastsCreateHeaders = {
 };
 export type TelegramBroadcastsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TelegramBroadcastsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16135,7 +17632,7 @@ export type TelegramBroadcastsArchiveHeaders = {
 };
 export type TelegramBroadcastsCancelHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16143,37 +17640,34 @@ export type TelegramBroadcastsCancelHeaders = {
 };
 export type TelegramBroadcastsScheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TelegramBroadcastsSetSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TelegramBroadcastsDeleteSegmentHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TelegramBroadcastsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16181,7 +17675,7 @@ export type TelegramBroadcastsUnarchiveHeaders = {
 };
 export type TelegramBroadcastsUnscheduleHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16189,12 +17683,12 @@ export type TelegramBroadcastsUnscheduleHeaders = {
 };
 export type TemplatesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16204,7 +17698,7 @@ export type TemplatesListParams = {
 };
 export type TemplatesCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16212,15 +17706,14 @@ export type TemplatesCreateHeaders = {
 };
 export type TemplatesUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TokensCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16228,12 +17721,12 @@ export type TokensCreateHeaders = {
 };
 export type TokensListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16241,12 +17734,12 @@ export type TokensListParams = {
 };
 export type TopicsListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16256,7 +17749,7 @@ export type TopicsListParams = {
 };
 export type TopicsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16264,15 +17757,14 @@ export type TopicsCreateHeaders = {
 };
 export type TopicsUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
 export type TopicsArchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16280,7 +17772,7 @@ export type TopicsArchiveHeaders = {
 };
 export type TopicsUnarchiveHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16288,7 +17780,7 @@ export type TopicsUnarchiveHeaders = {
 };
 export type TrackingDomainsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16296,7 +17788,7 @@ export type TrackingDomainsCreateHeaders = {
 };
 export type TrackingDomainsVerifyHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16304,7 +17796,7 @@ export type TrackingDomainsVerifyHeaders = {
 };
 export type UnsubscribeLiftsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16312,7 +17804,7 @@ export type UnsubscribeLiftsCreateHeaders = {
 };
 export type UnsubscribesCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16320,12 +17812,12 @@ export type UnsubscribesCreateHeaders = {
 };
 export type UnsubscribesListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16337,12 +17829,12 @@ export type VisitorsDeleteParams = {
 };
 export type WebhooksListParams = {
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16350,7 +17842,7 @@ export type WebhooksListParams = {
 };
 export type WebhooksCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16358,9 +17850,8 @@ export type WebhooksCreateHeaders = {
 };
 export type WebhooksUpdateHeaders = {
     /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
      */
     'If-Match': IfMatchParameter;
 };
@@ -16368,12 +17859,12 @@ export type WebhookAttemptsListParams = {
     /** Only the attempts with this outcome */
     outcome?: WebhookAttemptOutcome;
     /**
-     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * From 1; a page past the last one is empty
      * @minimum 1
      */
     page?: number;
     /**
-     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * Most items on the page
      * @minimum 1
      * @maximum 100
      */
@@ -16381,7 +17872,7 @@ export type WebhookAttemptsListParams = {
 };
 export type WebhookRedeliveriesCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16389,7 +17880,7 @@ export type WebhookRedeliveriesCreateHeaders = {
 };
 export type WebhookSecretRotationsCreateHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
@@ -16397,9 +17888,106 @@ export type WebhookSecretRotationsCreateHeaders = {
 };
 export type WebhooksCreateTestDeliveryHeaders = {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * A unique value you choose, such as a UUID
      * @minLength 1
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsCreateHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsUpdateHeaders = {
+    /**
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
+     */
+    'If-Match': IfMatchParameter;
+};
+export type WhatsappBroadcastsArchiveHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsCancelHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsScheduleHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+    /**
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
+     */
+    'If-Match': IfMatchParameter;
+};
+export type WhatsappBroadcastsSetSegmentHeaders = {
+    /**
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
+     */
+    'If-Match': IfMatchParameter;
+};
+export type WhatsappBroadcastsDeleteSegmentHeaders = {
+    /**
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
+     */
+    'If-Match': IfMatchParameter;
+};
+export type WhatsappBroadcastsUnarchiveHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsUnscheduleHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WorkspaceResultsCreateHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WorkspaceResultsReorderHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WorkspaceResultsUpdateHeaders = {
+    /**
+     * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+     * moved since
+     */
+    'If-Match': IfMatchParameter;
 };

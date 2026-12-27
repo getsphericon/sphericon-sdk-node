@@ -100,6 +100,8 @@ import type {
   CreateTopicInput,
   CreateUnsubscribeInput,
   CreateWebhookInput,
+  CreateWhatsAppBroadcastInput,
+  CreateWorkspaceResultInput,
   CustomFieldPage,
   CustomFieldResource,
   CustomFieldUnreadCount,
@@ -150,10 +152,12 @@ import type {
   IntegrationKeyRotationsCreateHeaders,
   IntegrationPage,
   IntegrationResource,
+  IntegrationWhatsappTestSendHeaders,
   IntegrationsCreateHeaders,
   IntegrationsListParams,
   IntegrationsUpdateHeaders,
   IssueTelegramStartLinkInput,
+  IssueWhatsAppStartLinkInput,
   LiftUnsubscribeResult,
   LintEmailInput,
   LintEmailResult,
@@ -180,6 +184,7 @@ import type {
   RecordEventsResult,
   RecordedEngagementTrackingConsent,
   RedeliverWebhookInput,
+  ReorderWorkspaceResultsInput,
   RuleDraftReview,
   RuleDryRunResource,
   RuleFiringPage,
@@ -264,6 +269,7 @@ import type {
   TestSendEmailBroadcastInput,
   TestSendEmailBroadcastResult,
   TestSendSmsBroadcastInput,
+  TestSendWhatsAppInput,
   TestWebhookInput,
   TokensCreateHeaders,
   TokensListParams,
@@ -300,6 +306,8 @@ import type {
   UpdateTemplateInput,
   UpdateTopicInput,
   UpdateWebhookInput,
+  UpdateWhatsAppBroadcastInput,
+  UpdateWorkspaceResultInput,
   UpsertContactsInput,
   UpsertContactsResult,
   VersionNumber,
@@ -318,7 +326,26 @@ import type {
   WebhooksCreateTestDeliveryHeaders,
   WebhooksListParams,
   WebhooksUpdateHeaders,
-  WorkspaceResource
+  WhatsAppBroadcastResource,
+  WhatsAppStartLinkResource,
+  WhatsAppTemplateList,
+  WhatsappBroadcastsArchiveHeaders,
+  WhatsappBroadcastsCancelHeaders,
+  WhatsappBroadcastsCreateHeaders,
+  WhatsappBroadcastsDeleteSegmentHeaders,
+  WhatsappBroadcastsScheduleHeaders,
+  WhatsappBroadcastsSetSegmentHeaders,
+  WhatsappBroadcastsUnarchiveHeaders,
+  WhatsappBroadcastsUnscheduleHeaders,
+  WhatsappBroadcastsUpdateHeaders,
+  WhatsappStartLinksIssueHeaders,
+  WorkspaceResource,
+  WorkspaceResultList,
+  WorkspaceResultResource,
+  WorkspaceResultSuggestions,
+  WorkspaceResultsCreateHeaders,
+  WorkspaceResultsReorderHeaders,
+  WorkspaceResultsUpdateHeaders
 } from './models.ts';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
@@ -1057,7 +1084,7 @@ export const getAutomationsPublishUrl = (automationId: string,) => {
 }
 
 /**
- * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.
+ * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.
  * @summary Publish an Automation
  */
 export const automationsPublish = async (automationId: string,
@@ -4205,6 +4232,64 @@ export const telegramStartLinksIssue = async (contactId: string,
 
 
 
+export type whatsappStartLinksIssueResponse200 = {
+  data: WhatsAppStartLinkResource
+  status: 200
+}
+
+export type whatsappStartLinksIssueResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappStartLinksIssueResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappStartLinksIssueResponseSuccess = (whatsappStartLinksIssueResponse200) & {
+  headers: Headers;
+};
+export type whatsappStartLinksIssueResponseError = (whatsappStartLinksIssueResponse429 | whatsappStartLinksIssueResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappStartLinksIssueResponse = (whatsappStartLinksIssueResponseSuccess | whatsappStartLinksIssueResponseError)
+
+export const getWhatsappStartLinksIssueUrl = (contactId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/contacts/${encodeURIComponent(String(contactId))}/whatsapp-start-links`
+}
+
+/**
+ * Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when free, given to the contact.
+ * @summary Create a Contact's WhatsApp start link
+ */
+export const whatsappStartLinksIssue = async (contactId: string,
+    issueWhatsAppStartLinkInput: IssueWhatsAppStartLinkInput,
+    headers?: WhatsappStartLinksIssueHeaders, options?: RequestInit): Promise<whatsappStartLinksIssueResponse> => {
+
+  const res = await fetch(getWhatsappStartLinksIssueUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(issueWhatsAppStartLinkInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappStartLinksIssueResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappStartLinksIssueResponse
+}
+
+
+
 export type customFieldsListResponse200 = {
   data: CustomFieldPage
   status: 200
@@ -4967,7 +5052,7 @@ export const getEmailBroadcastsScheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule an email Broadcast
  */
 export const emailBroadcastsSchedule = async (broadcastId: string,
@@ -6862,6 +6947,120 @@ export const integrationKeyRotationsCreate = async (integrationId: string,
 
   const data: integrationKeyRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as integrationKeyRotationsCreateResponse
+}
+
+
+
+export type integrationWhatsappListTemplatesResponse200 = {
+  data: WhatsAppTemplateList
+  status: 200
+}
+
+export type integrationWhatsappListTemplatesResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type integrationWhatsappListTemplatesResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type integrationWhatsappListTemplatesResponseSuccess = (integrationWhatsappListTemplatesResponse200) & {
+  headers: Headers;
+};
+export type integrationWhatsappListTemplatesResponseError = (integrationWhatsappListTemplatesResponse429 | integrationWhatsappListTemplatesResponseDefault) & {
+  headers: Headers;
+};
+
+export type integrationWhatsappListTemplatesResponse = (integrationWhatsappListTemplatesResponseSuccess | integrationWhatsappListTemplatesResponseError)
+
+export const getIntegrationWhatsappListTemplatesUrl = (integrationId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/whatsapp-templates`
+}
+
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @summary List the WhatsApp templates of an Integration
+ */
+export const integrationWhatsappListTemplates = async (integrationId: string, options?: RequestInit): Promise<integrationWhatsappListTemplatesResponse> => {
+
+  const res = await fetch(getIntegrationWhatsappListTemplatesUrl(integrationId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: integrationWhatsappListTemplatesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as integrationWhatsappListTemplatesResponse
+}
+
+
+
+export type integrationWhatsappTestSendResponse204 = {
+  data: void
+  status: 204
+}
+
+export type integrationWhatsappTestSendResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type integrationWhatsappTestSendResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type integrationWhatsappTestSendResponseSuccess = (integrationWhatsappTestSendResponse204) & {
+  headers: Headers;
+};
+export type integrationWhatsappTestSendResponseError = (integrationWhatsappTestSendResponse429 | integrationWhatsappTestSendResponseDefault) & {
+  headers: Headers;
+};
+
+export type integrationWhatsappTestSendResponse = (integrationWhatsappTestSendResponseSuccess | integrationWhatsappTestSendResponseError)
+
+export const getIntegrationWhatsappTestSendUrl = (integrationId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/whatsapp-test-send`
+}
+
+/**
+ * Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
+ * @summary Send a test of a WhatsApp message
+ */
+export const integrationWhatsappTestSend = async (integrationId: string,
+    testSendWhatsAppInput: TestSendWhatsAppInput,
+    headers?: IntegrationWhatsappTestSendHeaders, options?: RequestInit): Promise<integrationWhatsappTestSendResponse> => {
+
+  const res = await fetch(getIntegrationWhatsappTestSendUrl(integrationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(testSendWhatsAppInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: integrationWhatsappTestSendResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as integrationWhatsappTestSendResponse
 }
 
 
@@ -9402,7 +9601,7 @@ export const getSmsBroadcastsScheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule an SMS Broadcast
  */
 export const smsBroadcastsSchedule = async (broadcastId: string,
@@ -10537,7 +10736,7 @@ export const getTelegramBroadcastsScheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule a Telegram Broadcast
  */
 export const telegramBroadcastsSchedule = async (broadcastId: string,
@@ -12955,6 +13154,786 @@ export const webhooksCreateTestDelivery = async (webhookId: string,
 
 
 
+export type whatsappBroadcastsCreateResponse201 = {
+  data: WhatsAppBroadcastResource
+  status: 201
+}
+
+export type whatsappBroadcastsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type whatsappBroadcastsCreateResponseSuccess = (whatsappBroadcastsCreateResponse201) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsCreateResponseError = (whatsappBroadcastsCreateResponse429 | whatsappBroadcastsCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsCreateResponse = (whatsappBroadcastsCreateResponseSuccess | whatsappBroadcastsCreateResponseError)
+
+export const getWhatsappBroadcastsCreateUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts`
+}
+
+/**
+ * Create a draft WhatsApp broadcast
+ * @summary Create a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsCreate = async (createWhatsAppBroadcastInput: CreateWhatsAppBroadcastInput,
+    headers?: WhatsappBroadcastsCreateHeaders, options?: RequestInit): Promise<whatsappBroadcastsCreateResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(createWhatsAppBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsCreateResponse
+}
+
+
+
+export type whatsappBroadcastsGetResponse200 = {
+  data: WhatsAppBroadcastResource
+  status: 200
+}
+
+export type whatsappBroadcastsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsGetResponseSuccess = (whatsappBroadcastsGetResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsGetResponseError = (whatsappBroadcastsGetResponse429 | whatsappBroadcastsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsGetResponse = (whatsappBroadcastsGetResponseSuccess | whatsappBroadcastsGetResponseError)
+
+export const getWhatsappBroadcastsGetUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}`
+}
+
+/**
+ * Read a WhatsApp broadcast with its content. The answer's `ETag` is its Revision
+ * @summary Read a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsGet = async (broadcastId: string, options?: RequestInit): Promise<whatsappBroadcastsGetResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsGetUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsGetResponse
+}
+
+
+
+export type whatsappBroadcastsUpdateResponse200 = {
+  data: WhatsAppBroadcastResource
+  status: 200
+}
+
+export type whatsappBroadcastsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type whatsappBroadcastsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type whatsappBroadcastsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsUpdateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type whatsappBroadcastsUpdateResponseSuccess = (whatsappBroadcastsUpdateResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsUpdateResponseError = (whatsappBroadcastsUpdateResponse412 | whatsappBroadcastsUpdateResponse428 | whatsappBroadcastsUpdateResponse429 | whatsappBroadcastsUpdateResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsUpdateResponse = (whatsappBroadcastsUpdateResponseSuccess | whatsappBroadcastsUpdateResponseError)
+
+export const getWhatsappBroadcastsUpdateUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}`
+}
+
+/**
+ * Update a draft WhatsApp broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+ * @summary Update a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsUpdate = async (broadcastId: string,
+    updateWhatsAppBroadcastInput: UpdateWhatsAppBroadcastInput,
+    headers: WhatsappBroadcastsUpdateHeaders, options?: RequestInit): Promise<whatsappBroadcastsUpdateResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsUpdateUrl(broadcastId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(updateWhatsAppBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsUpdateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsUpdateResponse
+}
+
+
+
+export type whatsappBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsArchiveResponseSuccess = (whatsappBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsArchiveResponseError = (whatsappBroadcastsArchiveResponse429 | whatsappBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsArchiveResponse = (whatsappBroadcastsArchiveResponseSuccess | whatsappBroadcastsArchiveResponseError)
+
+export const getWhatsappBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ * @summary Archive a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsArchive = async (broadcastId: string,
+    headers?: WhatsappBroadcastsArchiveHeaders, options?: RequestInit): Promise<whatsappBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsArchiveResponse
+}
+
+
+
+export type whatsappBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsCancelResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsCancelResponseSuccess = (whatsappBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsCancelResponseError = (whatsappBroadcastsCancelResponse429 | whatsappBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsCancelResponse = (whatsappBroadcastsCancelResponseSuccess | whatsappBroadcastsCancelResponseError)
+
+export const getWhatsappBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ * @summary Cancel a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsCancel = async (broadcastId: string,
+    headers?: WhatsappBroadcastsCancelHeaders, options?: RequestInit): Promise<whatsappBroadcastsCancelResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsCancelResponse
+}
+
+
+
+export type whatsappBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type whatsappBroadcastsReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsReportResponseSuccess = (whatsappBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsReportResponseError = (whatsappBroadcastsReportResponse429 | whatsappBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsReportResponse = (whatsappBroadcastsReportResponseSuccess | whatsappBroadcastsReportResponseError)
+
+export const getWhatsappBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ * @summary Read the report of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<whatsappBroadcastsReportResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsReportResponse
+}
+
+
+
+export type whatsappBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type whatsappBroadcastsReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsReviewResponseSuccess = (whatsappBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsReviewResponseError = (whatsappBroadcastsReviewResponse429 | whatsappBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsReviewResponse = (whatsappBroadcastsReviewResponseSuccess | whatsappBroadcastsReviewResponseError)
+
+export const getWhatsappBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ * @summary Review a WhatsApp Broadcast before it is sent
+ */
+export const whatsappBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<whatsappBroadcastsReviewResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsReviewResponse
+}
+
+
+
+export type whatsappBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsScheduleResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type whatsappBroadcastsScheduleResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type whatsappBroadcastsScheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type whatsappBroadcastsScheduleResponseSuccess = (whatsappBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsScheduleResponseError = (whatsappBroadcastsScheduleResponse412 | whatsappBroadcastsScheduleResponse428 | whatsappBroadcastsScheduleResponse429 | whatsappBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsScheduleResponse = (whatsappBroadcastsScheduleResponseSuccess | whatsappBroadcastsScheduleResponseError)
+
+export const getWhatsappBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * @summary Schedule a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: WhatsappBroadcastsScheduleHeaders, options?: RequestInit): Promise<whatsappBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsScheduleResponse
+}
+
+
+
+export type whatsappBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsGetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsGetSegmentResponseSuccess = (whatsappBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsGetSegmentResponseError = (whatsappBroadcastsGetSegmentResponse429 | whatsappBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsGetSegmentResponse = (whatsappBroadcastsGetSegmentResponseSuccess | whatsappBroadcastsGetSegmentResponseError)
+
+export const getWhatsappBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ * @summary Read the Segment of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<whatsappBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsGetSegmentResponse
+}
+
+
+
+export type whatsappBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsSetSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type whatsappBroadcastsSetSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type whatsappBroadcastsSetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type whatsappBroadcastsSetSegmentResponseSuccess = (whatsappBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsSetSegmentResponseError = (whatsappBroadcastsSetSegmentResponse412 | whatsappBroadcastsSetSegmentResponse428 | whatsappBroadcastsSetSegmentResponse429 | whatsappBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsSetSegmentResponse = (whatsappBroadcastsSetSegmentResponseSuccess | whatsappBroadcastsSetSegmentResponseError)
+
+export const getWhatsappBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ * @summary Set the Segment of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: WhatsappBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<whatsappBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsSetSegmentResponse
+}
+
+
+
+export type whatsappBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type whatsappBroadcastsDeleteSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type whatsappBroadcastsDeleteSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type whatsappBroadcastsDeleteSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 412 | 428 | 429>
+}
+
+export type whatsappBroadcastsDeleteSegmentResponseSuccess = (whatsappBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsDeleteSegmentResponseError = (whatsappBroadcastsDeleteSegmentResponse412 | whatsappBroadcastsDeleteSegmentResponse428 | whatsappBroadcastsDeleteSegmentResponse429 | whatsappBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsDeleteSegmentResponse = (whatsappBroadcastsDeleteSegmentResponseSuccess | whatsappBroadcastsDeleteSegmentResponseError)
+
+export const getWhatsappBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ * @summary Clear the Segment of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: WhatsappBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<whatsappBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsDeleteSegmentResponse
+}
+
+
+
+export type whatsappBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsUnarchiveResponseSuccess = (whatsappBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsUnarchiveResponseError = (whatsappBroadcastsUnarchiveResponse429 | whatsappBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsUnarchiveResponse = (whatsappBroadcastsUnarchiveResponseSuccess | whatsappBroadcastsUnarchiveResponseError)
+
+export const getWhatsappBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ * @summary Restore a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsUnarchive = async (broadcastId: string,
+    headers?: WhatsappBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<whatsappBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsUnarchiveResponse
+}
+
+
+
+export type whatsappBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsUnscheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsUnscheduleResponseSuccess = (whatsappBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsUnscheduleResponseError = (whatsappBroadcastsUnscheduleResponse429 | whatsappBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsUnscheduleResponse = (whatsappBroadcastsUnscheduleResponseSuccess | whatsappBroadcastsUnscheduleResponseError)
+
+export const getWhatsappBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * @summary Unschedule a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsUnschedule = async (broadcastId: string,
+    headers?: WhatsappBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<whatsappBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsUnscheduleResponse
+}
+
+
+
 export type workspaceGetResponse200 = {
   data: WorkspaceResource
   status: 200
@@ -13015,6 +13994,412 @@ export const workspaceGet = async ( options?: RequestInit): Promise<workspaceGet
 
   const data: workspaceGetResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as workspaceGetResponse
+}
+
+
+
+export type workspaceResultsListResponse200 = {
+  data: WorkspaceResultList
+  status: 200
+}
+
+export type workspaceResultsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type workspaceResultsListResponseSuccess = (workspaceResultsListResponse200) & {
+  headers: Headers;
+};
+export type workspaceResultsListResponseError = (workspaceResultsListResponse429 | workspaceResultsListResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsListResponse = (workspaceResultsListResponseSuccess | workspaceResultsListResponseError)
+
+export const getWorkspaceResultsListUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results`
+}
+
+/**
+ * List the Workspace's Results list: every Result, in its order, in one answer
+ * @summary List Results
+ */
+export const workspaceResultsList = async ( options?: RequestInit): Promise<workspaceResultsListResponse> => {
+
+  const res = await fetch(getWorkspaceResultsListUrl(),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as workspaceResultsListResponse
+}
+
+
+
+export type workspaceResultsCreateResponse201 = {
+  data: WorkspaceResultResource
+  status: 201
+}
+
+export type workspaceResultsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type workspaceResultsCreateResponseSuccess = (workspaceResultsCreateResponse201) & {
+  headers: Headers;
+};
+export type workspaceResultsCreateResponseError = (workspaceResultsCreateResponse429 | workspaceResultsCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsCreateResponse = (workspaceResultsCreateResponseSuccess | workspaceResultsCreateResponseError)
+
+export const getWorkspaceResultsCreateUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results`
+}
+
+/**
+ * Add a Result to the end of the Results list. Past Events are counted in the background: figures are partial while `counting` is not null. Refused with 409 when the list already holds 20 Results (`invalid_state`) or one of the name, and with 400 when the matcher cannot be a Result's
+ * @summary Add a Result
+ */
+export const workspaceResultsCreate = async (createWorkspaceResultInput: CreateWorkspaceResultInput,
+    headers?: WorkspaceResultsCreateHeaders, options?: RequestInit): Promise<workspaceResultsCreateResponse> => {
+
+  const res = await fetch(getWorkspaceResultsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(createWorkspaceResultInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as workspaceResultsCreateResponse
+}
+
+
+
+export type workspaceResultsReorderResponse204 = {
+  data: void
+  status: 204
+}
+
+export type workspaceResultsReorderResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsReorderResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type workspaceResultsReorderResponseSuccess = (workspaceResultsReorderResponse204) & {
+  headers: Headers;
+};
+export type workspaceResultsReorderResponseError = (workspaceResultsReorderResponse429 | workspaceResultsReorderResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsReorderResponse = (workspaceResultsReorderResponseSuccess | workspaceResultsReorderResponseError)
+
+export const getWorkspaceResultsReorderUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results/reorder`
+}
+
+/**
+ * Put the Results list in a new order, which the reports open on and list by. Name every Result of the list once: refused with 409 (`revision_changed`) otherwise, as when the list changed since you read it. A moved Result gets a new Revision, so read it again before you update it
+ * @summary Reorder Results
+ */
+export const workspaceResultsReorder = async (reorderWorkspaceResultsInput: ReorderWorkspaceResultsInput,
+    headers?: WorkspaceResultsReorderHeaders, options?: RequestInit): Promise<workspaceResultsReorderResponse> => {
+
+  const res = await fetch(getWorkspaceResultsReorderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(reorderWorkspaceResultsInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsReorderResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as workspaceResultsReorderResponse
+}
+
+
+
+export type workspaceResultsSuggestionsResponse200 = {
+  data: WorkspaceResultSuggestions
+  status: 200
+}
+
+export type workspaceResultsSuggestionsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsSuggestionsResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type workspaceResultsSuggestionsResponseSuccess = (workspaceResultsSuggestionsResponse200) & {
+  headers: Headers;
+};
+export type workspaceResultsSuggestionsResponseError = (workspaceResultsSuggestionsResponse429 | workspaceResultsSuggestionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsSuggestionsResponse = (workspaceResultsSuggestionsResponseSuccess | workspaceResultsSuggestionsResponseError)
+
+export const getWorkspaceResultsSuggestionsUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results/suggestions`
+}
+
+/**
+ * The goals of the Workspace's Automations that can be added as Results: those the list does not hold yet and that a Result may count
+ * @summary Suggest Results
+ */
+export const workspaceResultsSuggestions = async ( options?: RequestInit): Promise<workspaceResultsSuggestionsResponse> => {
+
+  const res = await fetch(getWorkspaceResultsSuggestionsUrl(),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsSuggestionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as workspaceResultsSuggestionsResponse
+}
+
+
+
+export type workspaceResultsGetResponse200 = {
+  data: WorkspaceResultResource
+  status: 200
+}
+
+export type workspaceResultsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type workspaceResultsGetResponseSuccess = (workspaceResultsGetResponse200) & {
+  headers: Headers;
+};
+export type workspaceResultsGetResponseError = (workspaceResultsGetResponse429 | workspaceResultsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsGetResponse = (workspaceResultsGetResponseSuccess | workspaceResultsGetResponseError)
+
+export const getWorkspaceResultsGetUrl = (resultId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results/${encodeURIComponent(String(resultId))}`
+}
+
+/**
+ * Read a Result by its id. The answer's `ETag` is its Revision
+ * @summary Read a Result
+ */
+export const workspaceResultsGet = async (resultId: string, options?: RequestInit): Promise<workspaceResultsGetResponse> => {
+
+  const res = await fetch(getWorkspaceResultsGetUrl(resultId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as workspaceResultsGetResponse
+}
+
+
+
+export type workspaceResultsUpdateResponse200 = {
+  data: WorkspaceResultResource
+  status: 200
+}
+
+export type workspaceResultsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type workspaceResultsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type workspaceResultsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsUpdateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type workspaceResultsUpdateResponseSuccess = (workspaceResultsUpdateResponse200) & {
+  headers: Headers;
+};
+export type workspaceResultsUpdateResponseError = (workspaceResultsUpdateResponse412 | workspaceResultsUpdateResponse428 | workspaceResultsUpdateResponse429 | workspaceResultsUpdateResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsUpdateResponse = (workspaceResultsUpdateResponseSuccess | workspaceResultsUpdateResponseError)
+
+export const getWorkspaceResultsUpdateUrl = (resultId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results/${encodeURIComponent(String(resultId))}`
+}
+
+/**
+ * Rename a Result or change what it counts, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value. A new name changes no figure; a new matcher counts the whole past anew, in the background (`counting`). Requires `If-Match`. The answer's `ETag` is the new Revision
+ * @summary Update a Result
+ */
+export const workspaceResultsUpdate = async (resultId: string,
+    updateWorkspaceResultInput: UpdateWorkspaceResultInput,
+    headers: WorkspaceResultsUpdateHeaders, options?: RequestInit): Promise<workspaceResultsUpdateResponse> => {
+
+  const res = await fetch(getWorkspaceResultsUpdateUrl(resultId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(updateWorkspaceResultInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsUpdateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as workspaceResultsUpdateResponse
+}
+
+
+
+export type workspaceResultsDeleteResponse204 = {
+  data: void
+  status: 204
+}
+
+export type workspaceResultsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type workspaceResultsDeleteResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type workspaceResultsDeleteResponseSuccess = (workspaceResultsDeleteResponse204) & {
+  headers: Headers;
+};
+export type workspaceResultsDeleteResponseError = (workspaceResultsDeleteResponse429 | workspaceResultsDeleteResponseDefault) & {
+  headers: Headers;
+};
+
+export type workspaceResultsDeleteResponse = (workspaceResultsDeleteResponseSuccess | workspaceResultsDeleteResponseError)
+
+export const getWorkspaceResultsDeleteUrl = (resultId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/workspace-results/${encodeURIComponent(String(resultId))}`
+}
+
+/**
+ * Remove a Result from the Results list. Its figures leave the reports and its Events stay
+ * @summary Remove a Result
+ */
+export const workspaceResultsDelete = async (resultId: string, options?: RequestInit): Promise<workspaceResultsDeleteResponse> => {
+
+  const res = await fetch(getWorkspaceResultsDeleteUrl(resultId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: workspaceResultsDeleteResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as workspaceResultsDeleteResponse
 }
 
 
