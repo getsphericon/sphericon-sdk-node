@@ -1137,6 +1137,7 @@ export declare const AuditAction: {
     readonly workspacecontrol_group_change: 'workspace.control_group_change';
     readonly contactimport: 'contact.import';
     readonly segmenterasure: 'segment.erasure';
+    readonly contacterasure: 'contact.erasure';
     readonly contactexport: 'contact.export';
     readonly unsubscribelift: 'unsubscribe.lift';
     readonly audit_logexport: 'audit_log.export';
@@ -7291,6 +7292,7 @@ export declare const UsedByKind: {
     readonly rule: 'rule';
     readonly enrollment: 'enrollment';
     readonly onsiteForm: 'onsiteForm';
+    readonly adAudience: 'adAudience';
 };
 /**
  * A row that uses the one a removal was refused for: what a client shows to say what to
@@ -8010,102 +8012,6 @@ export interface ContactFieldChangedWebhookEvent {
     contactId: EntityId | null;
     /** What happened, shaped by `type` */
     data: ContactFieldChangedWebhookData;
-}
-/**
- * What asked for the message. Open: a client accepts a value it does not know.
- */
-export type MessageKind = typeof MessageKind[keyof typeof MessageKind];
-export declare const MessageKind: {
-    readonly broadcast: 'broadcast';
-    readonly automation: 'automation';
-    readonly transactional: 'transactional';
-    readonly confirmation: 'confirmation';
-    readonly preference: 'preference';
-};
-/**
- * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
- * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
- * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
- * came, so the message may or may not have gone out; the app never sends it again, it counts
- * against every send limit as a sent message does, and a client may send it again with a new
- * `Idempotency-Key`. Open: a client accepts a value it does not know.
- */
-export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
-export declare const MessageDeliveryState: {
-    readonly pending: 'pending';
-    readonly sent: 'sent';
-    readonly skipped: 'skipped';
-    readonly failed: 'failed';
-    readonly unconfirmed: 'unconfirmed';
-    readonly delivered: 'delivered';
-    readonly bounced: 'bounced';
-    readonly undelivered: 'undelivered';
-};
-/**
- * One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
- * delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
- * `pending`, then `sent`, then `delivered`, `bounced` or `undelivered`.
- */
-export interface MessageResource {
-    /** Unique identifier */
-    id: EntityId;
-    /** What asked for the message */
-    kind: MessageKind;
-    /** The delivery channel */
-    channel: string;
-    /** The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased */
-    contactId: EntityId | null;
-    /** Where the message is in its delivery */
-    deliveryState: MessageDeliveryState;
-    /** The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message */
-    destination: string | null;
-    /** The subject the person received, merge tags filled; null on every Channel but email, for a message that was not sent, and once the Contact is erased */
-    subject: string | null;
-    /** The Broadcast that sent the message; null on every other kind */
-    broadcastId: EntityId | null;
-    /** The Automation that sent the message; null on every other kind */
-    automationId: EntityId | null;
-    /** The Template the send referenced */
-    templateId: EntityId | null;
-    /** Why a `skipped` message was skipped; null on every other delivery state */
-    skippedReason: SkippedReason | null;
-    /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
-    failure: string | null;
-    /** True when a Test inbox took the message: it was captured and reached nobody */
-    captured: boolean;
-    /** Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn. When false, a null `openedAt` or `clickedAt` says nothing about the person */
-    tracked: boolean;
-    /** When the send was claimed, before the provider was called */
-    createdAt: Timestamp;
-    /** When the provider accepted the message */
-    sentAt: Timestamp | null;
-    /** When the provider first reported the message delivered */
-    deliveredAt: Timestamp | null;
-    /** When the provider first reported the message bounced */
-    bouncedAt: Timestamp | null;
-    /** When the provider reported the message undelivered (SMS) */
-    undeliveredAt: Timestamp | null;
-    /** The provider's error code of the undelivered report; null when it gave none */
-    undeliveredCode: string | null;
-    /** When the provider first reported a spam complaint about the message */
-    complainedAt: Timestamp | null;
-    /** When the person first opened the message; an open made by software is not one */
-    openedAt: Timestamp | null;
-    /** When the person first clicked a link of the message; a click made by software is not one */
-    clickedAt: Timestamp | null;
-    /** When the person first opted out by a link in the message */
-    unsubscribedAt: Timestamp | null;
-}
-/**
- * A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages (ADR 0342)
- */
-export interface ContactMessagePage {
-    /** The items of the page, in the order of the list */
-    items: MessageResource[];
-    /** How many items the whole list holds, whatever the page */
-    totalItems: number;
-    /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-    totalPages: number;
 }
 /**
  * A Contact's first or last name
@@ -9518,6 +9424,26 @@ export declare const Effect: {
     readonly remove: 'remove';
     readonly send: 'send';
 };
+/**
+ * A file sent with a transactional email
+ */
+export interface EmailAttachmentInput {
+    /**
+       * The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers refuse, such as a program
+       * or a script (`.exe`, `.js`), is refused (400)
+       * @minLength 1
+       * @maxLength 255
+       */
+    filename: string;
+    /**
+       * The file's media type; left out, it is told from the name's extension
+       * @maxLength 127
+       * @pattern ^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$
+       */
+    contentType?: string;
+    /** The file, in base64. The files of one email are at most 2 MiB together, before base64 */
+    content: string;
+}
 export type EmailBouncedHistoryEventAction = typeof EmailBouncedHistoryEventAction[keyof typeof EmailBouncedHistoryEventAction];
 export declare const EmailBouncedHistoryEventAction: {
     readonly emailbounced: 'email.bounced';
@@ -10674,13 +10600,16 @@ export type EventActionSelection = SystemEventSelection | CustomerEventSelection
  * Event payload
  */
 export interface EventInput {
-    /** Canonical subject identifier */
-    subjectId: string;
+    /**
+       * Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, at
+       * least one of them; with several, the first that names a Contact wins, in that order
+       */
+    subjectId?: string | null;
     /** Customer Event action. System events and Instance activity actions are reserved. */
     action: string;
-    /** Email address associated with the event */
+    /** Email address of the person */
     email?: EmailAddress | null;
-    /** Phone number associated with the event */
+    /** Phone number of the person, in the international form: `+14155550100` */
     phone?: string | null;
     /**
        * Event properties. Supply both `order_system` and `order_store` as stable external text
@@ -10949,6 +10878,42 @@ export interface HttpAction {
  */
 export interface IdempotentReplayHeader {
     [key: string]: unknown;
+}
+/**
+ * The type of an Image's file, read from its bytes. Open: a client accepts a value it does not know.
+ */
+export type ImageType = typeof ImageType[keyof typeof ImageType];
+export declare const ImageType: {
+    readonly png: 'png';
+    readonly jpeg: 'jpeg';
+    readonly gif: 'gif';
+};
+/**
+ * A picture in the Workspace's image library and the permanent public address it is served at. An email
+ * shows it by that address.
+ */
+export interface ImageResource {
+    /** Unique identifier */
+    id: EntityId;
+    /** The public address the picture is served at, chosen at upload and never changed */
+    url: string;
+    /** The type of the file */
+    type: ImageType;
+    /** The file's size in bytes */
+    size: number;
+    /** Upload timestamp */
+    createdAt: Timestamp;
+}
+/**
+ * A page of the Workspace's Images, newest first, with the exact totals of the list (ADR 0342)
+ */
+export interface ImagePage {
+    /** The items of the page, in the order of the list */
+    items: ImageResource[];
+    /** How many items the whole list holds, whatever the page */
+    totalItems: number;
+    /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+    totalPages: number;
 }
 /**
  * The evidence of consent collected outside sphericon (ADR 0077), with when the person gave it (ADR 0154)
@@ -11373,6 +11338,25 @@ export interface MessageDeliveredWebhookEvent {
     /** What happened, shaped by `type` */
     data: MessageDeliveryWebhookData;
 }
+/**
+ * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+ * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+ * came, so the message may or may not have gone out; the app never sends it again, it counts
+ * against every send limit as a sent message does, and a client may send it again with a new
+ * `Idempotency-Key`. Open: a client accepts a value it does not know.
+ */
+export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
+export declare const MessageDeliveryState: {
+    readonly pending: 'pending';
+    readonly sent: 'sent';
+    readonly skipped: 'skipped';
+    readonly failed: 'failed';
+    readonly unconfirmed: 'unconfirmed';
+    readonly delivered: 'delivered';
+    readonly bounced: 'bounced';
+    readonly undelivered: 'undelivered';
+};
 export type MessageFailedHistoryEventAction = typeof MessageFailedHistoryEventAction[keyof typeof MessageFailedHistoryEventAction];
 export declare const MessageFailedHistoryEventAction: {
     readonly messagefailed: 'message.failed';
@@ -11469,6 +11453,83 @@ export interface MessageFailedWebhookEvent {
     contactId: EntityId | null;
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
+}
+/**
+ * What asked for the message. Open: a client accepts a value it does not know.
+ */
+export type MessageKind = typeof MessageKind[keyof typeof MessageKind];
+export declare const MessageKind: {
+    readonly broadcast: 'broadcast';
+    readonly automation: 'automation';
+    readonly transactional: 'transactional';
+    readonly confirmation: 'confirmation';
+    readonly preference: 'preference';
+};
+/**
+ * One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
+ * delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
+ * `pending`, then `sent`, then `delivered`, `bounced` or `undelivered`.
+ */
+export interface MessageResource {
+    /** Unique identifier */
+    id: EntityId;
+    /** What asked for the message */
+    kind: MessageKind;
+    /** The delivery channel */
+    channel: string;
+    /** The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased */
+    contactId: EntityId | null;
+    /** Where the message is in its delivery */
+    deliveryState: MessageDeliveryState;
+    /** The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message */
+    destination: string | null;
+    /** The subject the person received, merge tags filled; null on every Channel but email, for a message that was not sent, and once the Contact is erased */
+    subject: string | null;
+    /** The Broadcast that sent the message; null on every other kind */
+    broadcastId: EntityId | null;
+    /** The Automation that sent the message; null on every other kind */
+    automationId: EntityId | null;
+    /** The Template the send referenced */
+    templateId: EntityId | null;
+    /** Why a `skipped` message was skipped; null on every other delivery state */
+    skippedReason: SkippedReason | null;
+    /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
+    failure: string | null;
+    /** True when a Test inbox took the message: it was captured and reached nobody */
+    captured: boolean;
+    /** Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn. When false, a null `openedAt` or `clickedAt` says nothing about the person */
+    tracked: boolean;
+    /** When the send was claimed, before the provider was called */
+    createdAt: Timestamp;
+    /** When the provider accepted the message */
+    sentAt: Timestamp | null;
+    /** When the provider first reported the message delivered */
+    deliveredAt: Timestamp | null;
+    /** When the provider first reported the message bounced */
+    bouncedAt: Timestamp | null;
+    /** When the provider reported the message undelivered (SMS) */
+    undeliveredAt: Timestamp | null;
+    /** The provider's error code of the undelivered report; null when it gave none */
+    undeliveredCode: string | null;
+    /** When the provider first reported a spam complaint about the message */
+    complainedAt: Timestamp | null;
+    /** When the person first opened the message; an open made by software is not one */
+    openedAt: Timestamp | null;
+    /** When the person first clicked a link of the message; a click made by software is not one */
+    clickedAt: Timestamp | null;
+    /** When the person first opted out by a link in the message */
+    unsubscribedAt: Timestamp | null;
+}
+/**
+ * A page of Messages, newest first, with the exact totals of the list (ADR 0342)
+ */
+export interface MessagePage {
+    /** The items of the page, in the order of the list */
+    items: MessageResource[];
+    /** How many items the whole list holds, whatever the page */
+    totalItems: number;
+    /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+    totalPages: number;
 }
 export interface MessageReferenceEventProperties {
     broadcastId?: number;
@@ -12686,9 +12747,9 @@ export interface SegmentResource {
 export interface SegmentUse {
     /** The id of the broadcast or on-site form, by its kind */
     id: EntityId;
-    /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+    /** What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
     kind: UsedByKind;
-    /** The name of the broadcast or on-site form */
+    /** The name of the broadcast or on-site form; for an ad audience, the name of its connection */
     name: Name;
     /** The channel of a broadcast; null for an on-site form */
     channel: BroadcastChannel | null;
@@ -12696,7 +12757,7 @@ export interface SegmentUse {
     segmentVersion: VersionNumber;
 }
 /**
- * Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
  */
 export interface SegmentUseList {
     items: SegmentUse[];
@@ -12772,6 +12833,26 @@ export interface SendTransactionalEmailInput {
        * are kept by address.
        */
     track?: boolean;
+    /** Where a reply goes; left out, the Sending domain's default Reply-To */
+    replyTo?: EmailAddress;
+    /**
+       * Addresses that get a copy and that every recipient sees. The Message is the destination's
+       * alone and names no copy. A copy to an address in Suppression is left out and the rest goes; a
+       * suppressed `destination` sends nothing to anyone. Copies cannot go with `track`, which could not
+       * tell who opened the email.
+       * @maxItems 5
+       */
+    cc?: EmailAddress[];
+    /**
+       * Addresses that get a copy no other recipient sees, under the rules of `cc`
+       * @maxItems 5
+       */
+    bcc?: EmailAddress[];
+    /**
+       * Files sent with the email. They are not kept: the Message does not name them
+       * @maxItems 10
+       */
+    attachments?: EmailAttachmentInput[];
 }
 /**
  * Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sending
@@ -14657,7 +14738,7 @@ export interface UpsertContactInput {
     smsConsent?: ImportedConsentEvidence;
     /**
        * The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
-       * `imported`, as `POST /engagement-tracking-consents` does. An item with consent for its email
+       * `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email
        * and no email fails, and so does one with consent for its phone and no phone
        */
     engagementTracking?: ContactEngagementTrackingInput;
@@ -14967,6 +15048,13 @@ export type AutomationsListFilterParameter = boolean;
  */
 export type BroadcastsListFilterArchivedParameter = boolean;
 export type BroadcastsListFilterChannelParameter = BroadcastChannel;
+export type ContactsListFilterCreatedAfterParameter = Timestamp;
+export type ContactsListFilterSegmentIdParameter = EntityId;
+/**
+ * Only the Contacts that carry the Tag of this name, whatever its case
+ */
+export type ContactsListFilterTagParameter = string;
+export type ContactsListFilterUpdatedAfterParameter = Timestamp;
 /**
  * Only the Events of this action
  */
@@ -14974,6 +15062,8 @@ export type EventsListFilterActionParameter = string;
 export type EventsListFilterAutomationIdParameter = EntityId;
 export type EventsListFilterBroadcastIdParameter = EntityId;
 export type EventsListFilterContactIdParameter = EntityId;
+export type EventsListFilterCreatedAfterParameter = Timestamp;
+export type EventsListFilterCreatedBeforeParameter = Timestamp;
 /**
  * true lists the opens and clicks made by software too; the default leaves them out
  */
@@ -14988,6 +15078,12 @@ export type IdempotencyKeyHeaderParameter = string;
  * resource has moved since
  */
 export type IfMatchParameter = string;
+export type MessagesListFilterAutomationIdParameter = EntityId;
+export type MessagesListFilterBroadcastIdParameter = EntityId;
+export type MessagesListFilterCreatedAfterParameter = Timestamp;
+export type MessagesListFilterCreatedBeforeParameter = Timestamp;
+export type MessagesListFilterDeliveryStateParameter = MessageDeliveryState;
+export type MessagesListFilterKindParameter = MessageKind;
 /**
  * Keeps the templates made for any of these purposes; every purpose when absent
  */
@@ -15324,6 +15420,17 @@ export type ContactsListParams = {
      * @maximum 100
      */
     pageSize?: number;
+    /**
+     * An id: a decimal string
+     * @pattern ^[1-9][0-9]{0,17}$
+     */
+    segmentId?: ContactsListFilterSegmentIdParameter;
+    /** Only the Contacts that carry the Tag of this name, whatever its case */
+    tag?: ContactsListFilterTagParameter;
+    /** Only the Contacts created at or after this time */
+    createdAfter?: ContactsListFilterCreatedAfterParameter;
+    /** Only the Contacts whose `updatedAt` is at or after this time */
+    updatedAfter?: ContactsListFilterUpdatedAfterParameter;
 };
 export type ContactsCreateHeaders = {
     /**
@@ -15578,6 +15685,10 @@ export type EventsListParams = {
     automationId?: EventsListFilterAutomationIdParameter;
     /** true lists the opens and clicks made by software too; the default leaves them out */
     includeMachine?: EventsListFilterIncludeMachineParameter;
+    /** Only the Events recorded at or after this time (`createdAt`, not when they happened) */
+    createdAfter?: EventsListFilterCreatedAfterParameter;
+    /** Only the Events recorded strictly before this time (`createdAt`, not when they happened) */
+    createdBefore?: EventsListFilterCreatedBeforeParameter;
 };
 export type EventsCreateHeaders = {
     /**
@@ -15590,6 +15701,27 @@ export type EventsCreateHeaders = {
 export type EventPropertiesListParams = {
     /** The Event action whose last Events are read */
     action: string;
+};
+export type ImagesListParams = {
+    /**
+     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+};
+export type ImagesCreateHeaders = {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 export type IntegrationsListParams = {
     /**
@@ -15627,6 +15759,44 @@ export type IntegrationKeyRotationsCreateHeaders = {
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type MessagesListParams = {
+    /**
+     * The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger size is refused
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+    /**
+     * An id: a decimal string
+     * @pattern ^[1-9][0-9]{0,17}$
+     */
+    broadcastId?: MessagesListFilterBroadcastIdParameter;
+    /**
+     * An id: a decimal string
+     * @pattern ^[1-9][0-9]{0,17}$
+     */
+    automationId?: MessagesListFilterAutomationIdParameter;
+    /** What asked for the message. Open: a client accepts a value it does not know. */
+    kind?: MessagesListFilterKindParameter;
+    /**
+     * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+     * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+     * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+     * came, so the message may or may not have gone out; the app never sends it again, it counts
+     * against every send limit as a sent message does, and a client may send it again with a new
+     * `Idempotency-Key`. Open: a client accepts a value it does not know.
+     */
+    deliveryState?: MessagesListFilterDeliveryStateParameter;
+    /** Only the messages whose send was decided at or after this time (`createdAt`) */
+    createdAfter?: MessagesListFilterCreatedAfterParameter;
+    /** Only the messages whose send was decided strictly before this time (`createdAt`) */
+    createdBefore?: MessagesListFilterCreatedBeforeParameter;
 };
 export type PreferenceLinksCreateHeaders = {
     /**

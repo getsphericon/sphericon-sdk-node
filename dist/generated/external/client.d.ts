@@ -1,4 +1,4 @@
-import type { AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactMessagePage, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessageResource, MessagesListForContactParams, PathPreviewInput, PathPreviewResult, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WorkspaceResource } from './models.ts';
+import type { AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, PathPreviewInput, PathPreviewResult, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WorkspaceResource } from './models.ts';
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -1358,9 +1358,9 @@ export declare const getContactsBatchUpsertUrl: () => string;
  * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
  * start nothing.
  *
- * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
+ * of a subscription. Send the consent you collected with the item, in `emailConsent` and
+ * `smsConsent`, or record it through `POST /confirmations`.
  * @summary Create or update many Contacts
  */
 export declare const contactsBatchUpsert: (upsertContactsInput: UpsertContactsInput, headers?: ContactsBatchUpsertHeaders, options?: RequestInit) => Promise<contactsBatchUpsertResponse>;
@@ -1573,7 +1573,7 @@ export declare const getContactDataExportsCreateUrl: (contactId: string) => stri
  */
 export declare const contactDataExportsCreate: (contactId: string, options?: RequestInit) => Promise<contactDataExportsCreateResponse>;
 export type messagesListForContactResponse200 = {
-    data: ContactMessagePage;
+    data: MessagePage;
     status: 200;
 };
 export type messagesListForContactResponse429 = {
@@ -2527,9 +2527,17 @@ export declare const getEventsCreateUrl: () => string;
  * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
  * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
  *
+ * An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that
+ * holds one of them and changes nothing on it. A live Event of a person the Workspace does not
+ * know creates the Contact with the keys the Event carries; it fails when its only key is an email
+ * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
+ * Contact: those of an unknown person are recorded without one and are not linked later, so load
+ * the Contacts first, through `POST /contacts/batch`.
+ *
  * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * without consent: it is not a confirmation of a subscription, and it gets no marketing email
+ * until a consent is recorded. Record the consent you collected through `POST /confirmations`, or
+ * with the Contact in `POST /contacts/batch`.
  * @summary Record Events
  */
 export declare const eventsCreate: (recordEventsInput: RecordEventsInput, headers?: EventsCreateHeaders, options?: RequestInit) => Promise<eventsCreateResponse>;
@@ -2636,6 +2644,87 @@ export declare const getHttpStepPreviewsCreateUrl: () => string;
  * @summary Preview an HTTP step's body
  */
 export declare const httpStepPreviewsCreate: (dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit) => Promise<httpStepPreviewsCreateResponse>;
+export type imagesListResponse200 = {
+    data: ImagePage;
+    status: 200;
+};
+export type imagesListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type imagesListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type imagesListResponseSuccess = (imagesListResponse200) & {
+    headers: Headers;
+};
+export type imagesListResponseError = (imagesListResponse429 | imagesListResponseDefault) & {
+    headers: Headers;
+};
+export type imagesListResponse = (imagesListResponseSuccess | imagesListResponseError);
+export declare const getImagesListUrl: (params?: ImagesListParams) => string;
+/**
+ * List the Workspace's Images, newest first: the pictures its Members and its API tokens uploaded
+ * @summary List Images
+ */
+export declare const imagesList: (params?: ImagesListParams, options?: RequestInit) => Promise<imagesListResponse>;
+export type imagesCreateResponse201 = {
+    data: ImageResource;
+    status: 201;
+};
+export type imagesCreateResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type imagesCreateResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 201 | 429>;
+};
+export type imagesCreateResponseSuccess = (imagesCreateResponse201) & {
+    headers: Headers;
+};
+export type imagesCreateResponseError = (imagesCreateResponse429 | imagesCreateResponseDefault) & {
+    headers: Headers;
+};
+export type imagesCreateResponse = (imagesCreateResponseSuccess | imagesCreateResponseError);
+export declare const getImagesCreateUrl: () => string;
+/**
+ * Upload a picture: the file's bytes as the body, stored as they are. Send them as
+ * `application/octet-stream`, whatever the picture's type: another content type is refused (415). The
+ * type is read from the bytes: a PNG, a JPEG or a GIF (an animated one included); anything else, an
+ * SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
+ * unless its operator set another, is refused (413). An Instance with no storage for uploads answers
+ * 409 with the code `image_storage_not_configured`. The address in the answer is public and permanent:
+ * whoever has it sees the picture.
+ * @summary Upload an Image
+ */
+export declare const imagesCreate: (imagesCreateBody: Blob, headers?: ImagesCreateHeaders, options?: RequestInit) => Promise<imagesCreateResponse>;
+export type imagesGetResponse200 = {
+    data: ImageResource;
+    status: 200;
+};
+export type imagesGetResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type imagesGetResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type imagesGetResponseSuccess = (imagesGetResponse200) & {
+    headers: Headers;
+};
+export type imagesGetResponseError = (imagesGetResponse429 | imagesGetResponseDefault) & {
+    headers: Headers;
+};
+export type imagesGetResponse = (imagesGetResponseSuccess | imagesGetResponseError);
+export declare const getImagesGetUrl: (imageId: string) => string;
+/**
+ * Read one Image. An Image of another Workspace answers 404.
+ * @summary Read an Image
+ */
+export declare const imagesGet: (imageId: string, options?: RequestInit) => Promise<imagesGetResponse>;
 export type initialTokensCreateResponse201 = {
     data: CreateApiTokenResponse;
     status: 201;
@@ -2844,6 +2933,33 @@ export declare const getMeGetUrl: () => string;
  * @summary Read the token in use
  */
 export declare const meGet: (options?: RequestInit) => Promise<meGetResponse>;
+export type messagesListResponse200 = {
+    data: MessagePage;
+    status: 200;
+};
+export type messagesListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type messagesListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type messagesListResponseSuccess = (messagesListResponse200) & {
+    headers: Headers;
+};
+export type messagesListResponseError = (messagesListResponse429 | messagesListResponseDefault) & {
+    headers: Headers;
+};
+export type messagesListResponse = (messagesListResponseSuccess | messagesListResponseError);
+export declare const getMessagesListUrl: (params?: MessagesListParams) => string;
+/**
+ * List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+ * skipped or failed and why. No filter takes an address: find the Contact with
+ * `POST /contacts/lookups`, then list its messages.
+ * @summary List Messages
+ */
+export declare const messagesList: (params?: MessagesListParams, options?: RequestInit) => Promise<messagesListResponse>;
 export type messagesGetResponse200 = {
     data: MessageResource;
     status: 200;

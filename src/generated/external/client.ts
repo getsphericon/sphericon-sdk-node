@@ -73,7 +73,6 @@ import type {
   ConnectionsUpdateHeaders,
   ContactConsent,
   ContactExportDocument,
-  ContactMessagePage,
   ContactPage,
   ContactResource,
   ContactTagPage,
@@ -143,6 +142,10 @@ import type {
   EventResource,
   EventsCreateHeaders,
   EventsListParams,
+  ImagePage,
+  ImageResource,
+  ImagesCreateHeaders,
+  ImagesListParams,
   IntegrationKeyRotation,
   IntegrationKeyRotationsCreateHeaders,
   IntegrationPage,
@@ -157,8 +160,10 @@ import type {
   LookupContactInput,
   LookupContactResult,
   LookupDestinationInput,
+  MessagePage,
   MessageResource,
   MessagesListForContactParams,
+  MessagesListParams,
   PathPreviewInput,
   PathPreviewResult,
   PreferenceLinkResource,
@@ -3438,9 +3443,9 @@ export const getContactsBatchUpsertUrl = () => {
  * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
  * start nothing.
  *
- * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
+ * of a subscription. Send the consent you collected with the item, in `emailConsent` and
+ * `smsConsent`, or record it through `POST /confirmations`.
  * @summary Create or update many Contacts
  */
 export const contactsBatchUpsert = async (upsertContactsInput: UpsertContactsInput,
@@ -3895,7 +3900,7 @@ export const contactDataExportsCreate = async (contactId: string, options?: Requ
 
 
 export type messagesListForContactResponse200 = {
-  data: ContactMessagePage
+  data: MessagePage
   status: 200
 }
 
@@ -5998,9 +6003,17 @@ export const getEventsCreateUrl = () => {
  * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
  * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
  *
+ * An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that
+ * holds one of them and changes nothing on it. A live Event of a person the Workspace does not
+ * know creates the Contact with the keys the Event carries; it fails when its only key is an email
+ * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
+ * Contact: those of an unknown person are recorded without one and are not linked later, so load
+ * the Contacts first, through `POST /contacts/batch`.
+ *
  * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * without consent: it is not a confirmation of a subscription, and it gets no marketing email
+ * until a consent is recorded. Record the consent you collected through `POST /confirmations`, or
+ * with the Contact in `POST /contacts/batch`.
  * @summary Record Events
  */
 export const eventsCreate = async (recordEventsInput: RecordEventsInput,
@@ -6254,6 +6267,188 @@ export const httpStepPreviewsCreate = async (dryRunHttpStepInput: DryRunHttpStep
 
   const data: httpStepPreviewsCreateResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as httpStepPreviewsCreateResponse
+}
+
+
+
+export type imagesListResponse200 = {
+  data: ImagePage
+  status: 200
+}
+
+export type imagesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type imagesListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type imagesListResponseSuccess = (imagesListResponse200) & {
+  headers: Headers;
+};
+export type imagesListResponseError = (imagesListResponse429 | imagesListResponseDefault) & {
+  headers: Headers;
+};
+
+export type imagesListResponse = (imagesListResponseSuccess | imagesListResponseError)
+
+export const getImagesListUrl = (params?: ImagesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/images?${stringifiedParams}` : `${externalConfig.baseUrl}/images`
+}
+
+/**
+ * List the Workspace's Images, newest first: the pictures its Members and its API tokens uploaded
+ * @summary List Images
+ */
+export const imagesList = async (params?: ImagesListParams, options?: RequestInit): Promise<imagesListResponse> => {
+
+  const res = await fetch(getImagesListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: imagesListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as imagesListResponse
+}
+
+
+
+export type imagesCreateResponse201 = {
+  data: ImageResource
+  status: 201
+}
+
+export type imagesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type imagesCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type imagesCreateResponseSuccess = (imagesCreateResponse201) & {
+  headers: Headers;
+};
+export type imagesCreateResponseError = (imagesCreateResponse429 | imagesCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type imagesCreateResponse = (imagesCreateResponseSuccess | imagesCreateResponseError)
+
+export const getImagesCreateUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/images`
+}
+
+/**
+ * Upload a picture: the file's bytes as the body, stored as they are. Send them as
+ * `application/octet-stream`, whatever the picture's type: another content type is refused (415). The
+ * type is read from the bytes: a PNG, a JPEG or a GIF (an animated one included); anything else, an
+ * SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
+ * unless its operator set another, is refused (413). An Instance with no storage for uploads answers
+ * 409 with the code `image_storage_not_configured`. The address in the answer is public and permanent:
+ * whoever has it sees the picture.
+ * @summary Upload an Image
+ */
+export const imagesCreate = async (imagesCreateBody: Blob,
+    headers?: ImagesCreateHeaders, options?: RequestInit): Promise<imagesCreateResponse> => {
+
+  const res = await fetch(getImagesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/octet-stream' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: imagesCreateBody
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: imagesCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as imagesCreateResponse
+}
+
+
+
+export type imagesGetResponse200 = {
+  data: ImageResource
+  status: 200
+}
+
+export type imagesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type imagesGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type imagesGetResponseSuccess = (imagesGetResponse200) & {
+  headers: Headers;
+};
+export type imagesGetResponseError = (imagesGetResponse429 | imagesGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type imagesGetResponse = (imagesGetResponseSuccess | imagesGetResponseError)
+
+export const getImagesGetUrl = (imageId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/images/${encodeURIComponent(String(imageId))}`
+}
+
+/**
+ * Read one Image. An Image of another Workspace answers 404.
+ * @summary Read an Image
+ */
+export const imagesGet = async (imageId: string, options?: RequestInit): Promise<imagesGetResponse> => {
+
+  const res = await fetch(getImagesGetUrl(imageId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: imagesGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as imagesGetResponse
 }
 
 
@@ -6723,6 +6918,71 @@ export const meGet = async ( options?: RequestInit): Promise<meGetResponse> => {
 
   const data: meGetResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as meGetResponse
+}
+
+
+
+export type messagesListResponse200 = {
+  data: MessagePage
+  status: 200
+}
+
+export type messagesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type messagesListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type messagesListResponseSuccess = (messagesListResponse200) & {
+  headers: Headers;
+};
+export type messagesListResponseError = (messagesListResponse429 | messagesListResponseDefault) & {
+  headers: Headers;
+};
+
+export type messagesListResponse = (messagesListResponseSuccess | messagesListResponseError)
+
+export const getMessagesListUrl = (params?: MessagesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/messages?${stringifiedParams}` : `${externalConfig.baseUrl}/messages`
+}
+
+/**
+ * List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+ * skipped or failed and why. No filter takes an address: find the Contact with
+ * `POST /contacts/lookups`, then list its messages.
+ * @summary List Messages
+ */
+export const messagesList = async (params?: MessagesListParams, options?: RequestInit): Promise<messagesListResponse> => {
+
+  const res = await fetch(getMessagesListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: messagesListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as messagesListResponse
 }
 
 

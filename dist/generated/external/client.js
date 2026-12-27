@@ -1036,9 +1036,9 @@ export const getContactsBatchUpsertUrl = () => {
  * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
  * start nothing.
  *
- * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
+ * of a subscription. Send the consent you collected with the item, in `emailConsent` and
+ * `smsConsent`, or record it through `POST /confirmations`.
  * @summary Create or update many Contacts
  */
 export const contactsBatchUpsert = async (upsertContactsInput, headers, options) => {
@@ -1879,9 +1879,17 @@ export const getEventsCreateUrl = () => {
  * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
  * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
  *
+ * An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that
+ * holds one of them and changes nothing on it. A live Event of a person the Workspace does not
+ * know creates the Contact with the keys the Event carries; it fails when its only key is an email
+ * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
+ * Contact: those of an unknown person are recorded without one and are not linked later, so load
+ * the Contacts first, through `POST /contacts/batch`.
+ *
  * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
- * without consent: it is not a confirmation of a subscription. The consent a customer collected
- * is recorded only through `POST /confirmations`.
+ * without consent: it is not a confirmation of a subscription, and it gets no marketing email
+ * until a consent is recorded. Record the consent you collected through `POST /confirmations`, or
+ * with the Contact in `POST /contacts/batch`.
  * @summary Record Events
  */
 export const eventsCreate = async (recordEventsInput, headers, options) => {
@@ -1969,6 +1977,71 @@ export const httpStepPreviewsCreate = async (dryRunHttpStepInput, options) => {
         method: 'POST',
         headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
         body: JSON.stringify(dryRunHttpStepInput)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getImagesListUrl = (params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/images?${stringifiedParams}` : `${externalConfig.baseUrl}/images`;
+};
+/**
+ * List the Workspace's Images, newest first: the pictures its Members and its API tokens uploaded
+ * @summary List Images
+ */
+export const imagesList = async (params, options) => {
+    const res = await fetch(getImagesListUrl(params), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getImagesCreateUrl = () => {
+    return `${externalConfig.baseUrl}/images`;
+};
+/**
+ * Upload a picture: the file's bytes as the body, stored as they are. Send them as
+ * `application/octet-stream`, whatever the picture's type: another content type is refused (415). The
+ * type is read from the bytes: a PNG, a JPEG or a GIF (an animated one included); anything else, an
+ * SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
+ * unless its operator set another, is refused (413). An Instance with no storage for uploads answers
+ * 409 with the code `image_storage_not_configured`. The address in the answer is public and permanent:
+ * whoever has it sees the picture.
+ * @summary Upload an Image
+ */
+export const imagesCreate = async (imagesCreateBody, headers, options) => {
+    const res = await fetch(getImagesCreateUrl(), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/octet-stream' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: imagesCreateBody
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getImagesGetUrl = (imageId) => {
+    return `${externalConfig.baseUrl}/images/${encodeURIComponent(String(imageId))}`;
+};
+/**
+ * Read one Image. An Image of another Workspace answers 404.
+ * @summary Read an Image
+ */
+export const imagesGet = async (imageId, options) => {
+    const res = await fetch(getImagesGetUrl(imageId), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
     });
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     const data = body ? JSON.parse(body) : {};
@@ -2112,6 +2185,32 @@ export const getMeGetUrl = () => {
  */
 export const meGet = async (options) => {
     const res = await fetch(getMeGetUrl(), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getMessagesListUrl = (params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/messages?${stringifiedParams}` : `${externalConfig.baseUrl}/messages`;
+};
+/**
+ * List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+ * skipped or failed and why. No filter takes an address: find the Contact with
+ * `POST /contacts/lookups`, then list its messages.
+ * @summary List Messages
+ */
+export const messagesList = async (params, options) => {
+    const res = await fetch(getMessagesListUrl(params), {
         ...options,
         method: 'GET',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)

@@ -318,6 +318,7 @@ export const AuditAction = {
     workspacecontrol_group_change: 'workspace.control_group_change',
     contactimport: 'contact.import',
     segmenterasure: 'segment.erasure',
+    contacterasure: 'contact.erasure',
     contactexport: 'contact.export',
     unsubscribelift: 'unsubscribe.lift',
     audit_logexport: 'audit_log.export',
@@ -1493,6 +1494,7 @@ export const UsedByKind = {
     rule: 'rule',
     enrollment: 'enrollment',
     onsiteForm: 'onsiteForm',
+    adAudience: 'adAudience',
 };
 export const ContactBatchWarning = {
     disposable_email: 'disposable_email',
@@ -1563,23 +1565,6 @@ export const ContactFieldOperation = {
 };
 export const ContactFieldChangedWebhookEventType = {
     contactfield_changed: 'contact.field_changed',
-};
-export const MessageKind = {
-    broadcast: 'broadcast',
-    automation: 'automation',
-    transactional: 'transactional',
-    confirmation: 'confirmation',
-    preference: 'preference',
-};
-export const MessageDeliveryState = {
-    pending: 'pending',
-    sent: 'sent',
-    skipped: 'skipped',
-    failed: 'failed',
-    unconfirmed: 'unconfirmed',
-    delivered: 'delivered',
-    bounced: 'bounced',
-    undelivered: 'undelivered',
 };
 export const ContactOptOutsCarriedHistoryEventAction = {
     contactopt_outs_carried: 'contact.opt_outs_carried',
@@ -2011,6 +1996,11 @@ export const GrantableScope = {
 export const HttpActionType = {
     http: 'http',
 };
+export const ImageType = {
+    png: 'png',
+    jpeg: 'jpeg',
+    gif: 'gif',
+};
 export const InstanceActivityWebhookSelectionKind = {
     instanceActivity: 'instanceActivity',
 };
@@ -2040,6 +2030,16 @@ export const MessageDeliveryChannel = {
 export const MessageDeliveredWebhookEventType = {
     messagedelivered: 'message.delivered',
 };
+export const MessageDeliveryState = {
+    pending: 'pending',
+    sent: 'sent',
+    skipped: 'skipped',
+    failed: 'failed',
+    unconfirmed: 'unconfirmed',
+    delivered: 'delivered',
+    bounced: 'bounced',
+    undelivered: 'undelivered',
+};
 export const MessageFailedHistoryEventAction = {
     messagefailed: 'message.failed',
 };
@@ -2063,6 +2063,13 @@ export const MessageOutcomeReason = {
 };
 export const MessageFailedWebhookEventType = {
     messagefailed: 'message.failed',
+};
+export const MessageKind = {
+    broadcast: 'broadcast',
+    automation: 'automation',
+    transactional: 'transactional',
+    confirmation: 'confirmation',
+    preference: 'preference',
 };
 export const MessageSentHistoryEventAction = {
     messagesent: 'message.sent',
