@@ -70,7 +70,7 @@ export interface AbuseWarning {
     total: number;
 }
 /**
- * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ * How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308).
  */
 export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
 export declare const CallbackSetup: {
@@ -831,6 +831,7 @@ export declare const AttentionKind: {
     readonly sendCapSpent: 'sendCapSpent';
     readonly providerLimitSpent: 'providerLimitSpent';
     readonly scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap';
+    readonly scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit';
     readonly connectionProviderProbation: 'connectionProviderProbation';
     readonly connectionProviderSandbox: 'connectionProviderSandbox';
     readonly enrollmentsFailed: 'enrollmentsFailed';
@@ -928,6 +929,17 @@ export declare const HoldReason: {
     readonly content_refused: 'content_refused';
 };
 /**
+ * The Provider limit a `scheduledBroadcastOverProviderLimit` item is about
+ */
+export interface AttentionProviderLimit {
+    /** The Connection the Broadcast goes through */
+    connectionId: EntityId;
+    /** The Connection's name */
+    connectionName: string;
+    /** The messages per 24 hours its Provider limit lets broadcasts send */
+    perDay: number;
+}
+/**
  * One current item in the Workspace's Needs attention report.
  */
 export interface AttentionItem {
@@ -939,7 +951,7 @@ export interface AttentionItem {
     object: AttentionObject | null;
     /** When the problem began, when known. */
     since: Timestamp | null;
-    /** How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind. */
+    /** How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind. */
     count: number;
     /** The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only. */
     mailboxProvider: MailboxProvider | null;
@@ -959,6 +971,10 @@ export interface AttentionItem {
     topicName?: string;
     /** The reason a broadcast is held or an automation cannot send. */
     holdReason?: HoldReason;
+    /** When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress once it is sending. */
+    estimatedCompletionAt?: Timestamp;
+    /** The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit` item only. */
+    providerLimit?: AttentionProviderLimit;
     /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */
     abuse: AbuseWarning | null;
 }
@@ -1084,6 +1100,7 @@ export declare const AttentionWebhookKind: {
     readonly sendCapSpent: 'sendCapSpent';
     readonly providerLimitSpent: 'providerLimitSpent';
     readonly scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap';
+    readonly scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit';
     readonly connectionProviderProbation: 'connectionProviderProbation';
     readonly connectionProviderSandbox: 'connectionProviderSandbox';
     readonly enrollmentsFailed: 'enrollmentsFailed';
@@ -5546,7 +5563,7 @@ export declare const SkippedReason: {
     readonly unsubscribed_everything: 'unsubscribed_everything';
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
-    readonly unconfirmed: 'unconfirmed';
+    readonly no_confirmation: 'no_confirmation';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -5569,6 +5586,7 @@ export declare const DeferralCause: {
     readonly provider_limit: 'provider_limit';
     readonly send_cap: 'send_cap';
     readonly provider: 'provider';
+    readonly provider_not_answering: 'provider_not_answering';
     readonly sending_window: 'sending_window';
     readonly frequency_cap: 'frequency_cap';
 };
@@ -5735,14 +5753,18 @@ export interface AutomationSplitPathFigures {
 }
 /**
  * One side of a comparison: a path, its counted samples, how many of them succeeded and the
- * figure's value over them
+ * figure's value over them. For a Result the samples are the counted enrollments and the successes
+ * those with the Result
  */
 export interface ComparedPath {
     /** The path's id, the same in every version that has it */
     pathId: StepId;
     /** Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago */
     count: number;
-    /** Samples that succeeded: conversions, clicked messages or credited orders */
+    /**
+       * Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited
+       * orders
+       */
     successes: number;
     /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
     value: number;
@@ -5786,6 +5808,54 @@ export interface PathComparison {
     direction?: ComparisonDirection;
 }
 /**
+ * The counted enrollments of one path of a Split whose contact had a Result
+ */
+export interface AutomationSplitResultPath {
+    /** The path's id, the same in every version that has it */
+    pathId: StepId;
+    /**
+       * Enrollments among the path's counted ones whose contact had the Result within the Conversion
+       * window after leaving the Split, each once however many times it happened
+       */
+    conversions: number;
+}
+/**
+ * A path of a Split against the first on one Result. It has no status and no direction: no Result
+ * is called significant, since among many comparisons some differ by chance (ADR 0404)
+ */
+export interface WorkspaceResultComparison {
+    /** The first path of the Split */
+    control: ComparedPath;
+    /** The path compared with it */
+    path: ComparedPath;
+    /** The path's share minus the control's */
+    difference: number;
+    /**
+       * The lower bound of the true difference, at the level the Split's other figures share (a Result
+       * is not one of the comparisons that level is divided over; with no other figure it is divided
+       * over the paths compared with the first); absent while the interval has no width to give
+       */
+    lower?: number;
+    /** The upper bound of the true difference, absent as `lower` is */
+    upper?: number;
+}
+/**
+ * One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not
+ * credited clicks: the live Events the Result's matcher selects, by a person, that had their Contact
+ * when they were recorded, within the Conversion window after the enrollment left the Split,
+ * whatever the enrollment did afterwards. An Event loaded as history, one linked to its Contact
+ * later and an order Event of the tracker count for no path, so the figure may differ from the
+ * Summary's
+ */
+export interface AutomationSplitWorkspaceResult {
+    resultId: EntityId;
+    name: Name;
+    /** The Split's paths in order, the control first */
+    paths: AutomationSplitResultPath[];
+    /** Each path other than the first against it */
+    comparisons: WorkspaceResultComparison[];
+}
+/**
  * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
  * that version's enrollments alone
  */
@@ -5802,6 +5872,12 @@ export interface AutomationSplitFigures {
     comparisons: PathComparison[];
     /** The figures not given, each with its reason */
     absent: AbsentFigure[];
+    /**
+       * Every Result of the Workspace's list over the Split's paths, in the list's order; empty while
+       * the list is
+       * @maxItems 20
+       */
+    workspaceResults: AutomationSplitWorkspaceResult[];
 }
 /**
  * An automation's engagement figures over its whole history and its results over a period
@@ -6678,22 +6754,33 @@ export type ReviewWarningCode = typeof ReviewWarningCode[keyof typeof ReviewWarn
 export declare const ReviewWarningCode: {
     readonly content: 'content';
     readonly send_cap: 'send_cap';
+    readonly provider_limit: 'provider_limit';
     readonly volume_jump: 'volume_jump';
 };
+/**
+ * The Connection a review warning is about
+ */
+export interface ReviewWarningConnection {
+    id: EntityId;
+    /** The Connection's name */
+    name: string;
+}
 /**
  * The figures behind a warning; each is present for the warnings it is about
  */
 export interface ReviewWarningFigures {
-    /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
+    /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
     recipients?: number;
-    /** The messages per 24 hours the send cap lets broadcasts send (`send_cap`) */
+    /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
     perDay?: number;
-    /** About when the broadcast would have gone out in full (`send_cap`) */
+    /** About when the broadcast would have gone out in full (`send_cap`, `provider_limit`) */
     finishesAt?: Timestamp;
     /** The sending domain the broadcast goes out from (`volume_jump`) */
     sendingDomain?: string;
     /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
     busiestDay?: number;
+    /** The Connection whose Provider limit it is (`provider_limit`) */
+    connection?: ReviewWarningConnection;
 }
 /**
  * One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
@@ -6726,7 +6813,7 @@ export interface BroadcastReview {
     recipients?: number;
     /** Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready */
     refusals: ReviewRefusal[];
-    /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+    /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
     warnings: ReviewWarning[];
 }
 export type MomentScheduleInputKind = typeof MomentScheduleInputKind[keyof typeof MomentScheduleInputKind];
@@ -7320,6 +7407,7 @@ export declare const ConnectionCheckIssue: {
     readonly invalidCredentials: 'invalidCredentials';
     readonly permissionDenied: 'permissionDenied';
     readonly setupRequired: 'setupRequired';
+    readonly requestRefused: 'requestRefused';
     readonly temporarilyUnavailable: 'temporarilyUnavailable';
 };
 export interface ConnectionPermissionCheck {
@@ -8768,9 +8856,24 @@ export interface ControlGroupComparison {
  */
 export type ControlGroupShare = number;
 /**
+ * One Result of the Workspace's Results list in a Control group period (ADR 0404)
+ */
+export interface ControlGroupResultComparison {
+    resultId: EntityId;
+    name: Name;
+    /**
+       * The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the
+       * start of the period to its end, by the Event's own time: a Contact counts once, however many it
+       * had. The Events counted are those of the Summary that have a Contact: loaded history and Events
+       * a later Identify linked are in, an order Event sent by the tracker is not. Read from the Events
+       * when the report is, so a new Result has its figures for every period at once.
+       */
+    contactShare: ControlGroupComparison;
+}
+/**
  * One period of the Control group, from when it was set until it was reset or turned off (null
- * while it runs): the Contacts of each side and their Orders over the period, read from the Order
- * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * while it runs): the Contacts of each side, their Orders over the period, read from the Order
+ * Movements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was
  * created before the period ended.
  */
 export interface ControlGroupPeriodReport {
@@ -8798,11 +8901,14 @@ export interface ControlGroupPeriodReport {
     orderingShare: ControlGroupComparison;
     /** Orders completed in the period per Contact */
     ordersPerContact: ControlGroupComparison;
+    /** Every Result of the Workspace's Results list, in the list's order; empty while the list is */
+    results: ControlGroupResultComparison[];
 }
 /**
  * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
  * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
- * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ * the comparison measures what the marketing adds beyond the Orders and Results that would come
+ * anyway. No figure is called significant.
  */
 export interface ControlGroupReport {
     /** The periods; empty while the Control group was never turned on */
@@ -11015,7 +11121,7 @@ export declare const StepSkipReason: {
     readonly unsubscribed_everything: 'unsubscribed_everything';
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
-    readonly unconfirmed: 'unconfirmed';
+    readonly no_confirmation: 'no_confirmation';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -11996,7 +12102,7 @@ export declare const MessageOutcomeReason: {
     readonly unsubscribed_everything: 'unsubscribed_everything';
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
-    readonly unconfirmed: 'unconfirmed';
+    readonly no_confirmation: 'no_confirmation';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -12622,13 +12728,32 @@ export interface PreviewMessageButton {
     url: string;
 }
 /**
+ * The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta keeps the template's text, which the Integration's template list reads.
+ */
+export interface PathPreviewWhatsApp {
+    /** The Integration the message would go through, omitted when the Workspace is held or has none for WhatsApp */
+    integrationId?: EntityId;
+    /** The template's name */
+    templateName: string;
+    /** The template's language code, such as `en_US` */
+    templateLanguage: string;
+    /** The values of the body's variables, in the content's order */
+    body: string[];
+    /** The value of the text header's variable, empty when there is none */
+    headerText: string;
+    /** The suffixes of the URL buttons that take one, in the content's order. A full link of a button whose `tracksSuffix` is set is the page the button opens: a send puts a short link in its place */
+    buttons: string[];
+    /** The media header's URL, empty when there is none */
+    headerMediaUrl: string;
+}
+/**
  * The message and sending verdict a send Step would have.
  */
 export interface PathPreviewSend {
     verdict: PreviewSendVerdict;
     /** Why the send would be skipped for its recipients. */
     skippedReason?: SkippedReason;
-    /** Why the send would be held: its Sending setup is not ready. */
+    /** Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent. */
     holdReason?: HoldReason;
     /** Why the send would wait until `deferredUntil`. */
     deferralCause?: DeferralCause;
@@ -12640,6 +12765,7 @@ export interface PathPreviewSend {
     html?: string;
     imageUrl?: string;
     buttons?: PreviewMessageButton[];
+    whatsapp?: PathPreviewWhatsApp;
 }
 export type PathPreviewStepBranchOutcomes = {
     [key: string]: ConditionTruth;
@@ -14081,7 +14207,7 @@ export interface SmsReceivedHistoryEvent {
     redacted?: boolean;
 }
 /**
- * The data of `sms.received`
+ * The data of `sms.received`, a message from the person to the Workspace
  */
 export interface SmsReceivedWebhookData {
     contactId: EntityId;
@@ -14325,6 +14451,7 @@ export declare const SyncRunErrorCode: {
     readonly records_rejected: 'records_rejected';
     readonly stream_unsupported: 'stream_unsupported';
     readonly service_unavailable: 'service_unavailable';
+    readonly request_refused: 'request_refused';
 };
 /**
  * What to do about a failure: try again, authorize the Connection again, or wait.
@@ -14883,7 +15010,7 @@ export interface TelegramEngagementTrackingGrantedWebhookEvent {
     data: EngagementTrackingWebhookData;
 }
 /**
- * The data of `telegram.received`
+ * The data of `telegram.received`, a message from the person to the Workspace
  */
 export interface TelegramReceivedWebhookData {
     contactId: EntityId;
@@ -16583,6 +16710,7 @@ export type MessagesListFilterCreatedAfterParameter = Timestamp;
 export type MessagesListFilterCreatedBeforeParameter = Timestamp;
 export type MessagesListFilterDeliveryStateParameter = MessageDeliveryState;
 export type MessagesListFilterKindParameter = MessageKind;
+export type ReviewPlannedStartParameter = Timestamp;
 /**
  * Keeps the templates made for any of these purposes; every purpose when absent
  */
@@ -17065,6 +17193,10 @@ export type EmailBroadcastsCancelHeaders = {
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
+export type EmailBroadcastsReviewParams = {
+    /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
+    at?: ReviewPlannedStartParameter;
+};
 export type EmailBroadcastsScheduleHeaders = {
     /**
      * A unique value you choose, such as a UUID
@@ -17522,6 +17654,10 @@ export type SmsBroadcastsCancelHeaders = {
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
+export type SmsBroadcastsReviewParams = {
+    /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
+    at?: ReviewPlannedStartParameter;
+};
 export type SmsBroadcastsScheduleHeaders = {
     /**
      * A unique value you choose, such as a UUID
@@ -17637,6 +17773,10 @@ export type TelegramBroadcastsCancelHeaders = {
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type TelegramBroadcastsReviewParams = {
+    /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
+    at?: ReviewPlannedStartParameter;
 };
 export type TelegramBroadcastsScheduleHeaders = {
     /**
@@ -17924,6 +18064,10 @@ export type WhatsappBroadcastsCancelHeaders = {
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsReviewParams = {
+    /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
+    at?: ReviewPlannedStartParameter;
 };
 export type WhatsappBroadcastsScheduleHeaders = {
     /**

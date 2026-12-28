@@ -119,6 +119,7 @@ import type {
   EmailBroadcastsCancelHeaders,
   EmailBroadcastsCreateHeaders,
   EmailBroadcastsDeleteSegmentHeaders,
+  EmailBroadcastsReviewParams,
   EmailBroadcastsScheduleHeaders,
   EmailBroadcastsSetSegmentHeaders,
   EmailBroadcastsTestSendHeaders,
@@ -228,6 +229,7 @@ import type {
   SmsBroadcastsCancelHeaders,
   SmsBroadcastsCreateHeaders,
   SmsBroadcastsDeleteSegmentHeaders,
+  SmsBroadcastsReviewParams,
   SmsBroadcastsScheduleHeaders,
   SmsBroadcastsSetSegmentHeaders,
   SmsBroadcastsTestSendHeaders,
@@ -254,6 +256,7 @@ import type {
   TelegramBroadcastsCancelHeaders,
   TelegramBroadcastsCreateHeaders,
   TelegramBroadcastsDeleteSegmentHeaders,
+  TelegramBroadcastsReviewParams,
   TelegramBroadcastsScheduleHeaders,
   TelegramBroadcastsSetSegmentHeaders,
   TelegramBroadcastsUnarchiveHeaders,
@@ -333,6 +336,7 @@ import type {
   WhatsappBroadcastsCancelHeaders,
   WhatsappBroadcastsCreateHeaders,
   WhatsappBroadcastsDeleteSegmentHeaders,
+  WhatsappBroadcastsReviewParams,
   WhatsappBroadcastsScheduleHeaders,
   WhatsappBroadcastsSetSegmentHeaders,
   WhatsappBroadcastsUnarchiveHeaders,
@@ -1153,7 +1157,8 @@ export const getAutomationsReportUrl = (automationId: string,
  * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
  * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
  * each with the period just before it, and each Split of a version (the live one by default) with
- * its paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
+ * its paths compared with the first on the goal rate (ADR 0192) and, beside it, on every Result of
+ * the Workspace's list (ADR 0404). Needs the automations:read scope.
  * @summary Read an Automation's report
  */
 export const automationsReport = async (automationId: string,
@@ -4977,21 +4982,30 @@ export type emailBroadcastsReviewResponseError = (emailBroadcastsReviewResponse4
 
 export type emailBroadcastsReviewResponse = (emailBroadcastsReviewResponseSuccess | emailBroadcastsReviewResponseError)
 
-export const getEmailBroadcastsReviewUrl = (broadcastId: string,) => {
+export const getEmailBroadcastsReviewUrl = (broadcastId: string,
+    params?: EmailBroadcastsReviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
 }
 
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review an email Broadcast before it is sent
  */
-export const emailBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsReviewResponse> => {
+export const emailBroadcastsReview = async (broadcastId: string,
+    params?: EmailBroadcastsReviewParams, options?: RequestInit): Promise<emailBroadcastsReviewResponse> => {
 
-  const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId),
+  const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId,params),
   {
     ...options,
     method: 'GET',
@@ -9526,21 +9540,30 @@ export type smsBroadcastsReviewResponseError = (smsBroadcastsReviewResponse429 |
 
 export type smsBroadcastsReviewResponse = (smsBroadcastsReviewResponseSuccess | smsBroadcastsReviewResponseError)
 
-export const getSmsBroadcastsReviewUrl = (broadcastId: string,) => {
+export const getSmsBroadcastsReviewUrl = (broadcastId: string,
+    params?: SmsBroadcastsReviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
 }
 
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review an SMS Broadcast before it is sent
  */
-export const smsBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsReviewResponse> => {
+export const smsBroadcastsReview = async (broadcastId: string,
+    params?: SmsBroadcastsReviewParams, options?: RequestInit): Promise<smsBroadcastsReviewResponse> => {
 
-  const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId),
+  const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId,params),
   {
     ...options,
     method: 'GET',
@@ -10661,21 +10684,30 @@ export type telegramBroadcastsReviewResponseError = (telegramBroadcastsReviewRes
 
 export type telegramBroadcastsReviewResponse = (telegramBroadcastsReviewResponseSuccess | telegramBroadcastsReviewResponseError)
 
-export const getTelegramBroadcastsReviewUrl = (broadcastId: string,) => {
+export const getTelegramBroadcastsReviewUrl = (broadcastId: string,
+    params?: TelegramBroadcastsReviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
 }
 
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review a Telegram Broadcast before it is sent
  */
-export const telegramBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsReviewResponse> => {
+export const telegramBroadcastsReview = async (broadcastId: string,
+    params?: TelegramBroadcastsReviewParams, options?: RequestInit): Promise<telegramBroadcastsReviewResponse> => {
 
-  const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId),
+  const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId,params),
   {
     ...options,
     method: 'GET',
@@ -13529,21 +13561,30 @@ export type whatsappBroadcastsReviewResponseError = (whatsappBroadcastsReviewRes
 
 export type whatsappBroadcastsReviewResponse = (whatsappBroadcastsReviewResponseSuccess | whatsappBroadcastsReviewResponseError)
 
-export const getWhatsappBroadcastsReviewUrl = (broadcastId: string,) => {
+export const getWhatsappBroadcastsReviewUrl = (broadcastId: string,
+    params?: WhatsappBroadcastsReviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
 }
 
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review a WhatsApp Broadcast before it is sent
  */
-export const whatsappBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<whatsappBroadcastsReviewResponse> => {
+export const whatsappBroadcastsReview = async (broadcastId: string,
+    params?: WhatsappBroadcastsReviewParams, options?: RequestInit): Promise<whatsappBroadcastsReviewResponse> => {
 
-  const res = await fetch(getWhatsappBroadcastsReviewUrl(broadcastId),
+  const res = await fetch(getWhatsappBroadcastsReviewUrl(broadcastId,params),
   {
     ...options,
     method: 'GET',
@@ -14438,10 +14479,11 @@ export const getWorkspaceControlGroupReportUrl = () => {
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts held back from every
- * marketing message and the rest, their net revenue per Contact, the share of them that ordered
- * and their Orders per Contact, with each difference (the rest's minus the Control group's) and
- * its 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a
- * credited Order may have come anyway. Empty while the Control group was never on; only a person
+ * marketing message and the rest, their net revenue per Contact, the share of them that ordered,
+ * their Orders per Contact and, per Result of the Results list, the share of them with it, with
+ * each difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,
+ * not credited figures, to tell what the marketing adds: a credited Order or Result may have come
+ * anyway. Empty while the Control group was never on; only a person
  * turns it on, resets it or changes its share, in the console.
  * @summary Read the Control group report
  */

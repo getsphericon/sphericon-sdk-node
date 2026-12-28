@@ -142,6 +142,7 @@ export const AttentionKind = {
     sendCapSpent: 'sendCapSpent',
     providerLimitSpent: 'providerLimitSpent',
     scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+    scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
     connectionProviderProbation: 'connectionProviderProbation',
     connectionProviderSandbox: 'connectionProviderSandbox',
     enrollmentsFailed: 'enrollmentsFailed',
@@ -236,6 +237,7 @@ export const AttentionWebhookKind = {
     sendCapSpent: 'sendCapSpent',
     providerLimitSpent: 'providerLimitSpent',
     scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+    scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
     connectionProviderProbation: 'connectionProviderProbation',
     connectionProviderSandbox: 'connectionProviderSandbox',
     enrollmentsFailed: 'enrollmentsFailed',
@@ -1190,7 +1192,7 @@ export const SkippedReason = {
     unsubscribed_everything: 'unsubscribed_everything',
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
-    unconfirmed: 'unconfirmed',
+    no_confirmation: 'no_confirmation',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -1200,6 +1202,7 @@ export const DeferralCause = {
     provider_limit: 'provider_limit',
     send_cap: 'send_cap',
     provider: 'provider',
+    provider_not_answering: 'provider_not_answering',
     sending_window: 'sending_window',
     frequency_cap: 'frequency_cap',
 };
@@ -1371,6 +1374,7 @@ export const ProblemCode = {
 export const ReviewWarningCode = {
     content: 'content',
     send_cap: 'send_cap',
+    provider_limit: 'provider_limit',
     volume_jump: 'volume_jump',
 };
 export const MomentScheduleInputKind = {
@@ -1495,6 +1499,7 @@ export const ConnectionCheckIssue = {
     invalidCredentials: 'invalidCredentials',
     permissionDenied: 'permissionDenied',
     setupRequired: 'setupRequired',
+    requestRefused: 'requestRefused',
     temporarilyUnavailable: 'temporarilyUnavailable',
 };
 export const ProviderCapability = {
@@ -2038,7 +2043,7 @@ export const StepSkipReason = {
     unsubscribed_everything: 'unsubscribed_everything',
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
-    unconfirmed: 'unconfirmed',
+    no_confirmation: 'no_confirmation',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -2175,7 +2180,7 @@ export const MessageOutcomeReason = {
     unsubscribed_everything: 'unsubscribed_everything',
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
-    unconfirmed: 'unconfirmed',
+    no_confirmation: 'no_confirmation',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -2523,6 +2528,7 @@ export const SyncRunErrorCode = {
     records_rejected: 'records_rejected',
     stream_unsupported: 'stream_unsupported',
     service_unavailable: 'service_unavailable',
+    request_refused: 'request_refused',
 };
 export const SyncRunAction = {
     retry: 'retry',

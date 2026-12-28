@@ -292,7 +292,8 @@ export const getAutomationsReportUrl = (automationId, params) => {
  * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
  * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
  * each with the period just before it, and each Split of a version (the live one by default) with
- * its paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
+ * its paths compared with the first on the goal rate (ADR 0192) and, beside it, on every Result of
+ * the Workspace's list (ADR 0404). Needs the automations:read scope.
  * @summary Read an Automation's report
  */
 export const automationsReport = async (automationId, params, options) => {
@@ -1528,15 +1529,22 @@ export const emailBroadcastsReport = async (broadcastId, options) => {
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
-export const getEmailBroadcastsReviewUrl = (broadcastId) => {
-    return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
+export const getEmailBroadcastsReviewUrl = (broadcastId, params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
 };
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review an email Broadcast before it is sent
  */
-export const emailBroadcastsReview = async (broadcastId, options) => {
-    const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId), {
+export const emailBroadcastsReview = async (broadcastId, params, options) => {
+    const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId, params), {
         ...options,
         method: 'GET',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
@@ -3002,15 +3010,22 @@ export const smsBroadcastsReport = async (broadcastId, options) => {
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
-export const getSmsBroadcastsReviewUrl = (broadcastId) => {
-    return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
+export const getSmsBroadcastsReviewUrl = (broadcastId, params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
 };
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review an SMS Broadcast before it is sent
  */
-export const smsBroadcastsReview = async (broadcastId, options) => {
-    const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId), {
+export const smsBroadcastsReview = async (broadcastId, params, options) => {
+    const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId, params), {
         ...options,
         method: 'GET',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
@@ -3347,15 +3362,22 @@ export const telegramBroadcastsReport = async (broadcastId, options) => {
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
-export const getTelegramBroadcastsReviewUrl = (broadcastId) => {
-    return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
+export const getTelegramBroadcastsReviewUrl = (broadcastId, params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
 };
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review a Telegram Broadcast before it is sent
  */
-export const telegramBroadcastsReview = async (broadcastId, options) => {
-    const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId), {
+export const telegramBroadcastsReview = async (broadcastId, params, options) => {
+    const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId, params), {
         ...options,
         method: 'GET',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
@@ -4251,15 +4273,22 @@ export const whatsappBroadcastsReport = async (broadcastId, options) => {
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
-export const getWhatsappBroadcastsReviewUrl = (broadcastId) => {
-    return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
+export const getWhatsappBroadcastsReviewUrl = (broadcastId, params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review?${stringifiedParams}` : `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/review`;
 };
 /**
  * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
  * @summary Review a WhatsApp Broadcast before it is sent
  */
-export const whatsappBroadcastsReview = async (broadcastId, options) => {
-    const res = await fetch(getWhatsappBroadcastsReviewUrl(broadcastId), {
+export const whatsappBroadcastsReview = async (broadcastId, params, options) => {
+    const res = await fetch(getWhatsappBroadcastsReviewUrl(broadcastId, params), {
         ...options,
         method: 'GET',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
@@ -4524,10 +4553,11 @@ export const getWorkspaceControlGroupReportUrl = () => {
 };
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts held back from every
- * marketing message and the rest, their net revenue per Contact, the share of them that ordered
- * and their Orders per Contact, with each difference (the rest's minus the Control group's) and
- * its 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a
- * credited Order may have come anyway. Empty while the Control group was never on; only a person
+ * marketing message and the rest, their net revenue per Contact, the share of them that ordered,
+ * their Orders per Contact and, per Result of the Results list, the share of them with it, with
+ * each difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,
+ * not credited figures, to tell what the marketing adds: a credited Order or Result may have come
+ * anyway. Empty while the Control group was never on; only a person
  * turns it on, resets it or changes its share, in the console.
  * @summary Read the Control group report
  */
