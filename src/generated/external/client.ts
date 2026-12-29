@@ -6,7 +6,8 @@
  *
  * What a client may rely on, for every operation (ADR 0222):
  *
- * - **The credential is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
+ * - **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the console; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.
+ * - **The credential of a Workspace is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
  * - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
  * - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
  * - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
@@ -89,6 +90,8 @@ import type {
   CreateContactInput,
   CreateEmailBroadcastInput,
   CreateIntegrationInput,
+  CreateOrganizationInvitationsInput,
+  CreateOrganizationWorkspaceInput,
   CreatePreferenceLinkInput,
   CreateRuleInput,
   CreateSegmentInput,
@@ -102,6 +105,8 @@ import type {
   CreateWebhookInput,
   CreateWhatsAppBroadcastInput,
   CreateWorkspaceResultInput,
+  CreatedOrganizationInvitations,
+  CreatedOrganizationWorkspace,
   CustomFieldPage,
   CustomFieldResource,
   CustomFieldUnreadCount,
@@ -169,6 +174,16 @@ import type {
   MessageResource,
   MessagesListForContactParams,
   MessagesListParams,
+  OrganizationMembershipResource,
+  OrganizationPeopleDeactivateHeaders,
+  OrganizationPeopleInviteHeaders,
+  OrganizationPeopleListParams,
+  OrganizationPersonPage,
+  OrganizationWorkspacePage,
+  OrganizationWorkspaceResource,
+  OrganizationWorkspacesCreateHeaders,
+  OrganizationWorkspacesListParams,
+  OrganizationWorkspacesUpdateHeaders,
   PathPreviewInput,
   PathPreviewResult,
   PreferenceLinkResource,
@@ -301,6 +316,8 @@ import type {
   UpdateCustomFieldInput,
   UpdateEmailBroadcastInput,
   UpdateIntegrationInput,
+  UpdateOrganizationMembershipInput,
+  UpdateOrganizationWorkspaceInput,
   UpdateRuleInput,
   UpdateSegmentInput,
   UpdateSendingDomainInput,
@@ -3475,6 +3492,15 @@ export const getContactsBatchUpsertUrl = () => {
  * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
  * start nothing.
  *
+ * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+ * `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
+ * `Retry-After`, and nothing of it is written: send batches of history one after another.
+ *
+ * The time of a request is limited, so a batch may answer before every item is done: an item left
+ * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items
+ * again. A batch you gave up on may still have been written, so send it again in full: an upsert
+ * finds what it wrote by its alias keys.
+ *
  * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
  * of a subscription. Send the consent you collected with the item, in `emailConsent` and
  * `smsConsent`, or record it through `POST /confirmations`.
@@ -6107,7 +6133,23 @@ export const getEventsCreateUrl = () => {
  * know creates the Contact with the keys the Event carries; it fails when its only key is an email
  * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
  * Contact: those of an unknown person are recorded without one and are not linked later, so load
- * the Contacts first, through `POST /contacts/batch`.
+ * the Contacts first, through `POST /contacts/batch`. Such an Event is `accepted` with the warning
+ * `contact_not_found`.
+ *
+ * A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
+ * that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
+ * another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new
+ * `Order Updated`.
+ *
+ * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+ * `POST /contacts/batch` together. A second one is answered `429` with the code
+ * `backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history
+ * one after another.
+ *
+ * The time of a request is limited, so the answer may come before every Event is done: an Event left
+ * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events
+ * again. A request you gave up on may still have been recorded, so send it again in full, with the
+ * same `clientEventId`s.
  *
  * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
  * without consent: it is not a confirmation of a subscription, and it gets no marketing email
@@ -7252,6 +7294,516 @@ export const messagesGet = async (messageId: string, options?: RequestInit): Pro
 
   const data: messagesGetResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as messagesGetResponse
+}
+
+
+
+export type organizationPeopleInviteResponse201 = {
+  data: CreatedOrganizationInvitations
+  status: 201
+}
+
+export type organizationPeopleInviteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationPeopleInviteResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type organizationPeopleInviteResponseSuccess = (organizationPeopleInviteResponse201) & {
+  headers: Headers;
+};
+export type organizationPeopleInviteResponseError = (organizationPeopleInviteResponse429 | organizationPeopleInviteResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationPeopleInviteResponse = (organizationPeopleInviteResponseSuccess | organizationPeopleInviteResponseError)
+
+export const getOrganizationPeopleInviteUrl = (organizationId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/invitations`
+}
+
+/**
+ * Invite addresses into several Workspaces: each gets one email and one link that admits to all
+ * of them. A Workspace the address is already a member of is skipped and named. The Invitations
+ * work while this token does. 404 for a Workspace that is not the Organization's; 409 for one that
+ * is suspended or deleted, and past the daily limit of invited addresses, which counts an address
+ * once however many Workspaces it names. When the answer of a request with an `Idempotency-Key`
+ * was lost on the server, a repeat answers what that request invited and sends no email
+ * @summary Invite people
+ */
+export const organizationPeopleInvite = async (organizationId: EntityId,
+    createOrganizationInvitationsInput: CreateOrganizationInvitationsInput,
+    headers?: OrganizationPeopleInviteHeaders, options?: RequestInit): Promise<organizationPeopleInviteResponse> => {
+
+  const res = await fetch(getOrganizationPeopleInviteUrl(organizationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(createOrganizationInvitationsInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationPeopleInviteResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationPeopleInviteResponse
+}
+
+
+
+export type organizationPeopleListResponse200 = {
+  data: OrganizationPersonPage
+  status: 200
+}
+
+export type organizationPeopleListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationPeopleListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type organizationPeopleListResponseSuccess = (organizationPeopleListResponse200) & {
+  headers: Headers;
+};
+export type organizationPeopleListResponseError = (organizationPeopleListResponse429 | organizationPeopleListResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationPeopleListResponse = (organizationPeopleListResponseSuccess | organizationPeopleListResponseError)
+
+export const getOrganizationPeopleListUrl = (organizationId: EntityId,
+    params?: OrganizationPeopleListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/people?${stringifiedParams}` : `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/people`
+}
+
+/**
+ * List the people of the Organization: everyone with a Membership or a pending Invitation in one of
+ * its Workspaces, or a role in it, and every address invited as a Billing member, by name, a page at
+ * a time
+ * @summary List the Organization's people
+ */
+export const organizationPeopleList = async (organizationId: EntityId,
+    params?: OrganizationPeopleListParams, options?: RequestInit): Promise<organizationPeopleListResponse> => {
+
+  const res = await fetch(getOrganizationPeopleListUrl(organizationId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationPeopleListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationPeopleListResponse
+}
+
+
+
+export type organizationPeopleDeactivateResponse204 = {
+  data: void
+  status: 204
+}
+
+export type organizationPeopleDeactivateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationPeopleDeactivateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type organizationPeopleDeactivateResponseSuccess = (organizationPeopleDeactivateResponse204) & {
+  headers: Headers;
+};
+export type organizationPeopleDeactivateResponseError = (organizationPeopleDeactivateResponse429 | organizationPeopleDeactivateResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationPeopleDeactivateResponse = (organizationPeopleDeactivateResponseSuccess | organizationPeopleDeactivateResponseError)
+
+export const getOrganizationPeopleDeactivateUrl = (organizationId: EntityId,
+    userId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/people/${encodeURIComponent(String(userId))}/deactivate`
+}
+
+/**
+ * Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
+ * erased, all or nothing, and end their pending Invitations. 404 for a User who is not among the
+ * Organization's people; 409 for an Organization Owner and for the only Owner of a Workspace,
+ * with the Workspaces named. Their Billing member role ends too, and a pending Invitation to it
+ * @summary Deactivate a person everywhere
+ */
+export const organizationPeopleDeactivate = async (organizationId: EntityId,
+    userId: EntityId,
+    headers?: OrganizationPeopleDeactivateHeaders, options?: RequestInit): Promise<organizationPeopleDeactivateResponse> => {
+
+  const res = await fetch(getOrganizationPeopleDeactivateUrl(organizationId,userId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationPeopleDeactivateResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as organizationPeopleDeactivateResponse
+}
+
+
+
+export type organizationWorkspacesListResponse200 = {
+  data: OrganizationWorkspacePage
+  status: 200
+}
+
+export type organizationWorkspacesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationWorkspacesListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type organizationWorkspacesListResponseSuccess = (organizationWorkspacesListResponse200) & {
+  headers: Headers;
+};
+export type organizationWorkspacesListResponseError = (organizationWorkspacesListResponse429 | organizationWorkspacesListResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationWorkspacesListResponse = (organizationWorkspacesListResponseSuccess | organizationWorkspacesListResponseError)
+
+export const getOrganizationWorkspacesListUrl = (organizationId: EntityId,
+    params?: OrganizationWorkspacesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces?${stringifiedParams}` : `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces`
+}
+
+/**
+ * List the Organization's Workspaces that are not yet erased, ascending by id, a page at a time
+ * @summary List the Organization's Workspaces
+ */
+export const organizationWorkspacesList = async (organizationId: EntityId,
+    params?: OrganizationWorkspacesListParams, options?: RequestInit): Promise<organizationWorkspacesListResponse> => {
+
+  const res = await fetch(getOrganizationWorkspacesListUrl(organizationId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationWorkspacesListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationWorkspacesListResponse
+}
+
+
+
+export type organizationWorkspacesCreateResponse201 = {
+  data: CreatedOrganizationWorkspace
+  status: 201
+}
+
+export type organizationWorkspacesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationWorkspacesCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type organizationWorkspacesCreateResponseSuccess = (organizationWorkspacesCreateResponse201) & {
+  headers: Headers;
+};
+export type organizationWorkspacesCreateResponseError = (organizationWorkspacesCreateResponse429 | organizationWorkspacesCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationWorkspacesCreateResponse = (organizationWorkspacesCreateResponseSuccess | organizationWorkspacesCreateResponseError)
+
+export const getOrganizationWorkspacesCreateUrl = (organizationId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces`
+}
+
+/**
+ * Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is
+ * an Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
+ * answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
+ * repeat answers the Workspace that request made, with a null
+ * `apiToken`
+ * @summary Create a Workspace
+ */
+export const organizationWorkspacesCreate = async (organizationId: EntityId,
+    createOrganizationWorkspaceInput: CreateOrganizationWorkspaceInput,
+    headers?: OrganizationWorkspacesCreateHeaders, options?: RequestInit): Promise<organizationWorkspacesCreateResponse> => {
+
+  const res = await fetch(getOrganizationWorkspacesCreateUrl(organizationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(createOrganizationWorkspaceInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationWorkspacesCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationWorkspacesCreateResponse
+}
+
+
+
+export type organizationWorkspacesGetResponse200 = {
+  data: OrganizationWorkspaceResource
+  status: 200
+}
+
+export type organizationWorkspacesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationWorkspacesGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type organizationWorkspacesGetResponseSuccess = (organizationWorkspacesGetResponse200) & {
+  headers: Headers;
+};
+export type organizationWorkspacesGetResponseError = (organizationWorkspacesGetResponse429 | organizationWorkspacesGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationWorkspacesGetResponse = (organizationWorkspacesGetResponseSuccess | organizationWorkspacesGetResponseError)
+
+export const getOrganizationWorkspacesGetUrl = (organizationId: EntityId,
+    workspaceId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces/${encodeURIComponent(String(workspaceId))}`
+}
+
+/**
+ * Read a Workspace of the Organization. The answer's `ETag` is its Revision
+ * @summary Read a Workspace of the Organization
+ */
+export const organizationWorkspacesGet = async (organizationId: EntityId,
+    workspaceId: EntityId, options?: RequestInit): Promise<organizationWorkspacesGetResponse> => {
+
+  const res = await fetch(getOrganizationWorkspacesGetUrl(organizationId,workspaceId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationWorkspacesGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationWorkspacesGetResponse
+}
+
+
+
+export type organizationWorkspacesUpdateResponse200 = {
+  data: OrganizationWorkspaceResource
+  status: 200
+}
+
+export type organizationWorkspacesUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type organizationWorkspacesUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type organizationWorkspacesUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationWorkspacesUpdateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type organizationWorkspacesUpdateResponseSuccess = (organizationWorkspacesUpdateResponse200) & {
+  headers: Headers;
+};
+export type organizationWorkspacesUpdateResponseError = (organizationWorkspacesUpdateResponse412 | organizationWorkspacesUpdateResponse428 | organizationWorkspacesUpdateResponse429 | organizationWorkspacesUpdateResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationWorkspacesUpdateResponse = (organizationWorkspacesUpdateResponseSuccess | organizationWorkspacesUpdateResponseError)
+
+export const getOrganizationWorkspacesUpdateUrl = (organizationId: EntityId,
+    workspaceId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces/${encodeURIComponent(String(workspaceId))}`
+}
+
+/**
+ * Rename a live Workspace of the Organization. Requires `If-Match`. Recorded in the Workspace's
+ * Audit log
+ * @summary Rename a Workspace
+ */
+export const organizationWorkspacesUpdate = async (organizationId: EntityId,
+    workspaceId: EntityId,
+    updateOrganizationWorkspaceInput: UpdateOrganizationWorkspaceInput,
+    headers: OrganizationWorkspacesUpdateHeaders, options?: RequestInit): Promise<organizationWorkspacesUpdateResponse> => {
+
+  const res = await fetch(getOrganizationWorkspacesUpdateUrl(organizationId,workspaceId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(updateOrganizationWorkspaceInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationWorkspacesUpdateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationWorkspacesUpdateResponse
+}
+
+
+
+export type organizationPeopleChangeRoleResponse200 = {
+  data: OrganizationMembershipResource
+  status: 200
+}
+
+export type organizationPeopleChangeRoleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type organizationPeopleChangeRoleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type organizationPeopleChangeRoleResponseSuccess = (organizationPeopleChangeRoleResponse200) & {
+  headers: Headers;
+};
+export type organizationPeopleChangeRoleResponseError = (organizationPeopleChangeRoleResponse429 | organizationPeopleChangeRoleResponseDefault) & {
+  headers: Headers;
+};
+
+export type organizationPeopleChangeRoleResponse = (organizationPeopleChangeRoleResponseSuccess | organizationPeopleChangeRoleResponseError)
+
+export const getOrganizationPeopleChangeRoleUrl = (organizationId: EntityId,
+    workspaceId: EntityId,
+    membershipId: EntityId,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/organizations/${encodeURIComponent(String(organizationId))}/workspaces/${encodeURIComponent(String(workspaceId))}/memberships/${encodeURIComponent(String(membershipId))}`
+}
+
+/**
+ * Change a person's Role in one Workspace between `member` and `admin`. An Owner's Role is not
+ * changed here (409), nor a Deactivated member's. Recorded in the Workspace's Audit log
+ * @summary Change a person's Role
+ */
+export const organizationPeopleChangeRole = async (organizationId: EntityId,
+    workspaceId: EntityId,
+    membershipId: EntityId,
+    updateOrganizationMembershipInput: UpdateOrganizationMembershipInput, options?: RequestInit): Promise<organizationPeopleChangeRoleResponse> => {
+
+  const res = await fetch(getOrganizationPeopleChangeRoleUrl(organizationId,workspaceId,membershipId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(updateOrganizationMembershipInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationPeopleChangeRoleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationPeopleChangeRoleResponse
 }
 
 

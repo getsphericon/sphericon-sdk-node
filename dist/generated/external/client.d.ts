@@ -1,4 +1,4 @@
-import type { AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, PathPreviewInput, PathPreviewResult, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
+import type { AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreateOrganizationInvitationsInput, CreateOrganizationWorkspaceInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CreatedOrganizationInvitations, CreatedOrganizationWorkspace, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, OrganizationMembershipResource, OrganizationPeopleDeactivateHeaders, OrganizationPeopleInviteHeaders, OrganizationPeopleListParams, OrganizationPersonPage, OrganizationWorkspacePage, OrganizationWorkspaceResource, OrganizationWorkspacesCreateHeaders, OrganizationWorkspacesListParams, OrganizationWorkspacesUpdateHeaders, PathPreviewInput, PathPreviewResult, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateOrganizationMembershipInput, UpdateOrganizationWorkspaceInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -1359,6 +1359,15 @@ export declare const getContactsBatchUpsertUrl: () => string;
  * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
  * start nothing.
  *
+ * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+ * `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
+ * `Retry-After`, and nothing of it is written: send batches of history one after another.
+ *
+ * The time of a request is limited, so a batch may answer before every item is done: an item left
+ * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items
+ * again. A batch you gave up on may still have been written, so send it again in full: an upsert
+ * finds what it wrote by its alias keys.
+ *
  * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
  * of a subscription. Send the consent you collected with the item, in `emailConsent` and
  * `smsConsent`, or record it through `POST /confirmations`.
@@ -2558,7 +2567,23 @@ export declare const getEventsCreateUrl: () => string;
  * know creates the Contact with the keys the Event carries; it fails when its only key is an email
  * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
  * Contact: those of an unknown person are recorded without one and are not linked later, so load
- * the Contacts first, through `POST /contacts/batch`.
+ * the Contacts first, through `POST /contacts/batch`. Such an Event is `accepted` with the warning
+ * `contact_not_found`.
+ *
+ * A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
+ * that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
+ * another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new
+ * `Order Updated`.
+ *
+ * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+ * `POST /contacts/batch` together. A second one is answered `429` with the code
+ * `backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history
+ * one after another.
+ *
+ * The time of a request is limited, so the answer may come before every Event is done: an Event left
+ * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events
+ * again. A request you gave up on may still have been recorded, so send it again in full, with the
+ * same `clientEventId`s.
  *
  * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
  * without consent: it is not a confirmation of a subscription, and it gets no marketing email
@@ -3061,6 +3086,230 @@ export declare const getMessagesGetUrl: (messageId: string) => string;
  * @summary Read a Message
  */
 export declare const messagesGet: (messageId: string, options?: RequestInit) => Promise<messagesGetResponse>;
+export type organizationPeopleInviteResponse201 = {
+    data: CreatedOrganizationInvitations;
+    status: 201;
+};
+export type organizationPeopleInviteResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationPeopleInviteResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 201 | 429>;
+};
+export type organizationPeopleInviteResponseSuccess = (organizationPeopleInviteResponse201) & {
+    headers: Headers;
+};
+export type organizationPeopleInviteResponseError = (organizationPeopleInviteResponse429 | organizationPeopleInviteResponseDefault) & {
+    headers: Headers;
+};
+export type organizationPeopleInviteResponse = (organizationPeopleInviteResponseSuccess | organizationPeopleInviteResponseError);
+export declare const getOrganizationPeopleInviteUrl: (organizationId: EntityId) => string;
+/**
+ * Invite addresses into several Workspaces: each gets one email and one link that admits to all
+ * of them. A Workspace the address is already a member of is skipped and named. The Invitations
+ * work while this token does. 404 for a Workspace that is not the Organization's; 409 for one that
+ * is suspended or deleted, and past the daily limit of invited addresses, which counts an address
+ * once however many Workspaces it names. When the answer of a request with an `Idempotency-Key`
+ * was lost on the server, a repeat answers what that request invited and sends no email
+ * @summary Invite people
+ */
+export declare const organizationPeopleInvite: (organizationId: EntityId, createOrganizationInvitationsInput: CreateOrganizationInvitationsInput, headers?: OrganizationPeopleInviteHeaders, options?: RequestInit) => Promise<organizationPeopleInviteResponse>;
+export type organizationPeopleListResponse200 = {
+    data: OrganizationPersonPage;
+    status: 200;
+};
+export type organizationPeopleListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationPeopleListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type organizationPeopleListResponseSuccess = (organizationPeopleListResponse200) & {
+    headers: Headers;
+};
+export type organizationPeopleListResponseError = (organizationPeopleListResponse429 | organizationPeopleListResponseDefault) & {
+    headers: Headers;
+};
+export type organizationPeopleListResponse = (organizationPeopleListResponseSuccess | organizationPeopleListResponseError);
+export declare const getOrganizationPeopleListUrl: (organizationId: EntityId, params?: OrganizationPeopleListParams) => string;
+/**
+ * List the people of the Organization: everyone with a Membership or a pending Invitation in one of
+ * its Workspaces, or a role in it, and every address invited as a Billing member, by name, a page at
+ * a time
+ * @summary List the Organization's people
+ */
+export declare const organizationPeopleList: (organizationId: EntityId, params?: OrganizationPeopleListParams, options?: RequestInit) => Promise<organizationPeopleListResponse>;
+export type organizationPeopleDeactivateResponse204 = {
+    data: void;
+    status: 204;
+};
+export type organizationPeopleDeactivateResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationPeopleDeactivateResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 204 | 429>;
+};
+export type organizationPeopleDeactivateResponseSuccess = (organizationPeopleDeactivateResponse204) & {
+    headers: Headers;
+};
+export type organizationPeopleDeactivateResponseError = (organizationPeopleDeactivateResponse429 | organizationPeopleDeactivateResponseDefault) & {
+    headers: Headers;
+};
+export type organizationPeopleDeactivateResponse = (organizationPeopleDeactivateResponseSuccess | organizationPeopleDeactivateResponseError);
+export declare const getOrganizationPeopleDeactivateUrl: (organizationId: EntityId, userId: EntityId) => string;
+/**
+ * Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
+ * erased, all or nothing, and end their pending Invitations. 404 for a User who is not among the
+ * Organization's people; 409 for an Organization Owner and for the only Owner of a Workspace,
+ * with the Workspaces named. Their Billing member role ends too, and a pending Invitation to it
+ * @summary Deactivate a person everywhere
+ */
+export declare const organizationPeopleDeactivate: (organizationId: EntityId, userId: EntityId, headers?: OrganizationPeopleDeactivateHeaders, options?: RequestInit) => Promise<organizationPeopleDeactivateResponse>;
+export type organizationWorkspacesListResponse200 = {
+    data: OrganizationWorkspacePage;
+    status: 200;
+};
+export type organizationWorkspacesListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationWorkspacesListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type organizationWorkspacesListResponseSuccess = (organizationWorkspacesListResponse200) & {
+    headers: Headers;
+};
+export type organizationWorkspacesListResponseError = (organizationWorkspacesListResponse429 | organizationWorkspacesListResponseDefault) & {
+    headers: Headers;
+};
+export type organizationWorkspacesListResponse = (organizationWorkspacesListResponseSuccess | organizationWorkspacesListResponseError);
+export declare const getOrganizationWorkspacesListUrl: (organizationId: EntityId, params?: OrganizationWorkspacesListParams) => string;
+/**
+ * List the Organization's Workspaces that are not yet erased, ascending by id, a page at a time
+ * @summary List the Organization's Workspaces
+ */
+export declare const organizationWorkspacesList: (organizationId: EntityId, params?: OrganizationWorkspacesListParams, options?: RequestInit) => Promise<organizationWorkspacesListResponse>;
+export type organizationWorkspacesCreateResponse201 = {
+    data: CreatedOrganizationWorkspace;
+    status: 201;
+};
+export type organizationWorkspacesCreateResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationWorkspacesCreateResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 201 | 429>;
+};
+export type organizationWorkspacesCreateResponseSuccess = (organizationWorkspacesCreateResponse201) & {
+    headers: Headers;
+};
+export type organizationWorkspacesCreateResponseError = (organizationWorkspacesCreateResponse429 | organizationWorkspacesCreateResponseDefault) & {
+    headers: Headers;
+};
+export type organizationWorkspacesCreateResponse = (organizationWorkspacesCreateResponseSuccess | organizationWorkspacesCreateResponseError);
+export declare const getOrganizationWorkspacesCreateUrl: (organizationId: EntityId) => string;
+/**
+ * Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is
+ * an Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
+ * answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
+ * repeat answers the Workspace that request made, with a null
+ * `apiToken`
+ * @summary Create a Workspace
+ */
+export declare const organizationWorkspacesCreate: (organizationId: EntityId, createOrganizationWorkspaceInput: CreateOrganizationWorkspaceInput, headers?: OrganizationWorkspacesCreateHeaders, options?: RequestInit) => Promise<organizationWorkspacesCreateResponse>;
+export type organizationWorkspacesGetResponse200 = {
+    data: OrganizationWorkspaceResource;
+    status: 200;
+};
+export type organizationWorkspacesGetResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationWorkspacesGetResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type organizationWorkspacesGetResponseSuccess = (organizationWorkspacesGetResponse200) & {
+    headers: Headers;
+};
+export type organizationWorkspacesGetResponseError = (organizationWorkspacesGetResponse429 | organizationWorkspacesGetResponseDefault) & {
+    headers: Headers;
+};
+export type organizationWorkspacesGetResponse = (organizationWorkspacesGetResponseSuccess | organizationWorkspacesGetResponseError);
+export declare const getOrganizationWorkspacesGetUrl: (organizationId: EntityId, workspaceId: EntityId) => string;
+/**
+ * Read a Workspace of the Organization. The answer's `ETag` is its Revision
+ * @summary Read a Workspace of the Organization
+ */
+export declare const organizationWorkspacesGet: (organizationId: EntityId, workspaceId: EntityId, options?: RequestInit) => Promise<organizationWorkspacesGetResponse>;
+export type organizationWorkspacesUpdateResponse200 = {
+    data: OrganizationWorkspaceResource;
+    status: 200;
+};
+export type organizationWorkspacesUpdateResponse412 = {
+    data: ProblemDetails;
+    status: 412;
+};
+export type organizationWorkspacesUpdateResponse428 = {
+    data: ProblemDetails;
+    status: 428;
+};
+export type organizationWorkspacesUpdateResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationWorkspacesUpdateResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>;
+};
+export type organizationWorkspacesUpdateResponseSuccess = (organizationWorkspacesUpdateResponse200) & {
+    headers: Headers;
+};
+export type organizationWorkspacesUpdateResponseError = (organizationWorkspacesUpdateResponse412 | organizationWorkspacesUpdateResponse428 | organizationWorkspacesUpdateResponse429 | organizationWorkspacesUpdateResponseDefault) & {
+    headers: Headers;
+};
+export type organizationWorkspacesUpdateResponse = (organizationWorkspacesUpdateResponseSuccess | organizationWorkspacesUpdateResponseError);
+export declare const getOrganizationWorkspacesUpdateUrl: (organizationId: EntityId, workspaceId: EntityId) => string;
+/**
+ * Rename a live Workspace of the Organization. Requires `If-Match`. Recorded in the Workspace's
+ * Audit log
+ * @summary Rename a Workspace
+ */
+export declare const organizationWorkspacesUpdate: (organizationId: EntityId, workspaceId: EntityId, updateOrganizationWorkspaceInput: UpdateOrganizationWorkspaceInput, headers: OrganizationWorkspacesUpdateHeaders, options?: RequestInit) => Promise<organizationWorkspacesUpdateResponse>;
+export type organizationPeopleChangeRoleResponse200 = {
+    data: OrganizationMembershipResource;
+    status: 200;
+};
+export type organizationPeopleChangeRoleResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type organizationPeopleChangeRoleResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type organizationPeopleChangeRoleResponseSuccess = (organizationPeopleChangeRoleResponse200) & {
+    headers: Headers;
+};
+export type organizationPeopleChangeRoleResponseError = (organizationPeopleChangeRoleResponse429 | organizationPeopleChangeRoleResponseDefault) & {
+    headers: Headers;
+};
+export type organizationPeopleChangeRoleResponse = (organizationPeopleChangeRoleResponseSuccess | organizationPeopleChangeRoleResponseError);
+export declare const getOrganizationPeopleChangeRoleUrl: (organizationId: EntityId, workspaceId: EntityId, membershipId: EntityId) => string;
+/**
+ * Change a person's Role in one Workspace between `member` and `admin`. An Owner's Role is not
+ * changed here (409), nor a Deactivated member's. Recorded in the Workspace's Audit log
+ * @summary Change a person's Role
+ */
+export declare const organizationPeopleChangeRole: (organizationId: EntityId, workspaceId: EntityId, membershipId: EntityId, updateOrganizationMembershipInput: UpdateOrganizationMembershipInput, options?: RequestInit) => Promise<organizationPeopleChangeRoleResponse>;
 export type preferenceLinksCreateResponse200 = {
     data: PreferenceLinkResource;
     status: 200;

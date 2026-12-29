@@ -145,6 +145,7 @@ export const AttentionKind = {
     scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
     connectionProviderProbation: 'connectionProviderProbation',
     connectionProviderSandbox: 'connectionProviderSandbox',
+    connectionProviderSilent: 'connectionProviderSilent',
     enrollmentsFailed: 'enrollmentsFailed',
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
@@ -240,6 +241,7 @@ export const AttentionWebhookKind = {
     scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
     connectionProviderProbation: 'connectionProviderProbation',
     connectionProviderSandbox: 'connectionProviderSandbox',
+    connectionProviderSilent: 'connectionProviderSilent',
     enrollmentsFailed: 'enrollmentsFailed',
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
@@ -296,6 +298,10 @@ export const PresenceTestInputKind = {
     presence: 'presence',
 };
 export const AuditAction = {
+    ad_audienceenable: 'ad_audience.enable',
+    ad_audiencetake_version: 'ad_audience.take_version',
+    ad_audienceturn_off: 'ad_audience.turn_off',
+    ad_audienceleave: 'ad_audience.leave',
     api_tokenbootstrap: 'api_token.bootstrap',
     connectionconfigure: 'connection.configure',
     connectionsetup_failed: 'connection.setup_failed',
@@ -309,6 +315,7 @@ export const AuditAction = {
     membershipupdate: 'membership.update',
     membershipdeactivate: 'membership.deactivate',
     membershipreactivate: 'membership.reactivate',
+    membershiptake_ownership: 'membership.take_ownership',
     membershipdelete: 'membership.delete',
     membershipdomain_join: 'membership.domain_join',
     membershiplink_join: 'membership.link_join',
@@ -447,6 +454,7 @@ export const AuditAction = {
 export const AuditActorKind = {
     user: 'user',
     api_token: 'api_token',
+    organization_token: 'organization_token',
     staff: 'staff',
     system: 'system',
 };
@@ -455,6 +463,7 @@ export const AuditCredentialKind = {
     personal_token: 'personal_token',
     agent_connection: 'agent_connection',
     api_token: 'api_token',
+    organization_token: 'organization_token',
 };
 export const AuditEntryWebhookEventType = {
     auditentry: 'audit.entry',
@@ -663,6 +672,11 @@ export const EnrollmentFailureKind = {
     timeout: 'timeout',
     blocked_address: 'blocked_address',
     http_status: 'http_status',
+    dns: 'dns',
+    connection_refused: 'connection_refused',
+    connection_reset: 'connection_reset',
+    tls: 'tls',
+    protocol: 'protocol',
     network: 'network',
     execution: 'execution',
     invalid_body: 'invalid_body',
@@ -1331,6 +1345,8 @@ export const ProblemCode = {
     unauthorized: 'unauthorized',
     license_required: 'license_required',
     forbidden: 'forbidden',
+    organization_token_required: 'organization_token_required',
+    api_token_required: 'api_token_required',
     not_found: 'not_found',
     invalid_state: 'invalid_state',
     already_exists: 'already_exists',
@@ -1340,8 +1356,10 @@ export const ProblemCode = {
     payload_too_large: 'payload_too_large',
     input_required: 'input_required',
     rate_limited: 'rate_limited',
+    backfill_in_progress: 'backfill_in_progress',
     internal_error: 'internal_error',
     unavailable: 'unavailable',
+    not_processed: 'not_processed',
     required: 'required',
     invalid_type: 'invalid_type',
     invalid_value: 'invalid_value',
@@ -1363,6 +1381,7 @@ export const ProblemCode = {
     consent_statement_required: 'consent_statement_required',
     local_time_passed: 'local_time_passed',
     unverified_from: 'unverified_from',
+    workspace_suspended_in_organization: 'workspace_suspended_in_organization',
     bootstrap_token_spent: 'bootstrap_token_spent',
     confirmation_email_required: 'confirmation_email_required',
     unsubscribe_not_liftable: 'unsubscribe_not_liftable',
@@ -1677,6 +1696,10 @@ export const EmailBroadcastVariantInputChannel = {
 export const GenericConfigInputKind = {
     generic: 'generic',
 };
+export const OrganizationGrantedRole = {
+    member: 'member',
+    admin: 'admin',
+};
 export const RuleSystemEventSelectionInputKind = {
     system: 'system',
 };
@@ -1870,6 +1893,10 @@ export const WorkspaceResultAction = {
     smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
     telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
     telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+};
+export const OrganizationInvitationSkipReason = {
+    already_member: 'already_member',
+    deactivated_member: 'deactivated_member',
 };
 export const CustomFieldType = {
     string: 'string',
@@ -2083,6 +2110,9 @@ export const EventResultStatus = {
     accepted: 'accepted',
     failed: 'failed',
 };
+export const EventWarning = {
+    contact_not_found: 'contact_not_found',
+};
 export const FrequencyCapChannel = {
     email: 'email',
     telegram: 'telegram',
@@ -2265,6 +2295,21 @@ export const OnsiteFormSubmittedWebhookEventType = {
 export const OperationalWebhookSelectionKind = {
     operational: 'operational',
 };
+export const OrganizationPersonRole = {
+    member: 'member',
+    admin: 'admin',
+    owner: 'owner',
+};
+export const OrganizationPersonOrganizationRole = {
+    owner: 'owner',
+    billing_member: 'billing_member',
+};
+export const OrganizationTokenScope = {
+    'workspaces:read': 'workspaces:read',
+    'workspaces:write': 'workspaces:write',
+    'people:read': 'people:read',
+    'people:write': 'people:write',
+};
 export const PathPreviewVersion = {
     draft: 'draft',
     live: 'live',
@@ -2302,7 +2347,6 @@ export const Permission = {
     'onsite_forms:publish': 'onsite_forms:publish',
     'results:manage': 'results:manage',
     'holds:resolve': 'holds:resolve',
-    'account_link:open': 'account_link:open',
     'workspace:delete': 'workspace:delete',
     'owners:manage': 'owners:manage',
     'release:read': 'release:read',
@@ -2722,6 +2766,11 @@ export const WebhookErrorKind = {
     timeout: 'timeout',
     blocked_address: 'blocked_address',
     http_status: 'http_status',
+    dns: 'dns',
+    connection_refused: 'connection_refused',
+    connection_reset: 'connection_reset',
+    tls: 'tls',
+    protocol: 'protocol',
     network: 'network',
 };
 export const WebhookDisabledReason = {

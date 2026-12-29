@@ -6,7 +6,8 @@
  *
  * What a client may rely on, for every operation (ADR 0222):
  *
- * - **The credential is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
+ * - **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the console; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.
+ * - **The credential of a Workspace is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
  * - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
  * - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
  * - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
@@ -952,6 +953,7 @@ export const AttentionKind = {
   scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
   connectionProviderProbation: 'connectionProviderProbation',
   connectionProviderSandbox: 'connectionProviderSandbox',
+  connectionProviderSilent: 'connectionProviderSilent',
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
@@ -1265,6 +1267,7 @@ export const AttentionWebhookKind = {
   scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
   connectionProviderProbation: 'connectionProviderProbation',
   connectionProviderSandbox: 'connectionProviderSandbox',
+  connectionProviderSilent: 'connectionProviderSilent',
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
@@ -1458,6 +1461,10 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 
 
 export const AuditAction = {
+  ad_audienceenable: 'ad_audience.enable',
+  ad_audiencetake_version: 'ad_audience.take_version',
+  ad_audienceturn_off: 'ad_audience.turn_off',
+  ad_audienceleave: 'ad_audience.leave',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -1471,6 +1478,7 @@ export const AuditAction = {
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
   membershipreactivate: 'membership.reactivate',
+  membershiptake_ownership: 'membership.take_ownership',
   membershipdelete: 'membership.delete',
   membershipdomain_join: 'membership.domain_join',
   membershiplink_join: 'membership.link_join',
@@ -1617,6 +1625,7 @@ export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 export const AuditActorKind = {
   user: 'user',
   api_token: 'api_token',
+  organization_token: 'organization_token',
   staff: 'staff',
   system: 'system',
 } as const;
@@ -1644,6 +1653,7 @@ export const AuditCredentialKind = {
   personal_token: 'personal_token',
   agent_connection: 'agent_connection',
   api_token: 'api_token',
+  organization_token: 'organization_token',
 } as const;
 
 /**
@@ -2909,9 +2919,8 @@ export const AutomationFailedHistoryEventAction = {
 
 /**
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
- * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
- * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure) and `execution` (another Step execution failure).
+ * to valid JSON), `execution` (another Step execution failure) and the kinds of a failed call,
+ * as WebhookErrorKind names them (`status` goes with `http_status`).
  */
 export type EnrollmentFailureKind = typeof EnrollmentFailureKind[keyof typeof EnrollmentFailureKind];
 
@@ -2920,6 +2929,11 @@ export const EnrollmentFailureKind = {
   timeout: 'timeout',
   blocked_address: 'blocked_address',
   http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
   network: 'network',
   execution: 'execution',
   invalid_body: 'invalid_body',
@@ -4645,7 +4659,9 @@ export const AwaitedMessageKind = {
  * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
  * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
  * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
- * `clicked`. A Step it names cannot be removed.
+ * `clicked`. A Step it names cannot be removed. An exit or the goal of the version that matches the
+ * open, or the click, on the Step's Channel with no filter refuses the save, naming the Step: it would
+ * end the enrollment, never take `arrived`.
  */
 export interface AwaitedMessage {
   kind: AwaitedMessageKind;
@@ -6055,7 +6071,9 @@ export const AwaitedMessageInputKind = {
  * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
  * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
  * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
- * `clicked`. A Step it names cannot be removed.
+ * `clicked`. A Step it names cannot be removed. An exit or the goal of the version that matches the
+ * open, or the click, on the Step's Channel with no filter refuses the save, naming the Step: it would
+ * end the enrollment, never take `arrived`.
  */
 export interface AwaitedMessageInput {
   kind: AwaitedMessageInputKind;
@@ -7788,6 +7806,8 @@ export const ProblemCode = {
   unauthorized: 'unauthorized',
   license_required: 'license_required',
   forbidden: 'forbidden',
+  organization_token_required: 'organization_token_required',
+  api_token_required: 'api_token_required',
   not_found: 'not_found',
   invalid_state: 'invalid_state',
   already_exists: 'already_exists',
@@ -7797,8 +7817,10 @@ export const ProblemCode = {
   payload_too_large: 'payload_too_large',
   input_required: 'input_required',
   rate_limited: 'rate_limited',
+  backfill_in_progress: 'backfill_in_progress',
   internal_error: 'internal_error',
   unavailable: 'unavailable',
+  not_processed: 'not_processed',
   required: 'required',
   invalid_type: 'invalid_type',
   invalid_value: 'invalid_value',
@@ -7820,6 +7842,7 @@ export const ProblemCode = {
   consent_statement_required: 'consent_statement_required',
   local_time_passed: 'local_time_passed',
   unverified_from: 'unverified_from',
+  workspace_suspended_in_organization: 'workspace_suspended_in_organization',
   bootstrap_token_spent: 'bootstrap_token_spent',
   confirmation_email_required: 'confirmation_email_required',
   unsubscribe_not_liftable: 'unsubscribe_not_liftable',
@@ -10580,6 +10603,63 @@ export interface CreateIntegrationInput {
 }
 
 /**
+ * A Role a person can be given from the Organization: `owner` is given in the Workspace alone
+ */
+export type OrganizationGrantedRole = typeof OrganizationGrantedRole[keyof typeof OrganizationGrantedRole];
+
+
+export const OrganizationGrantedRole = {
+  member: 'member',
+  admin: 'admin',
+} as const;
+
+/**
+ * A Workspace to invite into, and the Role there
+ */
+export interface OrganizationInvitationWorkspaceInput {
+  /** The Workspace id */
+  workspaceId: EntityId;
+  /** The Role the Invitation gives there */
+  role: OrganizationGrantedRole;
+}
+
+/**
+ * Addresses to invite into several Workspaces of the Organization at once
+ */
+export interface CreateOrganizationInvitationsInput {
+  /**
+     * The addresses to invite
+     * @minItems 1
+     * @maxItems 500
+     */
+  emails: EmailAddress[];
+  /**
+     * The Workspaces, with a Role in each. A Workspace named twice counts once
+     * @minItems 1
+     * @maxItems 100
+     */
+  workspaces: OrganizationInvitationWorkspaceInput[];
+}
+
+/**
+ * A Workspace to create in the Organization
+ */
+export interface CreateOrganizationWorkspaceInput {
+  /** The Workspace's name */
+  name: Name;
+  /**
+     * The Organization Owner who becomes its Owner. Without one it is the person who made the token,
+     * while they are an Organization Owner, and otherwise the oldest Organization Owner
+     */
+  ownerEmail?: EmailAddress;
+  /**
+     * One API token of the new Workspace, returned in this answer alone. It may hold any scope but
+     * `mcp:persistent_approval`. No operation makes a token for a Workspace that exists
+     */
+  apiToken?: CreateApiTokenInput;
+}
+
+/**
  * Request body for a link to a person's Preference page: the address travels in the body, never in a URL
  */
 export interface CreatePreferenceLinkInput {
@@ -11370,6 +11450,73 @@ export interface CreateWorkspaceResultInput {
      * tracker is never counted.
      */
   matcher: ResultMatcherInput;
+}
+
+/**
+ * An Invitation created or renewed. Its link goes to the invited address alone
+ */
+export interface OrganizationInvitationResource {
+  /** The Invitation id */
+  id: EntityId;
+  /** The invited address */
+  email: EmailAddress;
+  /** When it stops working: in 7 days, or earlier when the token that sent it expires earlier */
+  expiresAt: Timestamp;
+}
+
+/**
+ * Why an address was not invited to a Workspace
+ */
+export type OrganizationInvitationSkipReason = typeof OrganizationInvitationSkipReason[keyof typeof OrganizationInvitationSkipReason];
+
+
+export const OrganizationInvitationSkipReason = {
+  already_member: 'already_member',
+  deactivated_member: 'deactivated_member',
+} as const;
+
+/**
+ * A Workspace an address was not invited to, and why
+ */
+export interface OrganizationSkippedInvitation {
+  /** The address, normalized */
+  email: EmailAddress;
+  /** The Workspace id */
+  workspaceId: EntityId;
+  /** The Workspace's name */
+  workspaceName: string;
+  reason: OrganizationInvitationSkipReason;
+}
+
+/**
+ * What an invite came to: one Invitation for each address invited somewhere, and each Workspace an
+ * address was skipped for
+ */
+export interface CreatedOrganizationInvitations {
+  invitations: OrganizationInvitationResource[];
+  skipped: OrganizationSkippedInvitation[];
+}
+
+/**
+ * The new Workspace, with the API token that was asked for
+ */
+export interface CreatedOrganizationWorkspace {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+  /** When the Workspace was created */
+  createdAt: Timestamp;
+  /** When it was suspended; null while it is not */
+  suspendedAt: Timestamp | null;
+  /** When it was deleted; null while it is live */
+  discardedAt: Timestamp | null;
+  /** When the data of a deleted Workspace will be erased; null while it is live */
+  eraseAt: Timestamp | null;
+  /** The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match` */
+  revision: Revision;
+  /** The API token of the new Workspace with its secret, shown once; null when none was asked for */
+  apiToken: CreateApiTokenResponse | null;
 }
 
 /**
@@ -13081,8 +13228,9 @@ export interface EventInput {
      * once: a further Order Cancelled of it is a repeat, whatever its time. A repeated
      * financial identity must agree on the Order, action, amount, currency, any refund_id and,
      * when both send a products list, the products (a repeat without products agrees with any).
-     * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
-     * Conflicting financial input is refused. Other Events without an ID are recorded individually.
+     * An explicit occurredAt must match the accepted time: a repeated Order Completed with another
+     * occurredAt is a conflict, not a duplicate. Omitting it on a retry reuses that time.
+     * Conflicting financial input is refused, naming what differs. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one.
      */
   clientEventId?: ClientEventId | null;
 }
@@ -13206,6 +13354,18 @@ export const EventResultStatus = {
 } as const;
 
 /**
+ * A trait of an accepted Event worth the importer's attention. `contact_not_found`: the Event was
+ * recorded without a Contact, because its keys name none, and it is not linked to one later. Only a
+ * backfilled Event can have it: a live one creates the Contact.
+ */
+export type EventWarning = typeof EventWarning[keyof typeof EventWarning];
+
+
+export const EventWarning = {
+  contact_not_found: 'contact_not_found',
+} as const;
+
+/**
  * What became of one Event of the request, in request order
  */
 export interface EventResult {
@@ -13219,6 +13379,8 @@ export interface EventResult {
      * request (`/events/1/action`). Null when accepted
      */
   error: ProblemDetails | null;
+  /** Traits of the Event worth a look; absent when there are none or the Event failed */
+  warnings?: EventWarning[];
 }
 
 /**
@@ -14624,6 +14786,144 @@ export interface OptOutWebhookScope {
   topicId: EntityId | null;
 }
 
+/**
+ * A Workspace of the Organization, as a person's place names it
+ */
+export interface OrganizationPersonWorkspace {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+  /** When the Workspace was deleted: it stays listed until it is erased; null for a live one */
+  deletedAt: Timestamp | null;
+}
+
+/**
+ * A Role in a Workspace
+ */
+export type OrganizationPersonRole = typeof OrganizationPersonRole[keyof typeof OrganizationPersonRole];
+
+
+export const OrganizationPersonRole = {
+  member: 'member',
+  admin: 'admin',
+  owner: 'owner',
+} as const;
+
+/**
+ * A person's Membership in one Workspace of the Organization
+ */
+export interface OrganizationMembershipResource {
+  /** The Membership id, which a Role change names */
+  id: EntityId;
+  workspace: OrganizationPersonWorkspace;
+  /** The person's Role there */
+  role: OrganizationPersonRole;
+  /** When the person was deactivated there; null while they have access */
+  deactivatedAt: Timestamp | null;
+}
+
+/**
+ * A pending Invitation of a person to one Workspace of the Organization
+ */
+export interface OrganizationPersonInvitation {
+  /** The Invitation id */
+  id: EntityId;
+  workspace: OrganizationPersonWorkspace;
+  /** The Role the Invitation gives */
+  role: OrganizationGrantedRole;
+}
+
+/**
+ * A role in the Organization itself, which only the console gives and takes
+ */
+export type OrganizationPersonOrganizationRole = typeof OrganizationPersonOrganizationRole[keyof typeof OrganizationPersonOrganizationRole];
+
+
+export const OrganizationPersonOrganizationRole = {
+  owner: 'owner',
+  billing_member: 'billing_member',
+} as const;
+
+/**
+ * One person of the Organization: everything they have in it, and nothing of another. A row with no
+ * `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
+ * member, a role the console alone gives
+ */
+export interface OrganizationPersonResource {
+  /** The person's address, which tells the rows apart */
+  email: EmailAddress;
+  /** The person's name; null for an address that is only invited */
+  name: string | null;
+  /** The person's User id, which a Deactivation names; null for an address that is only invited */
+  userId: EntityId | null;
+  /** The person's role in the Organization; null for most people */
+  organizationRole: OrganizationPersonOrganizationRole | null;
+  /** The Workspaces the person is in, the Deactivated Memberships among them */
+  memberships: OrganizationMembershipResource[];
+  /** The Workspaces the person is invited to and has not joined */
+  invitations: OrganizationPersonInvitation[];
+}
+
+/**
+ * A page of the Organization's people, by name, with the exact totals (ADR 0342)
+ */
+export interface OrganizationPersonPage {
+  /** The items of the page, in the order of the list */
+  items: OrganizationPersonResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
+ * The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no
+ * Workspace scope: an Organization token reads and writes no Workspace's data
+ */
+export type OrganizationTokenScope = typeof OrganizationTokenScope[keyof typeof OrganizationTokenScope];
+
+
+export const OrganizationTokenScope = {
+  'workspaces:read': 'workspaces:read',
+  'workspaces:write': 'workspaces:write',
+  'people:read': 'people:read',
+  'people:write': 'people:write',
+} as const;
+
+/**
+ * A Workspace of the Organization as an Organization token sees it (ADR 0412): its name and where
+ * it stands, and none of its data
+ */
+export interface OrganizationWorkspaceResource {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+  /** When the Workspace was created */
+  createdAt: Timestamp;
+  /** When it was suspended; null while it is not */
+  suspendedAt: Timestamp | null;
+  /** When it was deleted; null while it is live */
+  discardedAt: Timestamp | null;
+  /** When the data of a deleted Workspace will be erased; null while it is live */
+  eraseAt: Timestamp | null;
+  /** The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match` */
+  revision: Revision;
+}
+
+/**
+ * A page of the Organization's Workspaces, ascending by id, with the exact totals (ADR 0342)
+ */
+export interface OrganizationWorkspacePage {
+  /** The items of the page, in the order of the list */
+  items: OrganizationWorkspaceResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 
 
@@ -14644,6 +14944,8 @@ export interface PreviewWaitOutcomes {[key: string]: PreviewWaitOutcome}
 
 export interface PreviewHttpSamples {[key: string]: JsonObject}
 
+export interface PreviewAwaitedSamples {[key: string]: JsonObject}
+
 /**
  * Choices for walking an Automation version for a Contact.
  */
@@ -14654,6 +14956,11 @@ export interface PathPreviewInput {
   waitOutcomes?: PreviewWaitOutcomes;
   /** Sample 2xx JSON bodies by HTTP Step name. */
   httpSamples?: PreviewHttpSamples;
+  /**
+     * Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on
+     * an Event assumed `arrived`, as an Event of the first action it awaits.
+     */
+  awaitedSamples?: PreviewAwaitedSamples;
   /** Sample Trigger Event properties, including the Enrollment key when configured. */
   eventProperties?: JsonObject;
 }
@@ -14778,7 +15085,6 @@ export const Permission = {
   'onsite_forms:publish': 'onsite_forms:publish',
   'results:manage': 'results:manage',
   'holds:resolve': 'holds:resolve',
-  'account_link:open': 'account_link:open',
   'workspace:delete': 'workspace:delete',
   'owners:manage': 'owners:manage',
   'release:read': 'release:read',
@@ -15019,7 +15325,9 @@ export interface RecordEventsInput {
   /**
      * Load history: the events are only recorded, so segments see them but no Automation
      * enrolls on them and no webhook endpoint receives them. Use it to bring the events of
-     * an earlier system into a new setup. Defaults to false.
+     * an earlier system into a new setup. Each backfilled Event needs a `clientEventId`, which
+     * makes a repeated load record nothing twice. Send batches of history one after another, each
+     * when the last one is answered: by default one runs at a time in a Workspace. Defaults to false.
      */
   backfill?: boolean;
   /**
@@ -17997,6 +18305,22 @@ export interface UpdateIntegrationInput {
 }
 
 /**
+ * The body of a Role change
+ */
+export interface UpdateOrganizationMembershipInput {
+  /** The new Role */
+  role: OrganizationGrantedRole;
+}
+
+/**
+ * The body of a rename
+ */
+export interface UpdateOrganizationWorkspaceInput {
+  /** The new name */
+  name: Name;
+}
+
+/**
  * Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
  */
 export interface UpdateRuleInput {
@@ -18308,7 +18632,8 @@ export interface UpsertContactsInput {
      * Load history: the contacts, their tags and their consent are written as in any other call, but
      * the events this records are history, so segments see them and no Automation, Rule or webhook
      * endpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,
-     * then their events with `backfill` on `POST /events`. Defaults to false.
+     * then their events with `backfill` on `POST /events`. Send batches of history one after another,
+     * each when the last one is answered: by default one runs at a time in a Workspace. Defaults to false.
      */
   backfill?: boolean;
   /**
@@ -18360,8 +18685,11 @@ export const WebhookAttemptOutcome = {
 /**
  * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
  * time), `blocked_address` (the URL names an address this instance does not permit),
- * `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
- * failure).
+ * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
+ * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
+ * connection was reset or closed before an answer), `tls` (the handshake failed or the
+ * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
+ * other transport failure).
  */
 export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
 
@@ -18370,6 +18698,11 @@ export const WebhookErrorKind = {
   timeout: 'timeout',
   blocked_address: 'blocked_address',
   http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
   network: 'network',
 } as const;
 
@@ -20043,6 +20376,69 @@ export type MessagesListParams = {
   createdAfter?: MessagesListFilterCreatedAfterParameter;
   /** Only the messages whose send was decided strictly before this time (`createdAt`) */
   createdBefore?: MessagesListFilterCreatedBeforeParameter;
+};
+
+export type OrganizationPeopleInviteHeaders = {
+  /**
+   * A unique value you choose, such as a UUID
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type OrganizationPeopleListParams = {
+  /**
+   * From 1; a page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+};
+
+export type OrganizationPeopleDeactivateHeaders = {
+  /**
+   * A unique value you choose, such as a UUID
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type OrganizationWorkspacesListParams = {
+  /**
+   * From 1; a page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+};
+
+export type OrganizationWorkspacesCreateHeaders = {
+  /**
+   * A unique value you choose, such as a UUID
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type OrganizationWorkspacesUpdateHeaders = {
+  /**
+   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * moved since
+   */
+  'If-Match': IfMatchParameter;
 };
 
 export type PreferenceLinksCreateHeaders = {
