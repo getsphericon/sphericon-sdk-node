@@ -6065,7 +6065,7 @@ export const getEventsListUrl = (params?: EventsListParams,) => {
 }
 
 /**
- * List the Workspace's Events, the last recorded first: a customer's own and the System events,
+ * List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment): a customer's own and the System events,
  * such as a message opened or a Contact created. A row says what happened, to which Contact and
  * when; read the Event for its properties.
  * @summary List Events
@@ -6138,8 +6138,9 @@ export const getEventsCreateUrl = () => {
  *
  * A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
  * that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
- * another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new
- * `Order Updated`.
+ * another `occurredAt` is a conflict, not a duplicate. A new `Order Updated` corrects the purchase
+ * amount and the lines of an Order. It does not change its currency, the time of an accepted fact,
+ * an accepted refund or a cancellation.
  *
  * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
  * `POST /contacts/batch` together. A second one is answered `429` with the code
@@ -6869,7 +6870,7 @@ export const getIntegrationsUpdateUrl = (integrationId: string,) => {
 }
 
 /**
- * Update an integration; a deleted one is read-only and answers 404
+ * Update an integration; a deleted one is read-only and answers 404. A `config` that names another Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the sender on its Connection is saved, also while that Connection is paused
  * @summary Update an Integration
  */
 export const integrationsUpdate = async (integrationId: string,
@@ -13598,7 +13599,7 @@ export const getWebhookRedeliveriesCreateUrl = (webhookId: string,) => {
 }
 
 /**
- * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.
  * @summary Send a Webhook delivery again
  */
 export const webhookRedeliveriesCreate = async (webhookId: string,

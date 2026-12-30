@@ -149,6 +149,7 @@ export const AttentionKind = {
     enrollmentsFailed: 'enrollmentsFailed',
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
+    webhookDeliveriesLate: 'webhookDeliveriesLate',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -245,6 +246,7 @@ export const AttentionWebhookKind = {
     enrollmentsFailed: 'enrollmentsFailed',
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
+    webhookDeliveriesLate: 'webhookDeliveriesLate',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -1426,6 +1428,28 @@ export const BusinessOperationOutcome = {
     failed: 'failed',
     discarded: 'discarded',
 };
+export const BusinessOperationLeftOut = {
+    phone: 'phone',
+    firstName: 'firstName',
+    lastName: 'lastName',
+    timeZone: 'timeZone',
+    country: 'country',
+    locale: 'locale',
+    birthday: 'birthday',
+    city: 'city',
+    avatar: 'avatar',
+};
+export const CallFailureKind = {
+    timeout: 'timeout',
+    blocked_address: 'blocked_address',
+    http_status: 'http_status',
+    dns: 'dns',
+    connection_refused: 'connection_refused',
+    connection_reset: 'connection_reset',
+    tls: 'tls',
+    protocol: 'protocol',
+    network: 'network',
+};
 export const CapturedMessageSurface = {
     broadcast: 'broadcast',
     automation: 'automation',
@@ -1565,6 +1589,15 @@ export const ConnectionStandingWarning = {
     providerStopped: 'providerStopped',
     providerProbation: 'providerProbation',
     providerSandbox: 'providerSandbox',
+    providerSilent: 'providerSilent',
+};
+export const ConnectionStatus = {
+    paused: 'paused',
+    settings_unusable: 'settings_unusable',
+    provider_stopped: 'provider_stopped',
+    provider_refused: 'provider_refused',
+    needs_attention: 'needs_attention',
+    working: 'working',
 };
 export const ConsentObservation = {
     stop: 'stop',
@@ -2772,6 +2805,17 @@ export const WebhookErrorKind = {
     tls: 'tls',
     protocol: 'protocol',
     network: 'network',
+    expired: 'expired',
+};
+export const WebhookChangeSourceKind = {
+    user: 'user',
+    api_token: 'api_token',
+    organization_token: 'organization_token',
+    staff: 'staff',
+    system: 'system',
+    contact: 'contact',
+    personal_token: 'personal_token',
+    agent_connection: 'agent_connection',
 };
 export const WebhookDisabledReason = {
     owner: 'owner',

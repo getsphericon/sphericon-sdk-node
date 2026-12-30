@@ -839,6 +839,7 @@ export declare const AttentionKind: {
     readonly enrollmentsFailed: 'enrollmentsFailed';
     readonly broadcastFailed: 'broadcastFailed';
     readonly webhookDisabled: 'webhookDisabled';
+    readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
@@ -1005,6 +1006,15 @@ export declare const AttentionOpenedWebhookEventType: {
     readonly needs_attentionopened: 'needs_attention.opened';
 };
 /**
+ * What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here.
+ */
+export interface WebhookChangeSource {
+    /** The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it. */
+    kind: string;
+    /** The API token of an `api_token` change, by its id: a receiver that writes with the token knows its own changes by it. Null for every other kind */
+    apiTokenId: EntityId | null;
+}
+/**
  * The affected resource or Workspace.
  */
 export type AttentionWebhookObjectType = typeof AttentionWebhookObjectType[keyof typeof AttentionWebhookObjectType];
@@ -1054,6 +1064,8 @@ export interface AttentionOpenedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: AttentionWebhookData;
 }
@@ -1080,6 +1092,8 @@ export interface AttentionResolvedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: AttentionWebhookData;
 }
@@ -1109,6 +1123,7 @@ export declare const AttentionWebhookKind: {
     readonly enrollmentsFailed: 'enrollmentsFailed';
     readonly broadcastFailed: 'broadcastFailed';
     readonly webhookDisabled: 'webhookDisabled';
+    readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
@@ -1556,6 +1571,8 @@ export interface AuditEntryWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: AuditEntryWebhookData;
 }
@@ -1797,6 +1814,8 @@ export interface AutomationCompletedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EnrollmentCompletedWebhookData;
 }
@@ -1972,6 +1991,8 @@ export interface AutomationEnrolledWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EnrollmentWebhookData;
 }
@@ -2493,6 +2514,8 @@ export interface AutomationExitedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EnrollmentExitWebhookData;
 }
@@ -2575,6 +2598,8 @@ export interface AutomationFailedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EnrollmentFailedWebhookData;
 }
@@ -2680,6 +2705,8 @@ export interface AutomationGoalReachedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EnrollmentGoalWebhookData;
 }
@@ -6900,6 +6927,21 @@ export declare const BusinessOperationOutcome: {
     readonly discarded: 'discarded';
 };
 /**
+ * What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read
+ */
+export type BusinessOperationLeftOut = typeof BusinessOperationLeftOut[keyof typeof BusinessOperationLeftOut];
+export declare const BusinessOperationLeftOut: {
+    readonly phone: 'phone';
+    readonly firstName: 'firstName';
+    readonly lastName: 'lastName';
+    readonly timeZone: 'timeZone';
+    readonly country: 'country';
+    readonly locale: 'locale';
+    readonly birthday: 'birthday';
+    readonly city: 'city';
+    readonly avatar: 'avatar';
+};
+/**
  * Safe diagnostic for one operation, in the order received.
  */
 export interface BusinessOperation {
@@ -6909,6 +6951,8 @@ export interface BusinessOperation {
     reason?: string;
     /** When the current object properties were read. Absent for stored occurrence facts. */
     propertiesAsOf?: Timestamp;
+    /** The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them. */
+    leftOut?: BusinessOperationLeftOut[];
 }
 /**
  * Safe processing details for a verified Business event delivery.
@@ -6936,6 +6980,21 @@ export interface BusinessEventDeliveryPage {
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
 }
+/**
+ * Why a request to a third party failed, whatever it was made for.
+ */
+export type CallFailureKind = typeof CallFailureKind[keyof typeof CallFailureKind];
+export declare const CallFailureKind: {
+    readonly timeout: 'timeout';
+    readonly blocked_address: 'blocked_address';
+    readonly http_status: 'http_status';
+    readonly dns: 'dns';
+    readonly connection_refused: 'connection_refused';
+    readonly connection_reset: 'connection_reset';
+    readonly tls: 'tls';
+    readonly protocol: 'protocol';
+    readonly network: 'network';
+};
 /**
  * The surface that asked for the send a Captured message belongs to
  */
@@ -7527,6 +7586,8 @@ export interface ConnectionDependencies {
     senders: ConnectionSender[];
     /** Topic subscriptions must be released before the Connection can be removed. */
     topicSubscriptions: boolean;
+    /** An Ad audience uses the Connection: it must be turned off or left before the Connection can be removed. */
+    adAudiences: boolean;
 }
 /**
  * An Import stream of a Connection, named by the stable identifier its Data source declares.
@@ -7636,6 +7697,7 @@ export declare const ConnectionStandingWarning: {
     readonly providerStopped: 'providerStopped';
     readonly providerProbation: 'providerProbation';
     readonly providerSandbox: 'providerSandbox';
+    readonly providerSilent: 'providerSilent';
 };
 /**
  * What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.
@@ -7667,6 +7729,18 @@ export interface ConnectionStanding {
     warnings: ConnectionStandingWarning[];
 }
 /**
+ * The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).
+ */
+export type ConnectionStatus = typeof ConnectionStatus[keyof typeof ConnectionStatus];
+export declare const ConnectionStatus: {
+    readonly paused: 'paused';
+    readonly settings_unusable: 'settings_unusable';
+    readonly provider_stopped: 'provider_stopped';
+    readonly provider_refused: 'provider_refused';
+    readonly needs_attention: 'needs_attention';
+    readonly working: 'working';
+};
+/**
  * A named authorization to use a Provider account in this Workspace.
  */
 export interface ConnectionResource {
@@ -7695,8 +7769,8 @@ export interface ConnectionResource {
     providerLimit: ProviderLimitStatus;
     /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
     standing: ConnectionStanding;
-    /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-    needsAttention: boolean;
+    /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+    status: ConnectionStatus;
     /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
     revision: Revision;
 }
@@ -8038,6 +8112,8 @@ export interface ContactConsentSupersededWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ConsentSupersededWebhookData;
 }
@@ -8118,6 +8194,8 @@ export interface ContactCreatedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactCreatedWebhookData;
 }
@@ -8233,6 +8311,8 @@ export interface ContactErasedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactErasedWebhookData;
 }
@@ -8600,6 +8680,8 @@ export interface ContactFieldChangedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactFieldChangedWebhookData;
 }
@@ -8667,6 +8749,8 @@ export interface ContactOptOutsCarriedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: OptOutsCarriedWebhookData;
 }
@@ -8805,6 +8889,8 @@ export interface ContactTaggedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactTagWebhookData;
 }
@@ -8846,6 +8932,8 @@ export interface ContactUntaggedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactTagWebhookData;
 }
@@ -9832,6 +9920,8 @@ export interface CreateWebhookInput {
     eventTypes?: WebhookEventSelectionInput[];
     /** Whether the endpoint receives deliveries (default true) */
     enabled?: boolean;
+    /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. */
+    excludedApiTokenIds?: EntityId[];
 }
 /**
  * The Channel the content is for: the Broadcast's own
@@ -10109,6 +10199,8 @@ export interface CustomerWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: CustomerEventWebhookData;
 }
@@ -10384,6 +10476,8 @@ export interface EmailBouncedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailDeliveryWebhookData;
 }
@@ -10504,6 +10598,8 @@ export interface EmailComplainedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailDeliveryWebhookData;
 }
@@ -10575,6 +10671,8 @@ export interface EmailConfirmedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailConfirmedWebhookData;
 }
@@ -10619,6 +10717,8 @@ export interface EmailDelayedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailDeliveryWebhookData;
 }
@@ -10663,6 +10763,8 @@ export interface EmailDroppedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailDeliveryWebhookData;
 }
@@ -10738,6 +10840,8 @@ export interface EmailEngagementTrackingDeniedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -10782,6 +10886,8 @@ export interface EmailEngagementTrackingGrantedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -10869,6 +10975,8 @@ export interface EmailOpenedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailEngagementWebhookData;
 }
@@ -10946,6 +11054,8 @@ export interface EmailResubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailResubscribedWebhookData;
 }
@@ -11046,6 +11156,8 @@ export interface EmailUnsubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailUnsubscribedWebhookData;
 }
@@ -11501,7 +11613,7 @@ export interface EventSummary {
     createdAt: Timestamp;
 }
 /**
- * A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342)
+ * A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the list (ADR 0342)
  */
 export interface EventPage {
     /** The items of the page, in the order of the list */
@@ -12122,6 +12234,8 @@ export interface MessageClickedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageClickWebhookData;
 }
@@ -12216,6 +12330,8 @@ export interface MessageDeliveredWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageDeliveryWebhookData;
 }
@@ -12332,6 +12448,8 @@ export interface MessageFailedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
 }
@@ -12483,6 +12601,8 @@ export interface MessageSentWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
 }
@@ -12523,6 +12643,8 @@ export interface MessageSkippedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
 }
@@ -12563,6 +12685,8 @@ export interface MessageUnconfirmedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
 }
@@ -12608,6 +12732,8 @@ export interface MessageUndeliveredWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: MessageDeliveryWebhookData;
 }
@@ -12690,6 +12816,8 @@ export interface OnsiteFormClickedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: CustomerEventWebhookData;
 }
@@ -12731,6 +12859,8 @@ export interface OnsiteFormClosedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: CustomerEventWebhookData;
 }
@@ -12772,6 +12902,8 @@ export interface OnsiteFormShownWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: CustomerEventWebhookData;
 }
@@ -12813,6 +12945,8 @@ export interface OnsiteFormSubmittedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: CustomerEventWebhookData;
 }
@@ -14369,6 +14503,8 @@ export interface SmsConfirmedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: SmsConfirmedWebhookData;
 }
@@ -14413,6 +14549,8 @@ export interface SmsEngagementTrackingDeniedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -14457,6 +14595,8 @@ export interface SmsEngagementTrackingGrantedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -14518,6 +14658,8 @@ export interface SmsReceivedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: SmsReceivedWebhookData;
 }
@@ -14574,6 +14716,8 @@ export interface SmsUnsubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: SmsUnsubscribedWebhookData;
 }
@@ -14657,6 +14801,8 @@ export interface SuppressionAddedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: SuppressionWebhookData;
 }
@@ -14683,6 +14829,8 @@ export interface SuppressionLiftedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: SuppressionWebhookData;
 }
@@ -15159,6 +15307,8 @@ export interface TelegramBoundWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: TelegramBindingWebhookData;
 }
@@ -15257,6 +15407,8 @@ export interface TelegramEngagementTrackingDeniedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -15283,6 +15435,8 @@ export interface TelegramEngagementTrackingGrantedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -15319,6 +15473,8 @@ export interface TelegramReceivedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: TelegramReceivedWebhookData;
 }
@@ -15360,6 +15516,8 @@ export interface TelegramResubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: TelegramResubscribedWebhookData;
 }
@@ -15408,6 +15566,8 @@ export interface TelegramUnboundWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: TelegramUnboundWebhookData;
 }
@@ -15446,6 +15606,8 @@ export interface TelegramUnsubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: TelegramUnsubscribedWebhookData;
 }
@@ -16045,8 +16207,10 @@ export interface UpdateWebhookInput {
     url?: string;
     /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
     eventTypes?: WebhookEventSelectionInput[];
-    /** Whether the endpoint receives deliveries */
+    /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
     enabled?: boolean;
+    /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+    excludedApiTokenIds?: EntityId[];
 }
 /**
  * The Channel the content is for: the Broadcast's own
@@ -16225,8 +16389,10 @@ export declare const WebhookAttemptOutcome: {
  * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
  * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
  * connection was reset or closed before an answer), `tls` (the handshake failed or the
- * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
- * other transport failure).
+ * certificate was not accepted), `protocol` (the answer is not HTTP), `network` (any
+ * other transport failure) and `expired` (no request was made: the delivery had waited for
+ * 72 hours, for example while its endpoint was disabled, and was given up; it can be
+ * redelivered).
  */
 export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
 export declare const WebhookErrorKind: {
@@ -16239,6 +16405,7 @@ export declare const WebhookErrorKind: {
     readonly tls: 'tls';
     readonly protocol: 'protocol';
     readonly network: 'network';
+    readonly expired: 'expired';
 };
 /**
  * One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).
@@ -16274,6 +16441,22 @@ export interface WebhookAttemptPage {
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
 }
+/**
+ * What made the change a delivery tells of (ADR 0421): the kinds of actor an Audit entry names, the
+ * person themselves, and the credentials that act for a User. `WebhookChangeSource.kind` says what each
+ * means
+ */
+export type WebhookChangeSourceKind = typeof WebhookChangeSourceKind[keyof typeof WebhookChangeSourceKind];
+export declare const WebhookChangeSourceKind: {
+    readonly user: 'user';
+    readonly api_token: 'api_token';
+    readonly organization_token: 'organization_token';
+    readonly staff: 'staff';
+    readonly system: 'system';
+    readonly contact: 'contact';
+    readonly personal_token: 'personal_token';
+    readonly agent_connection: 'agent_connection';
+};
 /**
  * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
  * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
@@ -16325,6 +16508,8 @@ export interface WhatsappConfirmedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappConfirmedWebhookData;
 }
@@ -16366,6 +16551,8 @@ export interface WhatsappUnsubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappUnsubscribedWebhookData;
 }
@@ -16404,6 +16591,8 @@ export interface WhatsappReceivedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappReceivedWebhookData;
 }
@@ -16448,6 +16637,8 @@ export interface WhatsappReadWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappReadWebhookData;
 }
@@ -16486,6 +16677,8 @@ export interface WhatsappResubscribedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappResubscribedWebhookData;
 }
@@ -16524,6 +16717,8 @@ export interface WhatsappNumberChangedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: WhatsappNumberChangedWebhookData;
 }
@@ -16550,6 +16745,8 @@ export interface WhatsappEngagementTrackingGrantedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -16576,6 +16773,8 @@ export interface WhatsappEngagementTrackingDeniedWebhookEvent {
     subject: string | null;
     /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
     contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EngagementTrackingWebhookData;
 }
@@ -16617,6 +16816,8 @@ export interface WebhookResource {
     eventTypes: WebhookEventSelection[];
     /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
     enabled: boolean;
+    /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out. */
+    excludedApiTokenIds: EntityId[];
     /**
        * The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
        * its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
@@ -16629,12 +16830,20 @@ export interface WebhookResource {
     disabledReason?: WebhookDisabledReason;
     /** Present while deliveries are failing; cleared by the next 2xx */
     failure?: WebhookFailure;
+    /** Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause */
+    pausedUntil: Timestamp | null;
     /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
     revision: Revision;
     /** Creation timestamp */
     createdAt: Timestamp;
     /** Last update timestamp */
     updatedAt: Timestamp;
+    /**
+       * How many deliveries wait: those that have not had their turn, and those a disabled endpoint
+       * keeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,
+       * absent in a list (ADR 0418)
+       */
+    waitingDeliveries?: number;
 }
 /**
  * A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342)
@@ -16989,12 +17198,12 @@ export type EventsListFilterActionParameter = string;
 export type EventsListFilterAutomationIdParameter = EntityId;
 export type EventsListFilterBroadcastIdParameter = EntityId;
 export type EventsListFilterContactIdParameter = EntityId;
-export type EventsListFilterCreatedAfterParameter = Timestamp;
-export type EventsListFilterCreatedBeforeParameter = Timestamp;
 /**
  * true lists the opens and clicks made by software too; the default leaves them out
  */
 export type EventsListFilterIncludeMachineParameter = boolean;
+export type EventsListFilterOccurredAfterParameter = Timestamp;
+export type EventsListFilterOccurredBeforeParameter = Timestamp;
 /**
  * A unique value you choose, such as a UUID
  */
@@ -17616,10 +17825,18 @@ export type EventsListParams = {
     automationId?: EventsListFilterAutomationIdParameter;
     /** true lists the opens and clicks made by software too; the default leaves them out */
     includeMachine?: EventsListFilterIncludeMachineParameter;
-    /** Only the Events recorded at or after this time (`createdAt`, not when they happened) */
-    createdAfter?: EventsListFilterCreatedAfterParameter;
-    /** Only the Events recorded strictly before this time (`createdAt`, not when they happened) */
-    createdBefore?: EventsListFilterCreatedBeforeParameter;
+    /**
+     * Only the Events that happened at or after this time (`occurredAt`, not when they were recorded):
+     * an Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+     * endpoints rather than this filter; history is not delivered to them.
+     */
+    occurredAfter?: EventsListFilterOccurredAfterParameter;
+    /**
+     * Only the Events that happened strictly before this time (`occurredAt`, not when they were
+     * recorded): an Event loaded as history is found at the time it happened. To follow new Events, use
+     * Webhook endpoints rather than this filter; history is not delivered to them.
+     */
+    occurredBefore?: EventsListFilterOccurredBeforeParameter;
 };
 export type EventsCreateHeaders = {
     /**
