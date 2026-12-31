@@ -1,10 +1,91 @@
-import type { AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreateOrganizationInvitationsInput, CreateOrganizationWorkspaceInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CreatedOrganizationInvitations, CreatedOrganizationWorkspace, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, OrganizationMembershipResource, OrganizationPeopleDeactivateHeaders, OrganizationPeopleInviteHeaders, OrganizationPeopleListParams, OrganizationPersonPage, OrganizationWorkspacePage, OrganizationWorkspaceResource, OrganizationWorkspacesCreateHeaders, OrganizationWorkspacesListParams, OrganizationWorkspacesUpdateHeaders, PathPreviewInput, PathPreviewResult, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateOrganizationMembershipInput, UpdateOrganizationWorkspaceInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
+import type { AdSpendBatchUpsertHeaders, AdSpendListParams, AdSpendPage, AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreateOrganizationInvitationsInput, CreateOrganizationWorkspaceInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CreatedOrganizationInvitations, CreatedOrganizationWorkspace, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsPickWinnerHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, OrganizationMembershipResource, OrganizationPeopleDeactivateHeaders, OrganizationPeopleInviteHeaders, OrganizationPeopleListParams, OrganizationPersonPage, OrganizationWorkspacePage, OrganizationWorkspaceResource, OrganizationWorkspacesCreateHeaders, OrganizationWorkspacesListParams, OrganizationWorkspacesUpdateHeaders, PathPreviewInput, PathPreviewResult, PickBroadcastWinnerInput, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsPickWinnerHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsPickWinnerHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, TurnOnWarehouseFeedInput, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateOrganizationMembershipInput, UpdateOrganizationWorkspaceInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWarehouseFeedInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertAdSpendInput, UpsertAdSpendResult, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WarehouseFeed, WarehouseFeedsListSyncRunsParams, WarehouseFeedsLoadHeaders, WarehouseFeedsPauseHeaders, WarehouseFeedsResumeHeaders, WarehouseFeedsStartOverHeaders, WarehouseFeedsTurnOffHeaders, WarehouseFeedsTurnOnHeaders, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsPickWinnerHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
 export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 408 | 409 | 410 | 411 | 412 | 413 | 414 | 415 | 416 | 417 | 418 | 419 | 420 | 421 | 422 | 423 | 424 | 426 | 428 | 429 | 431 | 451;
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
+export type adSpendListResponse200 = {
+    data: AdSpendPage;
+    status: 200;
+};
+export type adSpendListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendListResponseSuccess = (adSpendListResponse200) & {
+    headers: Headers;
+};
+export type adSpendListResponseError = (adSpendListResponse429 | adSpendListResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendListResponse = (adSpendListResponseSuccess | adSpendListResponseError);
+export declare const getAdSpendListUrl: (params?: AdSpendListParams) => string;
+/**
+ * List what advertising campaigns spent, a row for a campaign and a day, the latest day first
+ * @summary List ad spend
+ */
+export declare const adSpendList: (params?: AdSpendListParams, options?: RequestInit) => Promise<adSpendListResponse>;
+export type adSpendBatchUpsertResponse200 = {
+    data: UpsertAdSpendResult;
+    status: 200;
+};
+export type adSpendBatchUpsertResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendBatchUpsertResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendBatchUpsertResponseSuccess = (adSpendBatchUpsertResponse200) & {
+    headers: Headers;
+};
+export type adSpendBatchUpsertResponseError = (adSpendBatchUpsertResponse429 | adSpendBatchUpsertResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendBatchUpsertResponse = (adSpendBatchUpsertResponseSuccess | adSpendBatchUpsertResponseError);
+export declare const getAdSpendBatchUpsertUrl: () => string;
+/**
+ * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
+ * again replaces the one before, so send the last days again whenever the platform corrects them. A
+ * day the platform no longer reports is sent as a row that spent `0`.
+ *
+ * A row that is refused does not stop the others. Two rows of one request for the same account,
+ * campaign and day are both refused: add up what they spent first.
+ * @summary Create or replace many rows of ad spend
+ */
+export declare const adSpendBatchUpsert: (upsertAdSpendInput: UpsertAdSpendInput, headers?: AdSpendBatchUpsertHeaders, options?: RequestInit) => Promise<adSpendBatchUpsertResponse>;
+export type adSpendDeleteResponse204 = {
+    data: void;
+    status: 204;
+};
+export type adSpendDeleteResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendDeleteResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 204 | 429>;
+};
+export type adSpendDeleteResponseSuccess = (adSpendDeleteResponse204) & {
+    headers: Headers;
+};
+export type adSpendDeleteResponseError = (adSpendDeleteResponse429 | adSpendDeleteResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendDeleteResponse = (adSpendDeleteResponseSuccess | adSpendDeleteResponseError);
+export declare const getAdSpendDeleteUrl: (adSpendId: string) => string;
+/**
+ * Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes
+ * the entry in the console
+ * @summary Delete a row of ad spend
+ */
+export declare const adSpendDelete: (adSpendId: string, options?: RequestInit) => Promise<adSpendDeleteResponse>;
 export type analyticsOverviewGetResponse200 = {
     data: AnalyticsOverviewResource;
     status: 200;
@@ -1282,6 +1363,231 @@ export declare const getConnectionsUpdateTopicSubscriptionUrl: (connectionId: st
  * @summary Update a Connection's topic subscription
  */
 export declare const connectionsUpdateTopicSubscription: (connectionId: string, topicId: string, topicSubscriptionChange: TopicSubscriptionChange, options?: RequestInit) => Promise<connectionsUpdateTopicSubscriptionResponse>;
+export type warehouseFeedsGetResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsGetResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsGetResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsGetResponseSuccess = (warehouseFeedsGetResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsGetResponseError = (warehouseFeedsGetResponse429 | warehouseFeedsGetResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsGetResponse = (warehouseFeedsGetResponseSuccess | warehouseFeedsGetResponseError);
+export declare const getWarehouseFeedsGetUrl: (connectionId: string) => string;
+/**
+ * Read the state of the Connection's Warehouse feed.
+ * @summary Read a Warehouse feed
+ */
+export declare const warehouseFeedsGet: (connectionId: string, options?: RequestInit) => Promise<warehouseFeedsGetResponse>;
+export type warehouseFeedsUpdateResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsUpdateResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsUpdateResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsUpdateResponseSuccess = (warehouseFeedsUpdateResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsUpdateResponseError = (warehouseFeedsUpdateResponse429 | warehouseFeedsUpdateResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsUpdateResponse = (warehouseFeedsUpdateResponseSuccess | warehouseFeedsUpdateResponseError);
+export declare const getWarehouseFeedsUpdateUrl: (connectionId: string) => string;
+/**
+ * Change how often the tables are loaded.
+ * @summary Update a Warehouse feed
+ */
+export declare const warehouseFeedsUpdate: (connectionId: string, updateWarehouseFeedInput: UpdateWarehouseFeedInput, options?: RequestInit) => Promise<warehouseFeedsUpdateResponse>;
+export type warehouseFeedsLoadResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsLoadResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsLoadResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsLoadResponseSuccess = (warehouseFeedsLoadResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsLoadResponseError = (warehouseFeedsLoadResponse429 | warehouseFeedsLoadResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsLoadResponse = (warehouseFeedsLoadResponseSuccess | warehouseFeedsLoadResponseError);
+export declare const getWarehouseFeedsLoadUrl: (connectionId: string) => string;
+/**
+ * Load what changed now, beside the interval, which stays as it is. A load under way is followed by another. Refused with `409` while the feed or its Connection is paused.
+ * @summary Load a Warehouse feed now
+ */
+export declare const warehouseFeedsLoad: (connectionId: string, headers?: WarehouseFeedsLoadHeaders, options?: RequestInit) => Promise<warehouseFeedsLoadResponse>;
+export type warehouseFeedsPauseResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsPauseResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsPauseResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsPauseResponseSuccess = (warehouseFeedsPauseResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsPauseResponseError = (warehouseFeedsPauseResponse429 | warehouseFeedsPauseResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsPauseResponse = (warehouseFeedsPauseResponseSuccess | warehouseFeedsPauseResponseError);
+export declare const getWarehouseFeedsPauseUrl: (connectionId: string) => string;
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a paused feed changes nothing.
+ * @summary Pause a Warehouse feed
+ */
+export declare const warehouseFeedsPause: (connectionId: string, headers?: WarehouseFeedsPauseHeaders, options?: RequestInit) => Promise<warehouseFeedsPauseResponse>;
+export type warehouseFeedsResumeResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsResumeResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsResumeResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsResumeResponseSuccess = (warehouseFeedsResumeResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsResumeResponseError = (warehouseFeedsResumeResponse429 | warehouseFeedsResumeResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsResumeResponse = (warehouseFeedsResumeResponseSuccess | warehouseFeedsResumeResponseError);
+export declare const getWarehouseFeedsResumeUrl: (connectionId: string) => string;
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing. Refused with `409` while its Connection is paused.
+ * @summary Resume a Warehouse feed
+ */
+export declare const warehouseFeedsResume: (connectionId: string, headers?: WarehouseFeedsResumeHeaders, options?: RequestInit) => Promise<warehouseFeedsResumeResponse>;
+export type warehouseFeedsStartOverResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsStartOverResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsStartOverResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsStartOverResponseSuccess = (warehouseFeedsStartOverResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsStartOverResponseError = (warehouseFeedsStartOverResponse429 | warehouseFeedsStartOverResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsStartOverResponse = (warehouseFeedsStartOverResponseSuccess | warehouseFeedsStartOverResponseError);
+export declare const getWarehouseFeedsStartOverUrl: (connectionId: string) => string;
+/**
+ * Load every table again from the start, each into a new table beside the present one, which stays readable until the new one is full and takes its place. The database needs room for both. Refused with `409` while the feed or its Connection is paused.
+ * @summary Start a Warehouse feed over
+ */
+export declare const warehouseFeedsStartOver: (connectionId: string, headers?: WarehouseFeedsStartOverHeaders, options?: RequestInit) => Promise<warehouseFeedsStartOverResponse>;
+export type warehouseFeedsListSyncRunsResponse200 = {
+    data: SyncRunPage;
+    status: 200;
+};
+export type warehouseFeedsListSyncRunsResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsListSyncRunsResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsListSyncRunsResponseSuccess = (warehouseFeedsListSyncRunsResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsListSyncRunsResponseError = (warehouseFeedsListSyncRunsResponse429 | warehouseFeedsListSyncRunsResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsListSyncRunsResponse = (warehouseFeedsListSyncRunsResponseSuccess | warehouseFeedsListSyncRunsResponseError);
+export declare const getWarehouseFeedsListSyncRunsUrl: (connectionId: string, params: WarehouseFeedsListSyncRunsParams) => string;
+/**
+ * List the loads of one table, newest first. A run is removed 30 days after it finished.
+ * @summary List a Warehouse feed's Sync runs
+ */
+export declare const warehouseFeedsListSyncRuns: (connectionId: string, params: WarehouseFeedsListSyncRunsParams, options?: RequestInit) => Promise<warehouseFeedsListSyncRunsResponse>;
+export type warehouseFeedsTurnOffResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsTurnOffResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsTurnOffResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsTurnOffResponseSuccess = (warehouseFeedsTurnOffResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsTurnOffResponseError = (warehouseFeedsTurnOffResponse429 | warehouseFeedsTurnOffResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsTurnOffResponse = (warehouseFeedsTurnOffResponseSuccess | warehouseFeedsTurnOffResponseError);
+export declare const getWarehouseFeedsTurnOffUrl: (connectionId: string) => string;
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them any more.
+ * @summary Turn off a Warehouse feed
+ */
+export declare const warehouseFeedsTurnOff: (connectionId: string, headers?: WarehouseFeedsTurnOffHeaders, options?: RequestInit) => Promise<warehouseFeedsTurnOffResponse>;
+export type warehouseFeedsTurnOnResponse200 = {
+    data: WarehouseFeed;
+    status: 200;
+};
+export type warehouseFeedsTurnOnResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type warehouseFeedsTurnOnResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type warehouseFeedsTurnOnResponseSuccess = (warehouseFeedsTurnOnResponse200) & {
+    headers: Headers;
+};
+export type warehouseFeedsTurnOnResponseError = (warehouseFeedsTurnOnResponse429 | warehouseFeedsTurnOnResponseDefault) & {
+    headers: Headers;
+};
+export type warehouseFeedsTurnOnResponse = (warehouseFeedsTurnOnResponseSuccess | warehouseFeedsTurnOnResponseError);
+export declare const getWarehouseFeedsTurnOnUrl: (connectionId: string) => string;
+/**
+ * Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off loads everything once more into its own tables, without what was deleted here meanwhile. After about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
+ * @summary Turn on a Warehouse feed
+ */
+export declare const warehouseFeedsTurnOn: (connectionId: string, turnOnWarehouseFeedInput: TurnOnWarehouseFeedInput, headers?: WarehouseFeedsTurnOnHeaders, options?: RequestInit) => Promise<warehouseFeedsTurnOnResponse>;
 export type contactsListResponse200 = {
     data: ContactPage;
     status: 200;
@@ -2004,6 +2310,31 @@ export declare const getEmailBroadcastsCancelUrl: (broadcastId: string) => strin
  * @summary Cancel an email Broadcast
  */
 export declare const emailBroadcastsCancel: (broadcastId: string, headers?: EmailBroadcastsCancelHeaders, options?: RequestInit) => Promise<emailBroadcastsCancelResponse>;
+export type emailBroadcastsPickWinnerResponse200 = {
+    data: BroadcastSummary;
+    status: 200;
+};
+export type emailBroadcastsPickWinnerResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type emailBroadcastsPickWinnerResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type emailBroadcastsPickWinnerResponseSuccess = (emailBroadcastsPickWinnerResponse200) & {
+    headers: Headers;
+};
+export type emailBroadcastsPickWinnerResponseError = (emailBroadcastsPickWinnerResponse429 | emailBroadcastsPickWinnerResponseDefault) & {
+    headers: Headers;
+};
+export type emailBroadcastsPickWinnerResponse = (emailBroadcastsPickWinnerResponseSuccess | emailBroadcastsPickWinnerResponseError);
+export declare const getEmailBroadcastsPickWinnerUrl: (broadcastId: string) => string;
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an email Broadcast
+ */
+export declare const emailBroadcastsPickWinner: (broadcastId: string, pickBroadcastWinnerInput: PickBroadcastWinnerInput, headers?: EmailBroadcastsPickWinnerHeaders, options?: RequestInit) => Promise<emailBroadcastsPickWinnerResponse>;
 export type emailBroadcastsReportResponse200 = {
     data: BroadcastReport;
     status: 200;
@@ -4288,6 +4619,31 @@ export declare const getSmsBroadcastsCancelUrl: (broadcastId: string) => string;
  * @summary Cancel an SMS Broadcast
  */
 export declare const smsBroadcastsCancel: (broadcastId: string, headers?: SmsBroadcastsCancelHeaders, options?: RequestInit) => Promise<smsBroadcastsCancelResponse>;
+export type smsBroadcastsPickWinnerResponse200 = {
+    data: BroadcastSummary;
+    status: 200;
+};
+export type smsBroadcastsPickWinnerResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type smsBroadcastsPickWinnerResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type smsBroadcastsPickWinnerResponseSuccess = (smsBroadcastsPickWinnerResponse200) & {
+    headers: Headers;
+};
+export type smsBroadcastsPickWinnerResponseError = (smsBroadcastsPickWinnerResponse429 | smsBroadcastsPickWinnerResponseDefault) & {
+    headers: Headers;
+};
+export type smsBroadcastsPickWinnerResponse = (smsBroadcastsPickWinnerResponseSuccess | smsBroadcastsPickWinnerResponseError);
+export declare const getSmsBroadcastsPickWinnerUrl: (broadcastId: string) => string;
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an SMS Broadcast
+ */
+export declare const smsBroadcastsPickWinner: (broadcastId: string, pickBroadcastWinnerInput: PickBroadcastWinnerInput, headers?: SmsBroadcastsPickWinnerHeaders, options?: RequestInit) => Promise<smsBroadcastsPickWinnerResponse>;
 export type smsBroadcastsReportResponse200 = {
     data: BroadcastReport;
     status: 200;
@@ -4797,6 +5153,31 @@ export declare const getTelegramBroadcastsCancelUrl: (broadcastId: string) => st
  * @summary Cancel a Telegram Broadcast
  */
 export declare const telegramBroadcastsCancel: (broadcastId: string, headers?: TelegramBroadcastsCancelHeaders, options?: RequestInit) => Promise<telegramBroadcastsCancelResponse>;
+export type telegramBroadcastsPickWinnerResponse200 = {
+    data: BroadcastSummary;
+    status: 200;
+};
+export type telegramBroadcastsPickWinnerResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type telegramBroadcastsPickWinnerResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type telegramBroadcastsPickWinnerResponseSuccess = (telegramBroadcastsPickWinnerResponse200) & {
+    headers: Headers;
+};
+export type telegramBroadcastsPickWinnerResponseError = (telegramBroadcastsPickWinnerResponse429 | telegramBroadcastsPickWinnerResponseDefault) & {
+    headers: Headers;
+};
+export type telegramBroadcastsPickWinnerResponse = (telegramBroadcastsPickWinnerResponseSuccess | telegramBroadcastsPickWinnerResponseError);
+export declare const getTelegramBroadcastsPickWinnerUrl: (broadcastId: string) => string;
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a Telegram Broadcast
+ */
+export declare const telegramBroadcastsPickWinner: (broadcastId: string, pickBroadcastWinnerInput: PickBroadcastWinnerInput, headers?: TelegramBroadcastsPickWinnerHeaders, options?: RequestInit) => Promise<telegramBroadcastsPickWinnerResponse>;
 export type telegramBroadcastsReportResponse200 = {
     data: BroadcastReport;
     status: 200;
@@ -6069,6 +6450,31 @@ export declare const getWhatsappBroadcastsCancelUrl: (broadcastId: string) => st
  * @summary Cancel a WhatsApp Broadcast
  */
 export declare const whatsappBroadcastsCancel: (broadcastId: string, headers?: WhatsappBroadcastsCancelHeaders, options?: RequestInit) => Promise<whatsappBroadcastsCancelResponse>;
+export type whatsappBroadcastsPickWinnerResponse200 = {
+    data: BroadcastSummary;
+    status: 200;
+};
+export type whatsappBroadcastsPickWinnerResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type whatsappBroadcastsPickWinnerResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type whatsappBroadcastsPickWinnerResponseSuccess = (whatsappBroadcastsPickWinnerResponse200) & {
+    headers: Headers;
+};
+export type whatsappBroadcastsPickWinnerResponseError = (whatsappBroadcastsPickWinnerResponse429 | whatsappBroadcastsPickWinnerResponseDefault) & {
+    headers: Headers;
+};
+export type whatsappBroadcastsPickWinnerResponse = (whatsappBroadcastsPickWinnerResponseSuccess | whatsappBroadcastsPickWinnerResponseError);
+export declare const getWhatsappBroadcastsPickWinnerUrl: (broadcastId: string) => string;
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a WhatsApp Broadcast
+ */
+export declare const whatsappBroadcastsPickWinner: (broadcastId: string, pickBroadcastWinnerInput: PickBroadcastWinnerInput, headers?: WhatsappBroadcastsPickWinnerHeaders, options?: RequestInit) => Promise<whatsappBroadcastsPickWinnerResponse>;
 export type whatsappBroadcastsReportResponse200 = {
     data: BroadcastReport;
     status: 200;

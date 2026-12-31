@@ -21,6 +21,9 @@ import {
 } from '../../transport.ts';
 
 import type {
+  AdSpendBatchUpsertHeaders,
+  AdSpendListParams,
+  AdSpendPage,
   AnalyticsOverviewGetParams,
   AnalyticsOverviewResource,
   ApiTokenInfo,
@@ -124,6 +127,7 @@ import type {
   EmailBroadcastsCancelHeaders,
   EmailBroadcastsCreateHeaders,
   EmailBroadcastsDeleteSegmentHeaders,
+  EmailBroadcastsPickWinnerHeaders,
   EmailBroadcastsReviewParams,
   EmailBroadcastsScheduleHeaders,
   EmailBroadcastsSetSegmentHeaders,
@@ -186,6 +190,7 @@ import type {
   OrganizationWorkspacesUpdateHeaders,
   PathPreviewInput,
   PathPreviewResult,
+  PickBroadcastWinnerInput,
   PreferenceLinkResource,
   PreferenceLinksCreateHeaders,
   PreviewSegmentInput,
@@ -244,6 +249,7 @@ import type {
   SmsBroadcastsCancelHeaders,
   SmsBroadcastsCreateHeaders,
   SmsBroadcastsDeleteSegmentHeaders,
+  SmsBroadcastsPickWinnerHeaders,
   SmsBroadcastsReviewParams,
   SmsBroadcastsScheduleHeaders,
   SmsBroadcastsSetSegmentHeaders,
@@ -271,6 +277,7 @@ import type {
   TelegramBroadcastsCancelHeaders,
   TelegramBroadcastsCreateHeaders,
   TelegramBroadcastsDeleteSegmentHeaders,
+  TelegramBroadcastsPickWinnerHeaders,
   TelegramBroadcastsReviewParams,
   TelegramBroadcastsScheduleHeaders,
   TelegramBroadcastsSetSegmentHeaders,
@@ -305,6 +312,7 @@ import type {
   TrackingDomainResource,
   TrackingDomainsCreateHeaders,
   TrackingDomainsVerifyHeaders,
+  TurnOnWarehouseFeedInput,
   UnsubscribeLiftsCreateHeaders,
   UnsubscribePage,
   UnsubscribeResource,
@@ -325,13 +333,24 @@ import type {
   UpdateTelegramBroadcastInput,
   UpdateTemplateInput,
   UpdateTopicInput,
+  UpdateWarehouseFeedInput,
   UpdateWebhookInput,
   UpdateWhatsAppBroadcastInput,
   UpdateWorkspaceResultInput,
+  UpsertAdSpendInput,
+  UpsertAdSpendResult,
   UpsertContactsInput,
   UpsertContactsResult,
   VersionNumber,
   VisitorsDeleteParams,
+  WarehouseFeed,
+  WarehouseFeedsListSyncRunsParams,
+  WarehouseFeedsLoadHeaders,
+  WarehouseFeedsPauseHeaders,
+  WarehouseFeedsResumeHeaders,
+  WarehouseFeedsStartOverHeaders,
+  WarehouseFeedsTurnOffHeaders,
+  WarehouseFeedsTurnOnHeaders,
   WebhookAttemptPage,
   WebhookAttemptResource,
   WebhookAttemptsListParams,
@@ -353,6 +372,7 @@ import type {
   WhatsappBroadcastsCancelHeaders,
   WhatsappBroadcastsCreateHeaders,
   WhatsappBroadcastsDeleteSegmentHeaders,
+  WhatsappBroadcastsPickWinnerHeaders,
   WhatsappBroadcastsReviewParams,
   WhatsappBroadcastsScheduleHeaders,
   WhatsappBroadcastsSetSegmentHeaders,
@@ -395,6 +415,188 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+export type adSpendListResponse200 = {
+  data: AdSpendPage
+  status: 200
+}
+
+export type adSpendListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type adSpendListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type adSpendListResponseSuccess = (adSpendListResponse200) & {
+  headers: Headers;
+};
+export type adSpendListResponseError = (adSpendListResponse429 | adSpendListResponseDefault) & {
+  headers: Headers;
+};
+
+export type adSpendListResponse = (adSpendListResponseSuccess | adSpendListResponseError)
+
+export const getAdSpendListUrl = (params?: AdSpendListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/ad-spend?${stringifiedParams}` : `${externalConfig.baseUrl}/ad-spend`
+}
+
+/**
+ * List what advertising campaigns spent, a row for a campaign and a day, the latest day first
+ * @summary List ad spend
+ */
+export const adSpendList = async (params?: AdSpendListParams, options?: RequestInit): Promise<adSpendListResponse> => {
+
+  const res = await fetch(getAdSpendListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adSpendListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as adSpendListResponse
+}
+
+
+
+export type adSpendBatchUpsertResponse200 = {
+  data: UpsertAdSpendResult
+  status: 200
+}
+
+export type adSpendBatchUpsertResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type adSpendBatchUpsertResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type adSpendBatchUpsertResponseSuccess = (adSpendBatchUpsertResponse200) & {
+  headers: Headers;
+};
+export type adSpendBatchUpsertResponseError = (adSpendBatchUpsertResponse429 | adSpendBatchUpsertResponseDefault) & {
+  headers: Headers;
+};
+
+export type adSpendBatchUpsertResponse = (adSpendBatchUpsertResponseSuccess | adSpendBatchUpsertResponseError)
+
+export const getAdSpendBatchUpsertUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/ad-spend/batch`
+}
+
+/**
+ * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
+ * again replaces the one before, so send the last days again whenever the platform corrects them. A
+ * day the platform no longer reports is sent as a row that spent `0`.
+ *
+ * A row that is refused does not stop the others. Two rows of one request for the same account,
+ * campaign and day are both refused: add up what they spent first.
+ * @summary Create or replace many rows of ad spend
+ */
+export const adSpendBatchUpsert = async (upsertAdSpendInput: UpsertAdSpendInput,
+    headers?: AdSpendBatchUpsertHeaders, options?: RequestInit): Promise<adSpendBatchUpsertResponse> => {
+
+  const res = await fetch(getAdSpendBatchUpsertUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(upsertAdSpendInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adSpendBatchUpsertResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as adSpendBatchUpsertResponse
+}
+
+
+
+export type adSpendDeleteResponse204 = {
+  data: void
+  status: 204
+}
+
+export type adSpendDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type adSpendDeleteResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type adSpendDeleteResponseSuccess = (adSpendDeleteResponse204) & {
+  headers: Headers;
+};
+export type adSpendDeleteResponseError = (adSpendDeleteResponse429 | adSpendDeleteResponseDefault) & {
+  headers: Headers;
+};
+
+export type adSpendDeleteResponse = (adSpendDeleteResponseSuccess | adSpendDeleteResponseError)
+
+export const getAdSpendDeleteUrl = (adSpendId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/ad-spend/${encodeURIComponent(String(adSpendId))}`
+}
+
+/**
+ * Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes
+ * the entry in the console
+ * @summary Delete a row of ad spend
+ */
+export const adSpendDelete = async (adSpendId: string, options?: RequestInit): Promise<adSpendDeleteResponse> => {
+
+  const res = await fetch(getAdSpendDeleteUrl(adSpendId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adSpendDeleteResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as adSpendDeleteResponse
+}
+
+
 
 export type analyticsOverviewGetResponse200 = {
   data: AnalyticsOverviewResource
@@ -3333,6 +3535,527 @@ export const connectionsUpdateTopicSubscription = async (connectionId: string,
 
 
 
+export type warehouseFeedsGetResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsGetResponseSuccess = (warehouseFeedsGetResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsGetResponseError = (warehouseFeedsGetResponse429 | warehouseFeedsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsGetResponse = (warehouseFeedsGetResponseSuccess | warehouseFeedsGetResponseError)
+
+export const getWarehouseFeedsGetUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed`
+}
+
+/**
+ * Read the state of the Connection's Warehouse feed.
+ * @summary Read a Warehouse feed
+ */
+export const warehouseFeedsGet = async (connectionId: string, options?: RequestInit): Promise<warehouseFeedsGetResponse> => {
+
+  const res = await fetch(getWarehouseFeedsGetUrl(connectionId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsGetResponse
+}
+
+
+
+export type warehouseFeedsUpdateResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsUpdateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsUpdateResponseSuccess = (warehouseFeedsUpdateResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsUpdateResponseError = (warehouseFeedsUpdateResponse429 | warehouseFeedsUpdateResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsUpdateResponse = (warehouseFeedsUpdateResponseSuccess | warehouseFeedsUpdateResponseError)
+
+export const getWarehouseFeedsUpdateUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed`
+}
+
+/**
+ * Change how often the tables are loaded.
+ * @summary Update a Warehouse feed
+ */
+export const warehouseFeedsUpdate = async (connectionId: string,
+    updateWarehouseFeedInput: UpdateWarehouseFeedInput, options?: RequestInit): Promise<warehouseFeedsUpdateResponse> => {
+
+  const res = await fetch(getWarehouseFeedsUpdateUrl(connectionId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(updateWarehouseFeedInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsUpdateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsUpdateResponse
+}
+
+
+
+export type warehouseFeedsLoadResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsLoadResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsLoadResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsLoadResponseSuccess = (warehouseFeedsLoadResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsLoadResponseError = (warehouseFeedsLoadResponse429 | warehouseFeedsLoadResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsLoadResponse = (warehouseFeedsLoadResponseSuccess | warehouseFeedsLoadResponseError)
+
+export const getWarehouseFeedsLoadUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/load`
+}
+
+/**
+ * Load what changed now, beside the interval, which stays as it is. A load under way is followed by another. Refused with `409` while the feed or its Connection is paused.
+ * @summary Load a Warehouse feed now
+ */
+export const warehouseFeedsLoad = async (connectionId: string,
+    headers?: WarehouseFeedsLoadHeaders, options?: RequestInit): Promise<warehouseFeedsLoadResponse> => {
+
+  const res = await fetch(getWarehouseFeedsLoadUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsLoadResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsLoadResponse
+}
+
+
+
+export type warehouseFeedsPauseResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsPauseResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsPauseResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsPauseResponseSuccess = (warehouseFeedsPauseResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsPauseResponseError = (warehouseFeedsPauseResponse429 | warehouseFeedsPauseResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsPauseResponse = (warehouseFeedsPauseResponseSuccess | warehouseFeedsPauseResponseError)
+
+export const getWarehouseFeedsPauseUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/pause`
+}
+
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a paused feed changes nothing.
+ * @summary Pause a Warehouse feed
+ */
+export const warehouseFeedsPause = async (connectionId: string,
+    headers?: WarehouseFeedsPauseHeaders, options?: RequestInit): Promise<warehouseFeedsPauseResponse> => {
+
+  const res = await fetch(getWarehouseFeedsPauseUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsPauseResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsPauseResponse
+}
+
+
+
+export type warehouseFeedsResumeResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsResumeResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsResumeResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsResumeResponseSuccess = (warehouseFeedsResumeResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsResumeResponseError = (warehouseFeedsResumeResponse429 | warehouseFeedsResumeResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsResumeResponse = (warehouseFeedsResumeResponseSuccess | warehouseFeedsResumeResponseError)
+
+export const getWarehouseFeedsResumeUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/resume`
+}
+
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing. Refused with `409` while its Connection is paused.
+ * @summary Resume a Warehouse feed
+ */
+export const warehouseFeedsResume = async (connectionId: string,
+    headers?: WarehouseFeedsResumeHeaders, options?: RequestInit): Promise<warehouseFeedsResumeResponse> => {
+
+  const res = await fetch(getWarehouseFeedsResumeUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsResumeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsResumeResponse
+}
+
+
+
+export type warehouseFeedsStartOverResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsStartOverResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsStartOverResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsStartOverResponseSuccess = (warehouseFeedsStartOverResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsStartOverResponseError = (warehouseFeedsStartOverResponse429 | warehouseFeedsStartOverResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsStartOverResponse = (warehouseFeedsStartOverResponseSuccess | warehouseFeedsStartOverResponseError)
+
+export const getWarehouseFeedsStartOverUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/start-over`
+}
+
+/**
+ * Load every table again from the start, each into a new table beside the present one, which stays readable until the new one is full and takes its place. The database needs room for both. Refused with `409` while the feed or its Connection is paused.
+ * @summary Start a Warehouse feed over
+ */
+export const warehouseFeedsStartOver = async (connectionId: string,
+    headers?: WarehouseFeedsStartOverHeaders, options?: RequestInit): Promise<warehouseFeedsStartOverResponse> => {
+
+  const res = await fetch(getWarehouseFeedsStartOverUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsStartOverResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsStartOverResponse
+}
+
+
+
+export type warehouseFeedsListSyncRunsResponse200 = {
+  data: SyncRunPage
+  status: 200
+}
+
+export type warehouseFeedsListSyncRunsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsListSyncRunsResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsListSyncRunsResponseSuccess = (warehouseFeedsListSyncRunsResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsListSyncRunsResponseError = (warehouseFeedsListSyncRunsResponse429 | warehouseFeedsListSyncRunsResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsListSyncRunsResponse = (warehouseFeedsListSyncRunsResponseSuccess | warehouseFeedsListSyncRunsResponseError)
+
+export const getWarehouseFeedsListSyncRunsUrl = (connectionId: string,
+    params: WarehouseFeedsListSyncRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/sync-runs?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/sync-runs`
+}
+
+/**
+ * List the loads of one table, newest first. A run is removed 30 days after it finished.
+ * @summary List a Warehouse feed's Sync runs
+ */
+export const warehouseFeedsListSyncRuns = async (connectionId: string,
+    params: WarehouseFeedsListSyncRunsParams, options?: RequestInit): Promise<warehouseFeedsListSyncRunsResponse> => {
+
+  const res = await fetch(getWarehouseFeedsListSyncRunsUrl(connectionId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsListSyncRunsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsListSyncRunsResponse
+}
+
+
+
+export type warehouseFeedsTurnOffResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsTurnOffResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsTurnOffResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsTurnOffResponseSuccess = (warehouseFeedsTurnOffResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsTurnOffResponseError = (warehouseFeedsTurnOffResponse429 | warehouseFeedsTurnOffResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsTurnOffResponse = (warehouseFeedsTurnOffResponseSuccess | warehouseFeedsTurnOffResponseError)
+
+export const getWarehouseFeedsTurnOffUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/turn-off`
+}
+
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them any more.
+ * @summary Turn off a Warehouse feed
+ */
+export const warehouseFeedsTurnOff = async (connectionId: string,
+    headers?: WarehouseFeedsTurnOffHeaders, options?: RequestInit): Promise<warehouseFeedsTurnOffResponse> => {
+
+  const res = await fetch(getWarehouseFeedsTurnOffUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsTurnOffResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsTurnOffResponse
+}
+
+
+
+export type warehouseFeedsTurnOnResponse200 = {
+  data: WarehouseFeed
+  status: 200
+}
+
+export type warehouseFeedsTurnOnResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type warehouseFeedsTurnOnResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type warehouseFeedsTurnOnResponseSuccess = (warehouseFeedsTurnOnResponse200) & {
+  headers: Headers;
+};
+export type warehouseFeedsTurnOnResponseError = (warehouseFeedsTurnOnResponse429 | warehouseFeedsTurnOnResponseDefault) & {
+  headers: Headers;
+};
+
+export type warehouseFeedsTurnOnResponse = (warehouseFeedsTurnOnResponseSuccess | warehouseFeedsTurnOnResponseError)
+
+export const getWarehouseFeedsTurnOnUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/turn-on`
+}
+
+/**
+ * Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off loads everything once more into its own tables, without what was deleted here meanwhile. After about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
+ * @summary Turn on a Warehouse feed
+ */
+export const warehouseFeedsTurnOn = async (connectionId: string,
+    turnOnWarehouseFeedInput: TurnOnWarehouseFeedInput,
+    headers?: WarehouseFeedsTurnOnHeaders, options?: RequestInit): Promise<warehouseFeedsTurnOnResponse> => {
+
+  const res = await fetch(getWarehouseFeedsTurnOnUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(turnOnWarehouseFeedInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: warehouseFeedsTurnOnResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as warehouseFeedsTurnOnResponse
+}
+
+
+
 export type contactsListResponse200 = {
   data: ContactPage
   status: 200
@@ -4924,6 +5647,64 @@ export const emailBroadcastsCancel = async (broadcastId: string,
 
   const data: emailBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as emailBroadcastsCancelResponse
+}
+
+
+
+export type emailBroadcastsPickWinnerResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsPickWinnerResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsPickWinnerResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsPickWinnerResponseSuccess = (emailBroadcastsPickWinnerResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsPickWinnerResponseError = (emailBroadcastsPickWinnerResponse429 | emailBroadcastsPickWinnerResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsPickWinnerResponse = (emailBroadcastsPickWinnerResponseSuccess | emailBroadcastsPickWinnerResponseError)
+
+export const getEmailBroadcastsPickWinnerUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`
+}
+
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an email Broadcast
+ */
+export const emailBroadcastsPickWinner = async (broadcastId: string,
+    pickBroadcastWinnerInput: PickBroadcastWinnerInput,
+    headers?: EmailBroadcastsPickWinnerHeaders, options?: RequestInit): Promise<emailBroadcastsPickWinnerResponse> => {
+
+  const res = await fetch(getEmailBroadcastsPickWinnerUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(pickBroadcastWinnerInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsPickWinnerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsPickWinnerResponse
 }
 
 
@@ -10013,6 +10794,64 @@ export const smsBroadcastsCancel = async (broadcastId: string,
 
 
 
+export type smsBroadcastsPickWinnerResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsPickWinnerResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsPickWinnerResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsPickWinnerResponseSuccess = (smsBroadcastsPickWinnerResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsPickWinnerResponseError = (smsBroadcastsPickWinnerResponse429 | smsBroadcastsPickWinnerResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsPickWinnerResponse = (smsBroadcastsPickWinnerResponseSuccess | smsBroadcastsPickWinnerResponseError)
+
+export const getSmsBroadcastsPickWinnerUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`
+}
+
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an SMS Broadcast
+ */
+export const smsBroadcastsPickWinner = async (broadcastId: string,
+    pickBroadcastWinnerInput: PickBroadcastWinnerInput,
+    headers?: SmsBroadcastsPickWinnerHeaders, options?: RequestInit): Promise<smsBroadcastsPickWinnerResponse> => {
+
+  const res = await fetch(getSmsBroadcastsPickWinnerUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(pickBroadcastWinnerInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsPickWinnerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsPickWinnerResponse
+}
+
+
+
 export type smsBroadcastsReportResponse200 = {
   data: BroadcastReport
   status: 200
@@ -11153,6 +11992,64 @@ export const telegramBroadcastsCancel = async (broadcastId: string,
 
   const data: telegramBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as telegramBroadcastsCancelResponse
+}
+
+
+
+export type telegramBroadcastsPickWinnerResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsPickWinnerResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsPickWinnerResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsPickWinnerResponseSuccess = (telegramBroadcastsPickWinnerResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsPickWinnerResponseError = (telegramBroadcastsPickWinnerResponse429 | telegramBroadcastsPickWinnerResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsPickWinnerResponse = (telegramBroadcastsPickWinnerResponseSuccess | telegramBroadcastsPickWinnerResponseError)
+
+export const getTelegramBroadcastsPickWinnerUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`
+}
+
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a Telegram Broadcast
+ */
+export const telegramBroadcastsPickWinner = async (broadcastId: string,
+    pickBroadcastWinnerInput: PickBroadcastWinnerInput,
+    headers?: TelegramBroadcastsPickWinnerHeaders, options?: RequestInit): Promise<telegramBroadcastsPickWinnerResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsPickWinnerUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(pickBroadcastWinnerInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsPickWinnerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsPickWinnerResponse
 }
 
 
@@ -14030,6 +14927,64 @@ export const whatsappBroadcastsCancel = async (broadcastId: string,
 
   const data: whatsappBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as whatsappBroadcastsCancelResponse
+}
+
+
+
+export type whatsappBroadcastsPickWinnerResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type whatsappBroadcastsPickWinnerResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type whatsappBroadcastsPickWinnerResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type whatsappBroadcastsPickWinnerResponseSuccess = (whatsappBroadcastsPickWinnerResponse200) & {
+  headers: Headers;
+};
+export type whatsappBroadcastsPickWinnerResponseError = (whatsappBroadcastsPickWinnerResponse429 | whatsappBroadcastsPickWinnerResponseDefault) & {
+  headers: Headers;
+};
+
+export type whatsappBroadcastsPickWinnerResponse = (whatsappBroadcastsPickWinnerResponseSuccess | whatsappBroadcastsPickWinnerResponseError)
+
+export const getWhatsappBroadcastsPickWinnerUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`
+}
+
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsPickWinner = async (broadcastId: string,
+    pickBroadcastWinnerInput: PickBroadcastWinnerInput,
+    headers?: WhatsappBroadcastsPickWinnerHeaders, options?: RequestInit): Promise<whatsappBroadcastsPickWinnerResponse> => {
+
+  const res = await fetch(getWhatsappBroadcastsPickWinnerUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(pickBroadcastWinnerInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whatsappBroadcastsPickWinnerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whatsappBroadcastsPickWinnerResponse
 }
 
 

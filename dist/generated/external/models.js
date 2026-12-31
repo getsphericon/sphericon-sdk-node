@@ -16,6 +16,80 @@ export const CallbackSetup = {
     manual: 'manual',
     none: 'none',
 };
+export const AdSpendBatchStatus = {
+    saved: 'saved',
+    failed: 'failed',
+};
+export const ProblemCode = {
+    invalid_request: 'invalid_request',
+    invalid_reference: 'invalid_reference',
+    unauthorized: 'unauthorized',
+    license_required: 'license_required',
+    forbidden: 'forbidden',
+    organization_token_required: 'organization_token_required',
+    api_token_required: 'api_token_required',
+    not_found: 'not_found',
+    invalid_state: 'invalid_state',
+    already_exists: 'already_exists',
+    archived: 'archived',
+    in_use: 'in_use',
+    gone: 'gone',
+    payload_too_large: 'payload_too_large',
+    input_required: 'input_required',
+    rate_limited: 'rate_limited',
+    backfill_in_progress: 'backfill_in_progress',
+    internal_error: 'internal_error',
+    unavailable: 'unavailable',
+    not_processed: 'not_processed',
+    required: 'required',
+    invalid_type: 'invalid_type',
+    invalid_value: 'invalid_value',
+    unknown_property: 'unknown_property',
+    second_factor_required: 'second_factor_required',
+    email_verification_required: 'email_verification_required',
+    staff_totp_reconfirmation_required: 'staff_totp_reconfirmation_required',
+    permission_required: 'permission_required',
+    signup_closed: 'signup_closed',
+    bot_check_failed: 'bot_check_failed',
+    bot_check_unavailable: 'bot_check_unavailable',
+    migrations_pending: 'migrations_pending',
+    revision_changed: 'revision_changed',
+    precondition_required: 'precondition_required',
+    idempotency_key_reused: 'idempotency_key_reused',
+    idempotency_key_in_use: 'idempotency_key_in_use',
+    unknown_api_version: 'unknown_api_version',
+    postal_address_required: 'postal_address_required',
+    consent_statement_required: 'consent_statement_required',
+    local_time_passed: 'local_time_passed',
+    unverified_from: 'unverified_from',
+    workspace_suspended_in_organization: 'workspace_suspended_in_organization',
+    bootstrap_token_spent: 'bootstrap_token_spent',
+    confirmation_email_required: 'confirmation_email_required',
+    unsubscribe_not_liftable: 'unsubscribe_not_liftable',
+    image_storage_not_configured: 'image_storage_not_configured',
+    topic_fixed: 'topic_fixed',
+    topic_archived: 'topic_archived',
+    webhook_endpoint_disabled: 'webhook_endpoint_disabled',
+};
+export const UsedByKind = {
+    broadcast: 'broadcast',
+    automation: 'automation',
+    segment: 'segment',
+    segmentErasure: 'segmentErasure',
+    rule: 'rule',
+    enrollment: 'enrollment',
+    onsiteForm: 'onsiteForm',
+    adAudience: 'adAudience',
+    workspaceResult: 'workspaceResult',
+};
+export const ApiVersion = {
+    '2026-12-10': '2026-12-10',
+};
+export const AdSpendOrigin = {
+    file: 'file',
+    api: 'api',
+    manual: 'manual',
+};
 export const AnalyticsEmailRowChannel = {
     email: 'email',
 };
@@ -43,6 +117,8 @@ export const AnalyticsResultChannelName = {
     whatsapp: 'whatsapp',
 };
 export const ApiTokenScope = {
+    'ad_spend:read': 'ad_spend:read',
+    'ad_spend:write': 'ad_spend:write',
     'analytics:read': 'analytics:read',
     'attention:read': 'attention:read',
     'contacts:read': 'contacts:read',
@@ -90,9 +166,6 @@ export const ApiTokenScope = {
     'tokens:read': 'tokens:read',
     'tokens:write': 'tokens:write',
     'audit:read': 'audit:read',
-};
-export const ApiVersion = {
-    '2026-12-10': '2026-12-10',
 };
 export const ApplyTagActionType = {
     apply_tag: 'apply_tag',
@@ -150,6 +223,7 @@ export const AttentionKind = {
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
     webhookDeliveriesLate: 'webhookDeliveriesLate',
+    warehouseFeedFailing: 'warehouseFeedFailing',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -247,6 +321,7 @@ export const AttentionWebhookKind = {
     broadcastFailed: 'broadcastFailed',
     webhookDisabled: 'webhookDisabled',
     webhookDeliveriesLate: 'webhookDeliveriesLate',
+    warehouseFeedFailing: 'warehouseFeedFailing',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -304,6 +379,12 @@ export const AuditAction = {
     ad_audiencetake_version: 'ad_audience.take_version',
     ad_audienceturn_off: 'ad_audience.turn_off',
     ad_audienceleave: 'ad_audience.leave',
+    warehouse_feedenable: 'warehouse_feed.enable',
+    warehouse_feedpause: 'warehouse_feed.pause',
+    warehouse_feedresume: 'warehouse_feed.resume',
+    warehouse_feedupdate: 'warehouse_feed.update',
+    warehouse_feedturn_off: 'warehouse_feed.turn_off',
+    warehouse_feedstart_over: 'warehouse_feed.start_over',
     api_tokenbootstrap: 'api_token.bootstrap',
     connectionconfigure: 'connection.configure',
     connectionsetup_failed: 'connection.setup_failed',
@@ -449,6 +530,11 @@ export const AuditAction = {
     webhook_endpointcreate: 'webhook_endpoint.create',
     webhook_endpointupdate: 'webhook_endpoint.update',
     webhook_endpointdelete: 'webhook_endpoint.delete',
+    ad_spendimport: 'ad_spend.import',
+    ad_spenddelete: 'ad_spend.delete',
+    ad_spend_entrycreate: 'ad_spend_entry.create',
+    ad_spend_entryupdate: 'ad_spend_entry.update',
+    ad_spend_entrydelete: 'ad_spend_entry.delete',
     workspace_resultcreate: 'workspace_result.create',
     workspace_resultupdate: 'workspace_result.update',
     workspace_resultdelete: 'workspace_result.delete',
@@ -533,6 +619,7 @@ export const AutomationExitAction = {
     emailopened: 'email.opened',
     emailunsubscribed: 'email.unsubscribed',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -661,7 +748,6 @@ export const EnrollmentExitReason = {
     deactivated: 'deactivated',
     direct: 'direct',
     telegram_link: 'telegram_link',
-    reply: 'reply',
     merged: 'merged',
 };
 export const AutomationExitedWebhookEventType = {
@@ -696,6 +782,7 @@ export const AutomationGoalAction = {
     emailopened: 'email.opened',
     emailunsubscribed: 'email.unsubscribed',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -868,6 +955,7 @@ export const CountSystemEventAction = {
     onsite_formclosed: 'onsite_form.closed',
     onsite_formclicked: 'onsite_form.clicked',
     onsite_formsubmitted: 'onsite_form.submitted',
+    visitstarted: 'visit.started',
     contactcreated: 'contact.created',
     messageclicked: 'message.clicked',
     messagesent: 'message.sent',
@@ -883,6 +971,7 @@ export const CountSystemEventAction = {
     emailbounced: 'email.bounced',
     emailcomplained: 'email.complained',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -988,6 +1077,7 @@ export const AutomationWaitAction = {
     emailopened: 'email.opened',
     emailunsubscribed: 'email.unsubscribed',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -1247,6 +1337,7 @@ export const AutomationStartAction = {
     emailopened: 'email.opened',
     emailunsubscribed: 'email.unsubscribed',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -1341,62 +1432,21 @@ export const MomentScheduleKind = {
 export const LocalTimeScheduleKind = {
     localTime: 'localTime',
 };
-export const ProblemCode = {
-    invalid_request: 'invalid_request',
-    invalid_reference: 'invalid_reference',
-    unauthorized: 'unauthorized',
-    license_required: 'license_required',
-    forbidden: 'forbidden',
-    organization_token_required: 'organization_token_required',
-    api_token_required: 'api_token_required',
-    not_found: 'not_found',
-    invalid_state: 'invalid_state',
-    already_exists: 'already_exists',
-    archived: 'archived',
-    in_use: 'in_use',
-    gone: 'gone',
-    payload_too_large: 'payload_too_large',
-    input_required: 'input_required',
-    rate_limited: 'rate_limited',
-    backfill_in_progress: 'backfill_in_progress',
-    internal_error: 'internal_error',
-    unavailable: 'unavailable',
-    not_processed: 'not_processed',
-    required: 'required',
-    invalid_type: 'invalid_type',
-    invalid_value: 'invalid_value',
-    unknown_property: 'unknown_property',
-    second_factor_required: 'second_factor_required',
-    email_verification_required: 'email_verification_required',
-    staff_totp_reconfirmation_required: 'staff_totp_reconfirmation_required',
-    permission_required: 'permission_required',
-    signup_closed: 'signup_closed',
-    bot_check_failed: 'bot_check_failed',
-    bot_check_unavailable: 'bot_check_unavailable',
-    migrations_pending: 'migrations_pending',
-    revision_changed: 'revision_changed',
-    precondition_required: 'precondition_required',
-    idempotency_key_reused: 'idempotency_key_reused',
-    idempotency_key_in_use: 'idempotency_key_in_use',
-    unknown_api_version: 'unknown_api_version',
-    postal_address_required: 'postal_address_required',
-    consent_statement_required: 'consent_statement_required',
-    local_time_passed: 'local_time_passed',
-    unverified_from: 'unverified_from',
-    workspace_suspended_in_organization: 'workspace_suspended_in_organization',
-    bootstrap_token_spent: 'bootstrap_token_spent',
-    confirmation_email_required: 'confirmation_email_required',
-    unsubscribe_not_liftable: 'unsubscribe_not_liftable',
-    image_storage_not_configured: 'image_storage_not_configured',
-    topic_fixed: 'topic_fixed',
-    topic_archived: 'topic_archived',
-    webhook_endpoint_disabled: 'webhook_endpoint_disabled',
+export const WinnerMetric = {
+    click_rate: 'click_rate',
+    revenue_per_recipient: 'revenue_per_recipient',
+};
+export const WinnerVerdict = {
+    picked_by_hand: 'picked_by_hand',
+    significant: 'significant',
+    no_significant_winner: 'no_significant_winner',
 };
 export const ReviewWarningCode = {
     content: 'content',
     send_cap: 'send_cap',
     provider_limit: 'provider_limit',
     volume_jump: 'volume_jump',
+    split_test_variants: 'split_test_variants',
 };
 export const MomentScheduleInputKind = {
     moment: 'moment',
@@ -1514,6 +1564,11 @@ export const ConsentReturnVia = {
     start: 'start',
     unblock: 'unblock',
 };
+export const MessageDeliveryChannel = {
+    email: 'email',
+    sms: 'sms',
+    whatsapp: 'whatsapp',
+};
 export const CnameRecordType = {
     CNAME: 'CNAME',
 };
@@ -1552,11 +1607,21 @@ export const ProviderCapability = {
     telegramBot: 'telegramBot',
     emailSend: 'emailSend',
     whatsappSend: 'whatsappSend',
+    warehouseFeed: 'warehouseFeed',
 };
 export const ConnectionHookState = {
     setupRequired: 'setupRequired',
     configured: 'configured',
     verified: 'verified',
+};
+export const WarehouseFeedTableName = {
+    events: 'events',
+    contacts: 'contacts',
+    tags: 'tags',
+    orders: 'orders',
+    order_movements: 'order_movements',
+    broadcasts: 'broadcasts',
+    automations: 'automations',
 };
 export const SenderWarningCode = {
     settingNotFound: 'settingNotFound',
@@ -1597,6 +1662,7 @@ export const ConnectionStatus = {
     provider_stopped: 'provider_stopped',
     provider_refused: 'provider_refused',
     needs_attention: 'needs_attention',
+    needs_setup: 'needs_setup',
     working: 'working',
 };
 export const ConsentObservation = {
@@ -1614,17 +1680,6 @@ export const ContactBatchStatus = {
     created: 'created',
     updated: 'updated',
     failed: 'failed',
-};
-export const UsedByKind = {
-    broadcast: 'broadcast',
-    automation: 'automation',
-    segment: 'segment',
-    segmentErasure: 'segmentErasure',
-    rule: 'rule',
-    enrollment: 'enrollment',
-    onsiteForm: 'onsiteForm',
-    adAudience: 'adAudience',
-    workspaceResult: 'workspaceResult',
 };
 export const ContactBatchWarning = {
     disposable_email: 'disposable_email',
@@ -1650,7 +1705,7 @@ export const ContactCoreField = {
     city: 'city',
     avatar: 'avatar',
 };
-export const ContactExportSource = {
+export const ContactCreatedVia = {
     manual: 'manual',
     api: 'api',
     tracker: 'tracker',
@@ -1686,6 +1741,12 @@ export const ContactErasedWebhookEventType = {
 export const ContactEventFieldKind = {
     core: 'core',
     custom: 'custom',
+};
+export const EmailVerifiedVia = {
+    person: 'person',
+    server: 'server',
+    import: 'import',
+    connection: 'connection',
 };
 export const ContactFieldChangedHistoryEventAction = {
     contactfield_changed: 'contact.field_changed',
@@ -1746,6 +1807,7 @@ export const RuleTriggerAction = {
     emailopened: 'email.opened',
     emailunsubscribed: 'email.unsubscribed',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -1830,6 +1892,7 @@ export const SystemEventAction = {
     onsite_formclosed: 'onsite_form.closed',
     onsite_formclicked: 'onsite_form.clicked',
     onsite_formsubmitted: 'onsite_form.submitted',
+    visitstarted: 'visit.started',
     contactcreated: 'contact.created',
     messageclicked: 'message.clicked',
     messagesent: 'message.sent',
@@ -1845,6 +1908,7 @@ export const SystemEventAction = {
     emailbounced: 'email.bounced',
     emailcomplained: 'email.complained',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -1907,6 +1971,7 @@ export const WorkspaceResultAction = {
     onsite_formsubmitted: 'onsite_form.submitted',
     contactcreated: 'contact.created',
     emailconfirmed: 'email.confirmed',
+    emailverified: 'email.verified',
     contacttagged: 'contact.tagged',
     contactuntagged: 'contact.untagged',
     contactfield_changed: 'contact.field_changed',
@@ -2056,6 +2121,15 @@ export const EmailUnsubscribedHistoryEventChannel = {
 export const EmailUnsubscribedWebhookEventType = {
     emailunsubscribed: 'email.unsubscribed',
 };
+export const EmailVerifiedHistoryEventAction = {
+    emailverified: 'email.verified',
+};
+export const EmailVerifiedHistoryEventChannel = {
+    email: 'email',
+};
+export const EmailVerifiedWebhookEventType = {
+    emailverified: 'email.verified',
+};
 export const EngagementTrackingOutcome = {
     applied: 'applied',
     superseded: 'superseded',
@@ -2156,6 +2230,8 @@ export const GenericConfigKind = {
     generic: 'generic',
 };
 export const GrantableScope = {
+    'ad_spend:read': 'ad_spend:read',
+    'ad_spend:write': 'ad_spend:write',
     'analytics:read': 'analytics:read',
     'attention:read': 'attention:read',
     'contacts:read': 'contacts:read',
@@ -2216,11 +2292,6 @@ export const MessageClickedWebhookEventType = {
 };
 export const MessageDeliveredHistoryEventAction = {
     messagedelivered: 'message.delivered',
-};
-export const MessageDeliveryChannel = {
-    email: 'email',
-    sms: 'sms',
-    whatsapp: 'whatsapp',
 };
 export const MessageDeliveredWebhookEventType = {
     messagedelivered: 'message.delivered',
@@ -2374,6 +2445,7 @@ export const Permission = {
     'workspace:update': 'workspace:update',
     'workspace:timezone': 'workspace:timezone',
     'revenue:configure': 'revenue:configure',
+    'ad_spend:manage': 'ad_spend:manage',
     'brand_kit:manage': 'brand_kit:manage',
     'join_domains:manage': 'join_domains:manage',
     'tracking_domains:manage': 'tracking_domains:manage',
@@ -2429,6 +2501,7 @@ export const ReservedActionPrefix = {
     whatsapp: 'whatsapp.',
     message: 'message.',
     onsite_form: 'onsite_form.',
+    visit: 'visit.',
     audit: 'audit.',
     needs_attention: 'needs_attention.',
     suppression: 'suppression.',
@@ -2589,6 +2662,7 @@ export const SuppressionLiftedWebhookEventType = {
 export const SyncRunKind = {
     import: 'import',
     reconciliation: 'reconciliation',
+    warehouse_feed: 'warehouse_feed',
 };
 export const SyncRunState = {
     running: 'running',
@@ -2602,6 +2676,7 @@ export const SyncRunErrorCode = {
     permission_denied: 'permission_denied',
     setup_required: 'setup_required',
     settings_rejected: 'settings_rejected',
+    foreign_tables: 'foreign_tables',
     records_rejected: 'records_rejected',
     stream_unsupported: 'stream_unsupported',
     service_unavailable: 'service_unavailable',
@@ -2618,6 +2693,9 @@ export const SyncRunSkipReason = {
     data_invalid: 'data_invalid',
     record_unreadable: 'record_unreadable',
     record_unsupported: 'record_unsupported',
+};
+export const VisitStartedHistoryEventAction = {
+    visitstarted: 'visit.started',
 };
 export const TelegramBoundHistoryEventAction = {
     telegrambound: 'telegram.bound',
@@ -2771,6 +2849,14 @@ export const TrackingDomainServingState = {
 export const TrackingReason = {
     host_taken: 'host_taken',
 };
+export const WarehouseFeedInterval = {
+    '30m': '30m',
+    '1h': '1h',
+    '3h': '3h',
+    '6h': '6h',
+    '12h': '12h',
+    '24h': '24h',
+};
 export const UpdateEmailBroadcastVariantInputChannel = {
     email: 'email',
 };
@@ -2785,6 +2871,24 @@ export const UpdateWhatsAppBroadcastVariantInputChannel = {
 };
 export const Versions = {
     '100': '1.0.0',
+};
+export const VisitStartedWebhookEventType = {
+    visitstarted: 'visit.started',
+};
+export const WarehouseFeedState = {
+    running: 'running',
+    paused: 'paused',
+};
+export const WarehouseFeedLoadState = {
+    first: 'first',
+    following: 'following',
+    again: 'again',
+};
+export const WarehouseFeedStartOverReason = {
+    stood_still: 'stood_still',
+    database_moved: 'database_moved',
+    table_missing: 'table_missing',
+    by_hand: 'by_hand',
 };
 export const WebhookAttemptOrigin = {
     schedule: 'schedule',

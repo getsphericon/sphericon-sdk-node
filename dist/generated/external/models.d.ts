@@ -89,10 +89,237 @@ export interface AccountCallback {
     /** The verify token to paste beside it; present only while `setup` is `manual`. */
     verifyToken?: string;
 }
-export type AnalyticsEmailRowChannel = typeof AnalyticsEmailRowChannel[keyof typeof AnalyticsEmailRowChannel];
-export declare const AnalyticsEmailRowChannel: {
-    readonly email: 'email';
+/**
+ * A campaign's name at its advertising platform, trimmed
+ * @maxLength 400
+ */
+export type AdCampaignName = string;
+/**
+ * What an advertising platform calls an ad account or a campaign, such as `1234567890`
+ * @maxLength 100
+ */
+export type AdPlatformId = string;
+/**
+ * Outcome of one row of an ad spend batch
+ */
+export type AdSpendBatchStatus = typeof AdSpendBatchStatus[keyof typeof AdSpendBatchStatus];
+export declare const AdSpendBatchStatus: {
+    readonly saved: 'saved';
+    readonly failed: 'failed';
 };
+/**
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
+ */
+export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
+export declare const ProblemCode: {
+    readonly invalid_request: 'invalid_request';
+    readonly invalid_reference: 'invalid_reference';
+    readonly unauthorized: 'unauthorized';
+    readonly license_required: 'license_required';
+    readonly forbidden: 'forbidden';
+    readonly organization_token_required: 'organization_token_required';
+    readonly api_token_required: 'api_token_required';
+    readonly not_found: 'not_found';
+    readonly invalid_state: 'invalid_state';
+    readonly already_exists: 'already_exists';
+    readonly archived: 'archived';
+    readonly in_use: 'in_use';
+    readonly gone: 'gone';
+    readonly payload_too_large: 'payload_too_large';
+    readonly input_required: 'input_required';
+    readonly rate_limited: 'rate_limited';
+    readonly backfill_in_progress: 'backfill_in_progress';
+    readonly internal_error: 'internal_error';
+    readonly unavailable: 'unavailable';
+    readonly not_processed: 'not_processed';
+    readonly required: 'required';
+    readonly invalid_type: 'invalid_type';
+    readonly invalid_value: 'invalid_value';
+    readonly unknown_property: 'unknown_property';
+    readonly second_factor_required: 'second_factor_required';
+    readonly email_verification_required: 'email_verification_required';
+    readonly staff_totp_reconfirmation_required: 'staff_totp_reconfirmation_required';
+    readonly permission_required: 'permission_required';
+    readonly signup_closed: 'signup_closed';
+    readonly bot_check_failed: 'bot_check_failed';
+    readonly bot_check_unavailable: 'bot_check_unavailable';
+    readonly migrations_pending: 'migrations_pending';
+    readonly revision_changed: 'revision_changed';
+    readonly precondition_required: 'precondition_required';
+    readonly idempotency_key_reused: 'idempotency_key_reused';
+    readonly idempotency_key_in_use: 'idempotency_key_in_use';
+    readonly unknown_api_version: 'unknown_api_version';
+    readonly postal_address_required: 'postal_address_required';
+    readonly consent_statement_required: 'consent_statement_required';
+    readonly local_time_passed: 'local_time_passed';
+    readonly unverified_from: 'unverified_from';
+    readonly workspace_suspended_in_organization: 'workspace_suspended_in_organization';
+    readonly bootstrap_token_spent: 'bootstrap_token_spent';
+    readonly confirmation_email_required: 'confirmation_email_required';
+    readonly unsubscribe_not_liftable: 'unsubscribe_not_liftable';
+    readonly image_storage_not_configured: 'image_storage_not_configured';
+    readonly topic_fixed: 'topic_fixed';
+    readonly topic_archived: 'topic_archived';
+    readonly webhook_endpoint_disabled: 'webhook_endpoint_disabled';
+};
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export interface FieldProblem {
+    /**
+       * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
+       * an empty string is the body itself
+       */
+    pointer: string;
+    /** Why the field is refused: one value of the error catalog */
+    code: ProblemCode;
+    /** A human-readable explanation of this field's refusal */
+    detail: string;
+}
+export type Timestamp = string;
+/**
+ * What a development server adds to a 500 so the page can show the fault; a production
+ * Instance never sends it
+ */
+export interface ProblemDebug {
+    /** The error that failed the request, or the panic value */
+    error: string;
+    /** The goroutine stack of a panic; absent for an error a handler returned */
+    stack?: string;
+    /** The request id the server log carries for this request */
+    requestId?: string;
+    /** The HTTP method of the failed request */
+    method: string;
+    /** The path of the failed request */
+    path: string;
+}
+/**
+ * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind
+ * of live user a removal can find, so a client branches on it without parsing text.
+ */
+export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
+export declare const UsedByKind: {
+    readonly broadcast: 'broadcast';
+    readonly automation: 'automation';
+    readonly segment: 'segment';
+    readonly segmentErasure: 'segmentErasure';
+    readonly rule: 'rule';
+    readonly enrollment: 'enrollment';
+    readonly onsiteForm: 'onsiteForm';
+    readonly adAudience: 'adAudience';
+    readonly workspaceResult: 'workspaceResult';
+};
+/**
+ * An id: a decimal string
+ * @pattern ^[1-9][0-9]{0,17}$
+ */
+export type EntityId = string;
+/**
+ * A row that uses the one a removal was refused for: what a client shows to say what to
+ * change first
+ */
+export interface UsedBy {
+    /** What kind of row it is */
+    kind: UsedByKind;
+    /** Its id */
+    id: EntityId;
+    /** Its name */
+    name: string;
+    /**
+       * How many rows the entry stands for; absent means one. An `enrollment` entry names the
+       * Automation (id, name) and counts its active Enrollments.
+       */
+    count?: number;
+}
+/**
+ * A Workspace the User is the only Owner of, which blocks User deletion
+ */
+export interface SoleOwnedWorkspace {
+    /** The Workspace id */
+    id: EntityId;
+    /** Display name */
+    name: string;
+}
+/**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
+ */
+export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
+export declare const ApiVersion: {
+    readonly '2026-12-10': '2026-12-10';
+};
+/**
+ * RFC 9457 Problem Details
+ */
+export interface ProblemDetails {
+    /** Why the request was refused: one value of the error catalog, on every problem */
+    code: ProblemCode;
+    /** A URI reference that identifies the problem type */
+    type?: string;
+    /** A short, human-readable summary of the problem type */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** A human-readable explanation specific to this occurrence */
+    detail?: string;
+    /** A URI reference that identifies the specific occurrence */
+    instance?: string;
+    /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
+    errors?: FieldProblem[];
+    /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
+    retryAfter?: number;
+    /**
+       * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
+       * address wait of a verification mail request (ADR 0223)
+       */
+    nextRequestAt?: Timestamp;
+    /** How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts */
+    via?: string;
+    /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
+    debug?: ProblemDebug;
+    /**
+       * A removal refused because live work still uses the row (a 409, ADR 0049): the rows that
+       * use it, never empty
+       */
+    usedBy?: UsedBy[];
+    /**
+       * A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each
+       * handed over or deleted first; empty when the refusal is another rule's
+       */
+    workspaces?: SoleOwnedWorkspace[];
+    /**
+       * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
+       * (ADR 0222): what the client can name in `Sphericon-Version` instead
+       */
+    servedVersions?: ApiVersion[];
+}
+/**
+ * Per-row result of an ad spend batch, in request order
+ */
+export interface AdSpendBatchItemResult {
+    /** Zero-based position of the row in the request */
+    index: number;
+    /** saved when the row is kept, new or in place of the one before; failed when it was refused */
+    status: AdSpendBatchStatus;
+    /**
+       * Why a `failed` row was refused, shaped like the problem the row alone would have been answered
+       * with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
+       * (`/rows/1/spend`). Null when the row is kept
+       */
+    error: ProblemDetails | null;
+}
+/**
+ * How often the ads of a campaign were shown or clicked in a day
+ * @minimum 0
+ */
+export type AdSpendCount = number;
 /**
  * An ISO 4217 alphabetic currency code in capitals, such as `EUR`. Which codes exist is decided
  * by the server, which refuses an unknown one with a reason.
@@ -107,7 +334,91 @@ export type CurrencyCode = string;
  * @pattern ^-?\d+(\.\d+)?$
  */
 export type MoneyAmount = string;
-export type Timestamp = string;
+/**
+ * What one campaign spent on one day. The account, the campaign and the day name the row: sent again,
+ * it replaces the one before whole
+ */
+export interface AdSpendInput {
+    /** The ad account, when you know it. It is a part of the row's name: send it always or never */
+    accountId?: AdPlatformId | null;
+    /**
+       * The campaign's id at its platform, which names the campaign. Send it whenever you know it: a
+       * campaign can be renamed
+       */
+    campaignId?: AdPlatformId | null;
+    /**
+       * The campaign's name. Without `campaignId` it names the campaign, letter for letter: a row with an id
+       * and the same name is the same campaign, and the one sent last replaces the other. A name that
+       * several ids have that day is refused
+       */
+    campaignName?: AdCampaignName | null;
+    /** The day, in the ad account's own time zone */
+    day: string;
+    /** The currency of `spend` */
+    currency: CurrencyCode;
+    /**
+       * What the campaign spent that day, a decimal in the main unit of the currency with no more places
+       * than the currency has: `12.50` for USD, `1250` for JPY. Never negative
+       */
+    spend: MoneyAmount;
+    /** How often the ads were shown; unknown when omitted */
+    impressions?: AdSpendCount | null;
+    /** How often the ads were clicked; unknown when omitted */
+    clicks?: AdSpendCount | null;
+}
+/**
+ * Where a row of ad spend came from
+ */
+export type AdSpendOrigin = typeof AdSpendOrigin[keyof typeof AdSpendOrigin];
+export declare const AdSpendOrigin: {
+    readonly file: 'file';
+    readonly api: 'api';
+    readonly manual: 'manual';
+};
+/**
+ * What one advertising campaign spent on one day, as one origin gave it
+ */
+export interface AdSpendResource {
+    /** Unique identifier: it stays when the row is sent again */
+    id: EntityId;
+    /** Where the row came from. Rows of two origins stand side by side */
+    origin: AdSpendOrigin;
+    /** The ad account; null when the origin named none */
+    accountId: string | null;
+    /** The campaign's id at its platform; null when the origin gave only the name */
+    campaignId: string | null;
+    /** The campaign's name; null when the origin gave only the id */
+    campaignName: string | null;
+    /** The day, in the ad account's own time zone */
+    day: string;
+    /** The currency of `spend` */
+    currency: CurrencyCode;
+    /** What the campaign spent that day */
+    spend: MoneyAmount;
+    /** How often the ads were shown; null when unknown */
+    impressions: number | null;
+    /** How often the ads were clicked; null when unknown */
+    clicks: number | null;
+    /** Creation timestamp */
+    createdAt: Timestamp;
+    /** Last update timestamp */
+    updatedAt: Timestamp;
+}
+/**
+ * A page of the Workspace's ad spend, the latest day first, with the exact totals of the list
+ */
+export interface AdSpendPage {
+    /** The items of the page, in the order of the list */
+    items: AdSpendResource[];
+    /** How many items the whole list holds, whatever the page */
+    totalItems: number;
+    /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+    totalPages: number;
+}
+export type AnalyticsEmailRowChannel = typeof AnalyticsEmailRowChannel[keyof typeof AnalyticsEmailRowChannel];
+export declare const AnalyticsEmailRowChannel: {
+    readonly email: 'email';
+};
 /**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
  * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
@@ -448,11 +759,6 @@ export interface AnalyticsRevenue {
     series?: AnalyticsRevenueFigures[];
 }
 /**
- * An id: a decimal string
- * @pattern ^[1-9][0-9]{0,17}$
- */
-export type EntityId = string;
-/**
  * Surrounding spaces are trimmed; a name empty then is refused (400)
  * @maxLength 100
  */
@@ -548,6 +854,8 @@ export interface ApiResponseHeaders {
  */
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 export declare const ApiTokenScope: {
+    readonly 'ad_spend:read': 'ad_spend:read';
+    readonly 'ad_spend:write': 'ad_spend:write';
     readonly 'analytics:read': 'analytics:read';
     readonly 'attention:read': 'attention:read';
     readonly 'contacts:read': 'contacts:read';
@@ -630,18 +938,6 @@ export interface ApiTokenPage {
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
 }
-/**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
- * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
- */
-export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
-export declare const ApiVersion: {
-    readonly '2026-12-10': '2026-12-10';
-};
 /**
  * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the
  * request named, otherwise the one its credential pinned, otherwise the current one. A middleware
@@ -840,6 +1136,7 @@ export declare const AttentionKind: {
     readonly broadcastFailed: 'broadcastFailed';
     readonly webhookDisabled: 'webhookDisabled';
     readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
+    readonly warehouseFeedFailing: 'warehouseFeedFailing';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
@@ -1124,6 +1421,7 @@ export declare const AttentionWebhookKind: {
     readonly broadcastFailed: 'broadcastFailed';
     readonly webhookDisabled: 'webhookDisabled';
     readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
+    readonly warehouseFeedFailing: 'warehouseFeedFailing';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
@@ -1280,6 +1578,12 @@ export declare const AuditAction: {
     readonly ad_audiencetake_version: 'ad_audience.take_version';
     readonly ad_audienceturn_off: 'ad_audience.turn_off';
     readonly ad_audienceleave: 'ad_audience.leave';
+    readonly warehouse_feedenable: 'warehouse_feed.enable';
+    readonly warehouse_feedpause: 'warehouse_feed.pause';
+    readonly warehouse_feedresume: 'warehouse_feed.resume';
+    readonly warehouse_feedupdate: 'warehouse_feed.update';
+    readonly warehouse_feedturn_off: 'warehouse_feed.turn_off';
+    readonly warehouse_feedstart_over: 'warehouse_feed.start_over';
     readonly api_tokenbootstrap: 'api_token.bootstrap';
     readonly connectionconfigure: 'connection.configure';
     readonly connectionsetup_failed: 'connection.setup_failed';
@@ -1425,6 +1729,11 @@ export declare const AuditAction: {
     readonly webhook_endpointcreate: 'webhook_endpoint.create';
     readonly webhook_endpointupdate: 'webhook_endpoint.update';
     readonly webhook_endpointdelete: 'webhook_endpoint.delete';
+    readonly ad_spendimport: 'ad_spend.import';
+    readonly ad_spenddelete: 'ad_spend.delete';
+    readonly ad_spend_entrycreate: 'ad_spend_entry.create';
+    readonly ad_spend_entryupdate: 'ad_spend_entry.update';
+    readonly ad_spend_entrydelete: 'ad_spend_entry.delete';
     readonly workspace_resultcreate: 'workspace_result.create';
     readonly workspace_resultupdate: 'workspace_result.update';
     readonly workspace_resultdelete: 'workspace_result.delete';
@@ -2010,6 +2319,7 @@ export declare const AutomationExitAction: {
     readonly emailopened: 'email.opened';
     readonly emailunsubscribed: 'email.unsubscribed';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -2451,7 +2761,6 @@ export declare const EnrollmentExitReason: {
     readonly deactivated: 'deactivated';
     readonly direct: 'direct';
     readonly telegram_link: 'telegram_link';
-    readonly reply: 'reply';
     readonly merged: 'merged';
 };
 export interface EnrollmentExitEventProperties {
@@ -2617,6 +2926,7 @@ export declare const AutomationGoalAction: {
     readonly emailopened: 'email.opened';
     readonly emailunsubscribed: 'email.unsubscribed';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -3474,6 +3784,7 @@ export declare const CountSystemEventAction: {
     readonly onsite_formclosed: 'onsite_form.closed';
     readonly onsite_formclicked: 'onsite_form.clicked';
     readonly onsite_formsubmitted: 'onsite_form.submitted';
+    readonly visitstarted: 'visit.started';
     readonly contactcreated: 'contact.created';
     readonly messageclicked: 'message.clicked';
     readonly messagesent: 'message.sent';
@@ -3489,6 +3800,7 @@ export declare const CountSystemEventAction: {
     readonly emailbounced: 'email.bounced';
     readonly emailcomplained: 'email.complained';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -3870,6 +4182,7 @@ export declare const AutomationWaitAction: {
     readonly emailopened: 'email.opened';
     readonly emailunsubscribed: 'email.unsubscribed';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -6036,6 +6349,7 @@ export declare const AutomationStartAction: {
     readonly emailopened: 'email.opened';
     readonly emailunsubscribed: 'email.unsubscribed';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -6525,6 +6839,23 @@ export interface LocalTimeSchedule {
  */
 export type BroadcastSchedule = MomentSchedule | LocalTimeSchedule;
 /**
+ * Picks by
+ */
+export type WinnerMetric = typeof WinnerMetric[keyof typeof WinnerMetric];
+export declare const WinnerMetric: {
+    readonly click_rate: 'click_rate';
+    readonly revenue_per_recipient: 'revenue_per_recipient';
+};
+/**
+ * How the Winner was picked
+ */
+export type WinnerVerdict = typeof WinnerVerdict[keyof typeof WinnerVerdict];
+export declare const WinnerVerdict: {
+    readonly picked_by_hand: 'picked_by_hand';
+    readonly significant: 'significant';
+    readonly no_significant_winner: 'no_significant_winner';
+};
+/**
  * Where a broadcast is in its lifecycle: what its summary and its resource show of it
  */
 export interface BroadcastLifecycle {
@@ -6534,6 +6865,18 @@ export interface BroadcastLifecycle {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -6572,7 +6915,7 @@ export interface BroadcastSummary {
     name: string;
     /** The Channel the broadcast sends on, fixed when it was created */
     channel: BroadcastChannel;
-    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once. */
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once. */
     segment: SegmentRef | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
     topicId: EntityId | null;
@@ -6582,6 +6925,18 @@ export interface BroadcastSummary {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -6598,6 +6953,8 @@ export interface BroadcastSummary {
     holdReason: HoldReason | null;
     /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
     recipients?: number;
+    /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+    testRecipients?: number;
     /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
     unsent?: number;
     /** The delivery figures every Channel reports; the report adds the rest */
@@ -6650,6 +7007,57 @@ export interface MailboxProviderFigures {
     unconfirmedCount: number;
     /** Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0 */
     complaintRate: RateTriple | null;
+}
+/**
+ * What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.
+ * Recipients of the rest that wait for a Winner belong to no Variant yet.
+ */
+export interface BroadcastVariantFigures {
+    /** The Variant the figures are of */
+    variantId: EntityId;
+    /** Number of recipients the broadcast targets */
+    recipientsTotal: number;
+    /** Messages successfully handed to the provider */
+    sentCount: number;
+    /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+    skippedCount: number;
+    /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+    skippedByReason: SkippedReasonCount[];
+    /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+    waitingByCause: DeferralCauseCount[];
+    /** Messages that failed to send */
+    failedCount: number;
+    /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+    unconfirmedCount: number;
+    /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+    pendingCount: number;
+    /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+    cancelledCount: number;
+    /** Tracked messages that were clicked */
+    clickedCount: number;
+    /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+    untrackedCount: number;
+    /** Recipients that unsubscribed via this broadcast */
+    unsubscribedCount: number;
+    /** Unique clicks ÷ tracked messages sent (0–1) */
+    clickRate: number;
+    /** Unsubscribes ÷ messages sent (0–1) */
+    unsubscribeRate: number;
+    /** Send failures ÷ recipients targeted (0–1) */
+    failureRate: number;
+    /** Tracked messages that were opened; null on a Channel that cannot tell */
+    openedCount: OpenCount | null;
+    /** Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens */
+    openRate: OpenRate | null;
+    /** Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064) */
+    revenue: MessageRevenue;
+    /** The Variant's attributed revenue over its tracked messages (ADR 0191) */
+    revenuePerRecipient: RevenuePerRecipient;
+    /**
+       * Each Result after a click on this Variant (ADR 0404), in the list's order. No Winner is picked by one
+       * @maxItems 20
+       */
+    results: WorkspaceResultNamedFigure[];
 }
 /**
  * Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does
@@ -6717,6 +7125,11 @@ export interface BroadcastReport {
     /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email. */
     mailboxProviders: MailboxProviderFigures[] | null;
     /**
+       * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+       * @maxItems 8
+       */
+    variants: BroadcastVariantFigures[];
+    /**
        * Each Result after a click (ADR 0404)
        * @maxItems 20
        */
@@ -6729,63 +7142,16 @@ export interface BroadcastReport {
     notYetDueCount: number;
 }
 /**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
- * API version the catalog only grows: a client treats a value it does not know as the generic code
- * of the problem's status.
+ * A Split test's group size against the size needed
  */
-export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
-export declare const ProblemCode: {
-    readonly invalid_request: 'invalid_request';
-    readonly invalid_reference: 'invalid_reference';
-    readonly unauthorized: 'unauthorized';
-    readonly license_required: 'license_required';
-    readonly forbidden: 'forbidden';
-    readonly organization_token_required: 'organization_token_required';
-    readonly api_token_required: 'api_token_required';
-    readonly not_found: 'not_found';
-    readonly invalid_state: 'invalid_state';
-    readonly already_exists: 'already_exists';
-    readonly archived: 'archived';
-    readonly in_use: 'in_use';
-    readonly gone: 'gone';
-    readonly payload_too_large: 'payload_too_large';
-    readonly input_required: 'input_required';
-    readonly rate_limited: 'rate_limited';
-    readonly backfill_in_progress: 'backfill_in_progress';
-    readonly internal_error: 'internal_error';
-    readonly unavailable: 'unavailable';
-    readonly not_processed: 'not_processed';
-    readonly required: 'required';
-    readonly invalid_type: 'invalid_type';
-    readonly invalid_value: 'invalid_value';
-    readonly unknown_property: 'unknown_property';
-    readonly second_factor_required: 'second_factor_required';
-    readonly email_verification_required: 'email_verification_required';
-    readonly staff_totp_reconfirmation_required: 'staff_totp_reconfirmation_required';
-    readonly permission_required: 'permission_required';
-    readonly signup_closed: 'signup_closed';
-    readonly bot_check_failed: 'bot_check_failed';
-    readonly bot_check_unavailable: 'bot_check_unavailable';
-    readonly migrations_pending: 'migrations_pending';
-    readonly revision_changed: 'revision_changed';
-    readonly precondition_required: 'precondition_required';
-    readonly idempotency_key_reused: 'idempotency_key_reused';
-    readonly idempotency_key_in_use: 'idempotency_key_in_use';
-    readonly unknown_api_version: 'unknown_api_version';
-    readonly postal_address_required: 'postal_address_required';
-    readonly consent_statement_required: 'consent_statement_required';
-    readonly local_time_passed: 'local_time_passed';
-    readonly unverified_from: 'unverified_from';
-    readonly workspace_suspended_in_organization: 'workspace_suspended_in_organization';
-    readonly bootstrap_token_spent: 'bootstrap_token_spent';
-    readonly confirmation_email_required: 'confirmation_email_required';
-    readonly unsubscribe_not_liftable: 'unsubscribe_not_liftable';
-    readonly image_storage_not_configured: 'image_storage_not_configured';
-    readonly topic_fixed: 'topic_fixed';
-    readonly topic_archived: 'topic_archived';
-    readonly webhook_endpoint_disabled: 'webhook_endpoint_disabled';
-};
+export interface SplitTestSampleSize {
+    /** Test recipients per Variant */
+    perVariant: number;
+    /** Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks */
+    needed?: number;
+    /** The relative lift `needed` is for (0–1) */
+    lift: number;
+}
 /**
  * One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with
  */
@@ -6806,6 +7172,7 @@ export declare const ReviewWarningCode: {
     readonly send_cap: 'send_cap';
     readonly provider_limit: 'provider_limit';
     readonly volume_jump: 'volume_jump';
+    readonly split_test_variants: 'split_test_variants';
 };
 /**
  * The Connection a review warning is about
@@ -6819,7 +7186,7 @@ export interface ReviewWarningConnection {
  * The figures behind a warning; each is present for the warnings it is about
  */
 export interface ReviewWarningFigures {
-    /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
+    /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`) */
     recipients?: number;
     /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
     perDay?: number;
@@ -6829,6 +7196,10 @@ export interface ReviewWarningFigures {
     sendingDomain?: string;
     /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
     busiestDay?: number;
+    /** How many Variants the broadcast has (`split_test_variants`) */
+    variants?: number;
+    /** The recipients under which so many Variants are warned of (`split_test_variants`) */
+    smallAudience?: number;
     /** The Connection whose Provider limit it is (`provider_limit`) */
     connection?: ReviewWarningConnection;
 }
@@ -6861,9 +7232,13 @@ export interface BroadcastReview {
     hosts: ReviewHost[];
     /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
     recipients?: number;
+    /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+    testRecipients?: number;
+    /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
+    sampleSize?: SplitTestSampleSize;
     /** Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready */
     refusals: ReviewRefusal[];
-    /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
+    /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test */
     warnings: ReviewWarning[];
 }
 export type MomentScheduleInputKind = typeof MomentScheduleInputKind[keyof typeof MomentScheduleInputKind];
@@ -7359,6 +7734,21 @@ export interface ChannelConsent {
     /** The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact */
     history: DestinationConsentHistory[];
 }
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+export declare const MessageDeliveryChannel: {
+    readonly email: 'email';
+    readonly sms: 'sms';
+    readonly whatsapp: 'whatsapp';
+};
+export interface ChannelDeliveryEventProperties {
+    channel: MessageDeliveryChannel;
+    destination?: string;
+    integrationId?: number;
+    errorCode?: string;
+}
 export interface ChannelSentEventProperties {
     broadcastId?: number;
     automationId?: number;
@@ -7507,6 +7897,7 @@ export declare const ProviderCapability: {
     readonly telegramBot: 'telegramBot';
     readonly emailSend: 'emailSend';
     readonly whatsappSend: 'whatsappSend';
+    readonly warehouseFeed: 'warehouseFeed';
 };
 /**
  * Whether the provider's delivery callbacks are set up to reach the app.
@@ -7517,13 +7908,32 @@ export declare const ConnectionHookState: {
     readonly configured: 'configured';
     readonly verified: 'verified';
 };
+/**
+ * A table of a Warehouse feed, by the name it has in the customer's database.
+ */
+export type WarehouseFeedTableName = typeof WarehouseFeedTableName[keyof typeof WarehouseFeedTableName];
+export declare const WarehouseFeedTableName: {
+    readonly events: 'events';
+    readonly contacts: 'contacts';
+    readonly tags: 'tags';
+    readonly orders: 'orders';
+    readonly order_movements: 'order_movements';
+    readonly broadcasts: 'broadcasts';
+    readonly automations: 'automations';
+};
 export interface ConnectionFeatureCheck {
     capability: ProviderCapability;
     availability: ConnectionCheckState;
     /** Absent when the check found nothing in the feature's way. */
     issue?: ConnectionCheckIssue;
+    /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+    setting?: string;
+    /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+    missingRights?: string[];
     /** Present for delivery callbacks only. */
     hookState?: ConnectionHookState;
+    /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+    foreignTables?: WarehouseFeedTableName[];
 }
 /**
  * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
@@ -7564,7 +7974,10 @@ export interface ConnectionCheck {
     access: ConnectionCheckState;
     /** Absent when the check found nothing in the account's way. */
     issue?: ConnectionCheckIssue;
+    /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+    setting?: string;
     permissions: ConnectionPermissionCheck[];
+    /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
     features: ConnectionFeatureCheck[];
     /** What the check found wrong with a setting, by code and property. */
     warnings: SenderWarning[];
@@ -7738,6 +8151,7 @@ export declare const ConnectionStatus: {
     readonly provider_stopped: 'provider_stopped';
     readonly provider_refused: 'provider_refused';
     readonly needs_attention: 'needs_attention';
+    readonly needs_setup: 'needs_setup';
     readonly working: 'working';
 };
 /**
@@ -7882,131 +8296,15 @@ export declare const ContactBatchStatus: {
     readonly failed: 'failed';
 };
 /**
- * One field of the request a problem is about (ADR 0222)
- */
-export interface FieldProblem {
-    /**
-       * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
-       * an empty string is the body itself
-       */
-    pointer: string;
-    /** Why the field is refused: one value of the error catalog */
-    code: ProblemCode;
-    /** A human-readable explanation of this field's refusal */
-    detail: string;
-}
-/**
- * What a development server adds to a 500 so the page can show the fault; a production
- * Instance never sends it
- */
-export interface ProblemDebug {
-    /** The error that failed the request, or the panic value */
-    error: string;
-    /** The goroutine stack of a panic; absent for an error a handler returned */
-    stack?: string;
-    /** The request id the server log carries for this request */
-    requestId?: string;
-    /** The HTTP method of the failed request */
-    method: string;
-    /** The path of the failed request */
-    path: string;
-}
-/**
- * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind
- * of live user a removal can find, so a client branches on it without parsing text.
- */
-export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
-export declare const UsedByKind: {
-    readonly broadcast: 'broadcast';
-    readonly automation: 'automation';
-    readonly segment: 'segment';
-    readonly segmentErasure: 'segmentErasure';
-    readonly rule: 'rule';
-    readonly enrollment: 'enrollment';
-    readonly onsiteForm: 'onsiteForm';
-    readonly adAudience: 'adAudience';
-    readonly workspaceResult: 'workspaceResult';
-};
-/**
- * A row that uses the one a removal was refused for: what a client shows to say what to
- * change first
- */
-export interface UsedBy {
-    /** What kind of row it is */
-    kind: UsedByKind;
-    /** Its id */
-    id: EntityId;
-    /** Its name */
-    name: string;
-    /**
-       * How many rows the entry stands for; absent means one. An `enrollment` entry names the
-       * Automation (id, name) and counts its active Enrollments.
-       */
-    count?: number;
-}
-/**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export interface SoleOwnedWorkspace {
-    /** The Workspace id */
-    id: EntityId;
-    /** Display name */
-    name: string;
-}
-/**
- * RFC 9457 Problem Details
- */
-export interface ProblemDetails {
-    /** Why the request was refused: one value of the error catalog, on every problem */
-    code: ProblemCode;
-    /** A URI reference that identifies the problem type */
-    type?: string;
-    /** A short, human-readable summary of the problem type */
-    title?: string;
-    /** HTTP status code */
-    status?: number;
-    /** A human-readable explanation specific to this occurrence */
-    detail?: string;
-    /** A URI reference that identifies the specific occurrence */
-    instance?: string;
-    /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
-    errors?: FieldProblem[];
-    /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
-    retryAfter?: number;
-    /**
-       * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
-       * address wait of a verification mail request (ADR 0223)
-       */
-    nextRequestAt?: Timestamp;
-    /** How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts */
-    via?: string;
-    /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
-    debug?: ProblemDebug;
-    /**
-       * A removal refused because live work still uses the row (a 409, ADR 0049): the rows that
-       * use it, never empty
-       */
-    usedBy?: UsedBy[];
-    /**
-       * A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each
-       * handed over or deleted first; empty when the refusal is another rule's
-       */
-    workspaces?: SoleOwnedWorkspace[];
-    /**
-       * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
-       * (ADR 0222): what the client can name in `Sphericon-Version` instead
-       */
-    servedVersions?: ApiVersion[];
-}
-/**
  * A trait of an item worth the importer's attention; the contact is stored all the same.
  * `disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a
  * function rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain
  * looks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the
  * likely address. `consent_time_in_future`: a consent's
  * `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
- * `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
- * left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`
+ * `keys_name_two_contacts`: another contact holds the item's `email` or `phone`. Each taken key
+ * was left out, even if the matched contact had none. A skipped email verifies neither contact.
+ * `phone_consent_not_carried`: the item replaced a `phone`
  * that had a confirmation and the new number has none, so consent to texts did not move with it and
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
  * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the
@@ -8131,8 +8429,8 @@ export declare const ContactCoreField: {
 /**
  * How the contact first came to exist
  */
-export type ContactExportSource = typeof ContactExportSource[keyof typeof ContactExportSource];
-export declare const ContactExportSource: {
+export type ContactCreatedVia = typeof ContactCreatedVia[keyof typeof ContactCreatedVia];
+export declare const ContactCreatedVia: {
     readonly manual: 'manual';
     readonly api: 'api';
     readonly tracker: 'tracker';
@@ -8144,7 +8442,7 @@ export declare const ContactExportSource: {
 };
 export interface ContactCreatedEventProperties {
     /** How the Contact first came to exist. */
-    source: ContactExportSource;
+    createdVia: ContactCreatedVia;
 }
 export type ContactCreatedHistoryEventAction = typeof ContactCreatedHistoryEventAction[keyof typeof ContactCreatedHistoryEventAction];
 export declare const ContactCreatedHistoryEventAction: {
@@ -8169,7 +8467,7 @@ export interface ContactCreatedWebhookData {
     /** The Contact's email address */
     email: string;
     /** How the Contact first came to exist. */
-    source: ContactExportSource;
+    createdVia: ContactCreatedVia;
 }
 /**
  * The event type: a System event's action, an operational subscription, or a customer's own action
@@ -8358,6 +8656,18 @@ export interface ContactExportConfirmation {
     captured: boolean;
 }
 /**
+ * How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent
+ * to it. `server`: the customer's server said so. `import`: an import said so. `connection`:
+ * somebody vouched for the subscribers of a connected service.
+ */
+export type EmailVerifiedVia = typeof EmailVerifiedVia[keyof typeof EmailVerifiedVia];
+export declare const EmailVerifiedVia: {
+    readonly person: 'person';
+    readonly server: 'server';
+    readonly import: 'import';
+    readonly connection: 'connection';
+};
+/**
  * The contact itself
  */
 export interface ContactExportContact {
@@ -8367,6 +8677,10 @@ export interface ContactExportContact {
     subjectId: string | null;
     /** Email address */
     email: string | null;
+    /** When the email address was verified; null while it is not */
+    emailVerifiedAt: Timestamp | null;
+    /** How the email address was verified; null while it is not */
+    emailVerifiedVia: EmailVerifiedVia | null;
     /** Phone number */
     phone: string | null;
     /** Given name */
@@ -8388,7 +8702,7 @@ export interface ContactExportContact {
     /** Typed custom field values keyed by the field's machine key */
     customFields: JsonObject | null;
     /** The door the contact came through */
-    source: ContactExportSource;
+    createdVia: ContactCreatedVia;
     /** Creation timestamp */
     createdAt: Timestamp;
     /** Last update timestamp */
@@ -8782,6 +9096,8 @@ export interface ContactResource {
     subjectId: string | null;
     /** Email address — an alias key. May be null for anonymous contacts. */
     email: EmailAddress | null;
+    /** Whether the email address is known to be the person's. It says nothing about consent */
+    emailVerified: boolean;
     /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
     phone: string | null;
     /** First name */
@@ -9063,17 +9379,35 @@ export interface CreateAutomationInput {
     steps?: AutomationPathInput;
 }
 /**
+ * Percent
+ * @minimum 10
+ * @maximum 100
+ */
+export type SplitTestShare = number;
+/**
+ * Hours
+ * @minimum 1
+ * @maximum 72
+ */
+export type SplitTestHours = number;
+/**
  * The fields every Channel's create takes beside its content
  */
 export interface CreateBroadcastFields {
     /** Internal broadcast name */
     name: Name;
-    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
 }
 /**
  * Request body for recording consent collected outside sphericon
@@ -9159,35 +9493,36 @@ export interface CreateConnectionInput {
 export interface CreateContactInput {
     /** The customer's own user id — an alias key */
     subjectId?: string | null;
-    /** Email address — optional; any alias key may be absent */
+    /** Email address — an alias key; each is optional */
     email?: EmailAddress | null;
+    /** Your site verified that the `email` is the person's, which is no consent. Refused without one */
+    emailVerified?: boolean;
     /**
-       * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
-       * is read with the contact's `country`; one that does not parse is refused on `phone`
+       * Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is
+       * read with the contact's `country`; refused on `phone` if it does not parse
        */
     phone?: string | null;
     /** First name */
     firstName?: ContactName | null;
     /** Last name */
     lastName?: ContactName | null;
-    /** IANA time zone identifier */
+    /** IANA time zone */
     timeZone?: TimeZoneName | null;
     /** ISO 3166-1 alpha-2 country code */
     country?: CountryCode | null;
-    /** BCP 47 language tag of the language the contact reads in */
+    /** BCP 47 tag of the contact's language */
     locale?: LocaleTag | null;
     /** Date of birth */
     birthday?: string | null;
     /** City */
     city?: ContactCity | null;
-    /** https URL of the contact's photo */
+    /** https URL of the photo */
     avatar?: ImageUrl | null;
     /**
-       * Typed custom field values keyed by the field's machine key. A new key's first value sets the
-       * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-       * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-       * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-       * as UTC and lands on the previous day east of UTC
+       * Custom field values by machine key. A new key's first value sets its type: a boolean,
+       * a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the
+       * Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+       * `Date`, which may shift the day
        */
     customFields?: JsonObject | null;
 }
@@ -9222,18 +9557,24 @@ export interface EmailBroadcastVariantInput {
 export interface CreateEmailBroadcastInput {
     /** Internal broadcast name */
     name: Name;
-    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
     fromEmail?: EmailAddress | null;
     /**
-       * What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender
+       * Its content: one Variant, or up to 8 to split test; omitted is an empty subject and body from the integration's default sender
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: EmailBroadcastVariantInput[];
 }
@@ -9367,6 +9708,7 @@ export declare const RuleTriggerAction: {
     readonly emailopened: 'email.opened';
     readonly emailunsubscribed: 'email.unsubscribed';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -9668,16 +10010,22 @@ export interface SmsBroadcastVariantInput {
 export interface CreateSmsBroadcastInput {
     /** Internal broadcast name */
     name: Name;
-    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /**
-       * What the broadcast says, one Variant for now; omitted is an empty text with link tracking on
+       * Its content: one Variant, or up to 8 to split test; omitted is an empty text with link tracking on
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: SmsBroadcastVariantInput[];
 }
@@ -9741,16 +10089,22 @@ export interface TelegramBroadcastVariantInput {
 export interface CreateTelegramBroadcastInput {
     /** Internal broadcast name */
     name: Name;
-    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /**
-       * What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
+       * Its content: one Variant, or up to 8 to split test; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: TelegramBroadcastVariantInput[];
 }
@@ -9813,6 +10167,7 @@ export declare const SystemEventAction: {
     readonly onsite_formclosed: 'onsite_form.closed';
     readonly onsite_formclicked: 'onsite_form.clicked';
     readonly onsite_formsubmitted: 'onsite_form.submitted';
+    readonly visitstarted: 'visit.started';
     readonly contactcreated: 'contact.created';
     readonly messageclicked: 'message.clicked';
     readonly messagesent: 'message.sent';
@@ -9828,6 +10183,7 @@ export declare const SystemEventAction: {
     readonly emailbounced: 'email.bounced';
     readonly emailcomplained: 'email.complained';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -9945,16 +10301,22 @@ export interface WhatsAppBroadcastVariantInput {
 export interface CreateWhatsAppBroadcastInput {
     /** Internal broadcast name */
     name: Name;
-    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
+    /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
     topicId?: EntityId | null;
     /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
     integrationId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /**
-       * What the broadcast says, one Variant for now
+       * Its content: one Variant, or up to 8 to split test
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: WhatsAppBroadcastVariantInput[];
 }
@@ -9972,6 +10334,7 @@ export declare const WorkspaceResultAction: {
     readonly onsite_formsubmitted: 'onsite_form.submitted';
     readonly contactcreated: 'contact.created';
     readonly emailconfirmed: 'email.confirmed';
+    readonly emailverified: 'email.verified';
     readonly contacttagged: 'contact.tagged';
     readonly contactuntagged: 'contact.untagged';
     readonly contactfield_changed: 'contact.field_changed';
@@ -10236,6 +10599,22 @@ export interface DateOccurrenceInput {
     /** The time of day of each occurrence, `HH:MM`, in the Contact's time zone */
     localTime: LocalTime;
 }
+export interface DeliveryNoticeEventProperties {
+    broadcastId?: number;
+    automationId?: number;
+    outboundMessageId?: number;
+    automationVersion?: number;
+    automationStepId?: string;
+    enrollmentId?: number;
+    bounceKind?: BounceKind;
+    statusCode?: string;
+    provider?: string;
+    sendingDomain?: string;
+    providerMessageId?: string;
+    surface?: string;
+    sendingSource?: string;
+    captured?: boolean;
+}
 /**
  * A suppressed destination: no send surface delivers to it
  */
@@ -10393,11 +10772,12 @@ export interface EmailDeliveryEventProperties {
     statusCode?: string;
     provider?: string;
     sendingDomain?: string;
-    reason?: string;
     providerMessageId?: string;
     surface?: string;
     sendingSource?: string;
     captured?: boolean;
+    /** What the provider or the receiving server answered, in its own words */
+    reason?: string;
 }
 /**
  * The public details of a System event. The containing history row supplies identity and time.
@@ -10529,12 +10909,12 @@ export interface EmailBroadcastResource {
     /** Internal broadcast name */
     name: string;
     /**
-       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants: EmailBroadcastVariant[];
-    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
     topicId: EntityId | null;
@@ -10544,6 +10924,18 @@ export interface EmailBroadcastResource {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -11160,6 +11552,66 @@ export interface EmailUnsubscribedWebhookEvent {
     changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: EmailUnsubscribedWebhookData;
+}
+export interface EmailVerificationEventProperties {
+    /** How the address was verified */
+    via: EmailVerifiedVia;
+}
+export type EmailVerifiedHistoryEventAction = typeof EmailVerifiedHistoryEventAction[keyof typeof EmailVerifiedHistoryEventAction];
+export declare const EmailVerifiedHistoryEventAction: {
+    readonly emailverified: 'email.verified';
+};
+export type EmailVerifiedHistoryEventChannel = typeof EmailVerifiedHistoryEventChannel[keyof typeof EmailVerifiedHistoryEventChannel];
+export declare const EmailVerifiedHistoryEventChannel: {
+    readonly email: 'email';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailVerifiedHistoryEvent {
+    action: EmailVerifiedHistoryEventAction;
+    channel: EmailVerifiedHistoryEventChannel;
+    properties: EmailVerificationEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+/**
+ * The data of `email.verified` (ADR 0428)
+ */
+export interface EmailVerifiedWebhookData {
+    contactId: EntityId;
+    /** The verified address */
+    email: string;
+    /** How it was verified */
+    via: EmailVerifiedVia;
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type EmailVerifiedWebhookEventType = typeof EmailVerifiedWebhookEventType[keyof typeof EmailVerifiedWebhookEventType];
+export declare const EmailVerifiedWebhookEventType: {
+    readonly emailverified: 'email.verified';
+};
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface EmailVerifiedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: EmailVerifiedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
+    /** What happened, shaped by `type` */
+    data: EmailVerifiedWebhookData;
 }
 /**
  * An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's default read
@@ -11802,6 +12254,8 @@ export interface GenericConfig {
  */
 export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 export declare const GrantableScope: {
+    readonly 'ad_spend:read': 'ad_spend:read';
+    readonly 'ad_spend:write': 'ad_spend:write';
     readonly 'analytics:read': 'analytics:read';
     readonly 'attention:read': 'attention:read';
     readonly 'contacts:read': 'contacts:read';
@@ -12243,15 +12697,6 @@ export type MessageDeliveredHistoryEventAction = typeof MessageDeliveredHistoryE
 export declare const MessageDeliveredHistoryEventAction: {
     readonly messagedelivered: 'message.delivered';
 };
-/**
- * Channels whose providers report final delivery.
- */
-export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
-export declare const MessageDeliveryChannel: {
-    readonly email: 'email';
-    readonly sms: 'sms';
-    readonly whatsapp: 'whatsapp';
-};
 export interface MessageDeliveryEventProperties {
     broadcastId?: number;
     automationId?: number;
@@ -12263,11 +12708,12 @@ export interface MessageDeliveryEventProperties {
     statusCode?: string;
     provider?: string;
     sendingDomain?: string;
-    reason?: string;
     providerMessageId?: string;
     surface?: string;
     sendingSource?: string;
     captured?: boolean;
+    /** What the provider or the receiving server answered, in its own words */
+    reason?: string;
     channel: MessageDeliveryChannel;
     destination?: string;
     integrationId?: number;
@@ -12690,6 +13136,28 @@ export interface MessageUnconfirmedWebhookEvent {
     /** What happened, shaped by `type` */
     data: MessageOutcomeWebhookData;
 }
+export interface MessageUndeliveredEventProperties {
+    broadcastId?: number;
+    automationId?: number;
+    outboundMessageId?: number;
+    automationVersion?: number;
+    automationStepId?: string;
+    enrollmentId?: number;
+    bounceKind?: BounceKind;
+    statusCode?: string;
+    provider?: string;
+    sendingDomain?: string;
+    providerMessageId?: string;
+    surface?: string;
+    sendingSource?: string;
+    captured?: boolean;
+    channel: MessageDeliveryChannel;
+    destination?: string;
+    integrationId?: number;
+    errorCode?: string;
+    /** What the provider's code says of the refusal, as one of a few words of ours */
+    reason?: string;
+}
 export type MessageUndeliveredHistoryEventAction = typeof MessageUndeliveredHistoryEventAction[keyof typeof MessageUndeliveredHistoryEventAction];
 export declare const MessageUndeliveredHistoryEventAction: {
     readonly messageundelivered: 'message.undelivered';
@@ -12705,7 +13173,7 @@ export declare const MessageUndeliveredHistoryEventChannel: {
 export interface MessageUndeliveredHistoryEvent {
     action: MessageUndeliveredHistoryEventAction;
     channel: MessageUndeliveredHistoryEventChannel;
-    properties: MessageDeliveryEventProperties;
+    properties: MessageUndeliveredEventProperties;
     /** True when Erasure has removed the identity and personal properties. */
     redacted?: boolean;
 }
@@ -13232,6 +13700,7 @@ export declare const Permission: {
     readonly 'workspace:update': 'workspace:update';
     readonly 'workspace:timezone': 'workspace:timezone';
     readonly 'revenue:configure': 'revenue:configure';
+    readonly 'ad_spend:manage': 'ad_spend:manage';
     readonly 'brand_kit:manage': 'brand_kit:manage';
     readonly 'join_domains:manage': 'join_domains:manage';
     readonly 'tracking_domains:manage': 'tracking_domains:manage';
@@ -13243,7 +13712,14 @@ export declare const Permission: {
     readonly 'release:read': 'release:read';
 };
 /**
- * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ * The Variant picked as the Winner of a Split test
+ */
+export interface PickBroadcastWinnerInput {
+    /** A Variant's id */
+    variantId: EntityId;
+}
+/**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0156).
  */
 export interface PostalAddress {
     /** ISO 3166-1 alpha-2 country code */
@@ -13553,6 +14029,7 @@ export declare const ReservedActionPrefix: {
     readonly whatsapp: 'whatsapp.';
     readonly message: 'message.';
     readonly onsite_form: 'onsite_form.';
+    readonly visit: 'visit.';
     readonly audit: 'audit.';
     readonly needs_attention: 'needs_attention.';
     readonly suppression: 'suppression.';
@@ -14409,12 +14886,12 @@ export interface SmsBroadcastResource {
     /** Internal broadcast name */
     name: string;
     /**
-       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants: SmsBroadcastVariant[];
-    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
     topicId: EntityId | null;
@@ -14424,6 +14901,18 @@ export interface SmsBroadcastResource {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -14742,7 +15231,7 @@ export interface StreamImportProgress {
     updated: number;
     /** Records left out. */
     skipped: number;
-    /** Order operations processed. */
+    /** Order operations processed, or the rows a Warehouse feed sent. */
     processed: number;
 }
 /**
@@ -14846,12 +15335,13 @@ export interface SuppressionPage {
     totalPages: number;
 }
 /**
- * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ * What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
  */
 export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 export declare const SyncRunKind: {
     readonly import: 'import';
     readonly reconciliation: 'reconciliation';
+    readonly warehouse_feed: 'warehouse_feed';
 };
 /**
  * Where a Sync run stands, or how it ended.
@@ -14873,6 +15363,7 @@ export declare const SyncRunErrorCode: {
     readonly permission_denied: 'permission_denied';
     readonly setup_required: 'setup_required';
     readonly settings_rejected: 'settings_rejected';
+    readonly foreign_tables: 'foreign_tables';
     readonly records_rejected: 'records_rejected';
     readonly stream_unsupported: 'stream_unsupported';
     readonly service_unavailable: 'service_unavailable';
@@ -14935,6 +15426,44 @@ export interface SyncRunPage {
     totalItems: number;
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
+}
+export type VisitStartedHistoryEventAction = typeof VisitStartedHistoryEventAction[keyof typeof VisitStartedHistoryEventAction];
+export declare const VisitStartedHistoryEventAction: {
+    readonly visitstarted: 'visit.started';
+};
+/**
+ * Where a visit started and where it came from. An address is kept without its query, its fragment
+ * and its credentials; of the query only the `utm_*` parameters and the click IDs below are kept,
+ * each under its own name. A `utm_*` parameter not named here is in the row's `properties` alone.
+ */
+export interface VisitStartedEventProperties {
+    /** The entry page: its scheme, host and path */
+    url: string;
+    /** The page the person came from: its scheme, host and path */
+    referrer?: string;
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_term?: string;
+    utm_content?: string;
+    utm_id?: string;
+    gclid?: string;
+    gbraid?: string;
+    wbraid?: string;
+    msclkid?: string;
+    fbclid?: string;
+    ttclid?: string;
+}
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface VisitStartedHistoryEvent {
+    action: VisitStartedHistoryEventAction;
+    /** @nullable */
+    channel: null;
+    properties: VisitStartedEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
 }
 export type TelegramBoundHistoryEventAction = typeof TelegramBoundHistoryEventAction[keyof typeof TelegramBoundHistoryEventAction];
 export declare const TelegramBoundHistoryEventAction: {
@@ -15263,7 +15792,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 /**
  * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
  */
@@ -15356,12 +15885,12 @@ export interface TelegramBroadcastResource {
     /** Internal broadcast name */
     name: string;
     /**
-       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants: TelegramBroadcastVariant[];
-    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
     topicId: EntityId | null;
@@ -15371,6 +15900,18 @@ export interface TelegramBroadcastResource {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -15871,6 +16412,21 @@ export interface TrackingDomainList {
     items: TrackingDomainResource[];
 }
 /**
+ * How often a Warehouse feed loads its tables.
+ */
+export type WarehouseFeedInterval = typeof WarehouseFeedInterval[keyof typeof WarehouseFeedInterval];
+export declare const WarehouseFeedInterval: {
+    readonly '30m': '30m';
+    readonly '1h': '1h';
+    readonly '3h': '3h';
+    readonly '6h': '6h';
+    readonly '12h': '12h';
+    readonly '24h': '24h';
+};
+export interface TurnOnWarehouseFeedInput {
+    interval: WarehouseFeedInterval;
+}
+/**
  * A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342)
  */
 export interface UnsubscribePage {
@@ -15917,6 +16473,12 @@ export interface UpdateBroadcastFields {
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
     topicId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
 }
@@ -15941,32 +16503,37 @@ export interface UpdateContactInput {
     /** Email address — an alias key */
     email?: EmailAddress | null;
     /**
-       * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
-       * is read with the contact's `country`; one that does not parse is refused on `phone`
+       * `true`: your site verified that the `email` beside it is the person's, not a consent;
+       * refused without one. `false` takes it back, refused when the contact has none. A new `email`
+       * starts unverified
+       */
+    emailVerified?: boolean;
+    /**
+       * Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is
+       * read with the contact's `country`; refused on `phone` if it does not parse
        */
     phone?: string | null;
     /** First name */
     firstName?: ContactName | null;
     /** Last name */
     lastName?: ContactName | null;
-    /** IANA time zone identifier */
+    /** IANA time zone */
     timeZone?: TimeZoneName | null;
     /** ISO 3166-1 alpha-2 country code */
     country?: CountryCode | null;
-    /** BCP 47 language tag of the language the contact reads in */
+    /** BCP 47 tag of the contact's language */
     locale?: LocaleTag | null;
     /** Date of birth */
     birthday?: string | null;
     /** City */
     city?: ContactCity | null;
-    /** https URL of the contact's photo */
+    /** https URL of the photo */
     avatar?: ImageUrl | null;
     /**
-       * Typed custom field values keyed by the field's machine key. A new key's first value sets the
-       * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-       * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-       * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-       * as UTC and lands on the previous day east of UTC
+       * Custom field values by machine key. A new key's first value sets its type: a boolean,
+       * a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the
+       * Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+       * `Date`, which may shift the day
        */
     customFields?: JsonObject | null;
 }
@@ -15990,7 +16557,7 @@ export declare const UpdateEmailBroadcastVariantInputChannel: {
  * The Variant of an email Broadcast as an update writes it: an omitted field keeps its value
  */
 export interface UpdateEmailBroadcastVariantInput {
-    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
     id?: EntityId;
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
     channel: UpdateEmailBroadcastVariantInputChannel;
@@ -16015,14 +16582,20 @@ export interface UpdateEmailBroadcastInput {
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
     topicId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
     /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it. */
     fromEmail?: EmailAddress | null;
     /**
-       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: UpdateEmailBroadcastVariantInput[];
 }
@@ -16098,7 +16671,7 @@ export declare const UpdateSmsBroadcastVariantInputChannel: {
  * The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value
  */
 export interface UpdateSmsBroadcastVariantInput {
-    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
     id?: EntityId;
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
     channel: UpdateSmsBroadcastVariantInputChannel;
@@ -16117,12 +16690,18 @@ export interface UpdateSmsBroadcastInput {
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
     topicId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
     /**
-       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: UpdateSmsBroadcastVariantInput[];
 }
@@ -16137,7 +16716,7 @@ export declare const UpdateTelegramBroadcastVariantInputChannel: {
  * The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value
  */
 export interface UpdateTelegramBroadcastVariantInput {
-    /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+    /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
     id?: EntityId;
     /** The Channel the content is for: the Broadcast's own, which an update cannot change */
     channel: UpdateTelegramBroadcastVariantInputChannel;
@@ -16168,12 +16747,18 @@ export interface UpdateTelegramBroadcastInput {
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
     topicId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
     /**
-       * What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+       * Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: UpdateTelegramBroadcastVariantInput[];
 }
@@ -16199,6 +16784,9 @@ export interface UpdateTopicInput {
     /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
     name?: Name;
 }
+export interface UpdateWarehouseFeedInput {
+    interval: WarehouseFeedInterval;
+}
 /**
  * Request body for updating a webhook endpoint
  */
@@ -16223,7 +16811,7 @@ export declare const UpdateWhatsAppBroadcastVariantInputChannel: {
  * The Variant of a WhatsApp Broadcast as an update writes it
  */
 export interface UpdateWhatsAppBroadcastVariantInput {
-    /** The id of the Variant to write; omitted is the Broadcast's one Variant */
+    /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one */
     id?: EntityId;
     /** The Channel the content is for: the Broadcast's own */
     channel: UpdateWhatsAppBroadcastVariantInputChannel;
@@ -16240,12 +16828,18 @@ export interface UpdateWhatsAppBroadcastInput {
     segmentId?: EntityId;
     /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
     topicId?: EntityId | null;
+    /** Test share %, default 20 */
+    testShare?: SplitTestShare | null;
+    /** Default click_rate */
+    winnerMetric?: WinnerMetric | null;
+    /** Test hours; default 4, 24 on revenue */
+    testDuration?: SplitTestHours | null;
     /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
     integrationId?: EntityId | null;
     /**
-       * What the broadcast says, one Variant for now. Omitted keeps the content.
+       * Its content: one Variant, or up to 8 to split test. Omitted keeps the content.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants?: UpdateWhatsAppBroadcastVariantInput[];
 }
@@ -16262,10 +16856,28 @@ export interface UpdateWorkspaceResultInput {
     matcher?: ResultMatcherInput;
 }
 /**
+ * Request body for keeping ad spend in batch
+ */
+export interface UpsertAdSpendInput {
+    /**
+       * The rows to keep, at most 1000
+       * @minItems 1
+       * @maxItems 1000
+       */
+    rows: AdSpendInput[];
+}
+/**
+ * Per-row results of an ad spend batch
+ */
+export interface UpsertAdSpendResult {
+    /** One result per request row, in request order */
+    results: AdSpendBatchItemResult[];
+}
+/**
  * One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills
  * only a contact that has none. `email` and `phone` fill a contact that has none, and replace those
- * of a contact found by its `subjectId`: a new address or phone another contact holds is left out,
- * the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null
+ * of a contact found by its `subjectId`. In either case, an email or phone another contact holds
+ * is left out. The rest is written and the item carries the `keys_name_two_contacts` warning. A null
  * `email` or `phone` clears nothing. Every other attribute given replaces the contact's, and null
  * clears it.
  */
@@ -16274,6 +16886,13 @@ export interface UpsertContactInput {
     subjectId?: string | null;
     /** Email address — an alias key */
     email?: EmailAddress | null;
+    /**
+       * Whether your site verified the address as the person's: `true` verifies the item's `email`,
+       * refused without one, `false` takes it back. A new address starts unverified. Ignored when
+       * the contact keeps another address; `false` is refused when the contact has none. No consent is
+       * recorded
+       */
+    emailVerified?: boolean;
     /**
        * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
        * is read with the contact's `country`; one that does not parse is refused on `phone`
@@ -16366,6 +16985,95 @@ export type Versions = typeof Versions[keyof typeof Versions];
 export declare const Versions: {
     readonly '100': '1.0.0';
 };
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type VisitStartedWebhookEventType = typeof VisitStartedWebhookEventType[keyof typeof VisitStartedWebhookEventType];
+export declare const VisitStartedWebhookEventType: {
+    readonly visitstarted: 'visit.started';
+};
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface VisitStartedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: VisitStartedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
+    /** What happened, shaped by `type` */
+    data: CustomerEventWebhookData;
+}
+/**
+ * Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.
+ */
+export type WarehouseFeedState = typeof WarehouseFeedState[keyof typeof WarehouseFeedState];
+export declare const WarehouseFeedState: {
+    readonly running: 'running';
+    readonly paused: 'paused';
+};
+/**
+ * How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was, or is absent if it was dropped.
+ */
+export type WarehouseFeedLoadState = typeof WarehouseFeedLoadState[keyof typeof WarehouseFeedLoadState];
+export declare const WarehouseFeedLoadState: {
+    readonly first: 'first';
+    readonly following: 'following';
+    readonly again: 'again';
+};
+/**
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or somebody asked for it.
+ */
+export type WarehouseFeedStartOverReason = typeof WarehouseFeedStartOverReason[keyof typeof WarehouseFeedStartOverReason];
+export declare const WarehouseFeedStartOverReason: {
+    readonly stood_still: 'stood_still';
+    readonly database_moved: 'database_moved';
+    readonly table_missing: 'table_missing';
+    readonly by_hand: 'by_hand';
+};
+/**
+ * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
+ */
+export interface WarehouseFeedTable {
+    name: WarehouseFeedTableName;
+    state: WarehouseFeedLoadState;
+    /** Why everything is loaded again; null unless the state is `again`. */
+    startOverReason: WarehouseFeedStartOverReason | null;
+    /** The table has everything written up to this time; null until the first load ends. */
+    lastLoadedAt: Timestamp | null;
+    /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load asked for does not move it. */
+    nextLoadAt: Timestamp | null;
+    /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
+    error: SyncRunErrorCode | null;
+    /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+    stoppedAt: Timestamp | null;
+}
+/**
+ * A Warehouse feed that is turned on (ADR 0417).
+ */
+export interface WarehouseFeedSettings {
+    state: WarehouseFeedState;
+    /** Whether a load is under way, about to start or put off for a while. */
+    loading: boolean;
+    interval: WarehouseFeedInterval;
+    tables: WarehouseFeedTable[];
+}
+/**
+ * The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.
+ */
+export interface WarehouseFeed {
+    /** Null while the feed is not turned on. */
+    feed: WarehouseFeedSettings | null;
+}
 /**
  * How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).
  */
@@ -16783,7 +17491,7 @@ export interface WhatsappEngagementTrackingDeniedWebhookEvent {
  * a customer's own action (CustomerWebhookEvent). The set of types is open: a later release may
  * add one, and a receiver ignores a type it does not handle.
  */
-export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | ContactCreatedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | WhatsappConfirmedWebhookEvent | WhatsappUnsubscribedWebhookEvent | WhatsappReceivedWebhookEvent | WhatsappReadWebhookEvent | WhatsappResubscribedWebhookEvent | WhatsappNumberChangedWebhookEvent | WhatsappEngagementTrackingGrantedWebhookEvent | WhatsappEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
+export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | VisitStartedWebhookEvent | ContactCreatedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | EmailVerifiedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | WhatsappConfirmedWebhookEvent | WhatsappUnsubscribedWebhookEvent | WhatsappReceivedWebhookEvent | WhatsappReadWebhookEvent | WhatsappResubscribedWebhookEvent | WhatsappNumberChangedWebhookEvent | WhatsappEngagementTrackingGrantedWebhookEvent | WhatsappEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
 /**
  * An ordinary System or customer Event, or a named operational Event.
  */
@@ -16935,12 +17643,12 @@ export interface WhatsAppBroadcastResource {
     /** Internal broadcast name */
     name: string;
     /**
-       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+       * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
        * @minItems 1
-       * @maxItems 1
+       * @maxItems 8
        */
     variants: WhatsAppBroadcastVariant[];
-    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
+    /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
     segmentId: EntityId | null;
     /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
     topicId: EntityId | null;
@@ -16950,6 +17658,18 @@ export interface WhatsAppBroadcastResource {
     segmentVersion: VersionNumber | null;
     /** When the broadcast is scheduled to send, or null while it is not scheduled */
     schedule: BroadcastSchedule | null;
+    /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+    testShare: number | null;
+    /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+    winnerMetric: WinnerMetric | null;
+    /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+    testDuration: number | null;
+    /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+    testEndsAt: Timestamp | null;
+    /** The Variant picked as the Winner of the Split test; null while none is */
+    winnerVariantId: EntityId | null;
+    /** How it was picked, read once; null while no Winner is */
+    winnerVerdict: WinnerVerdict | null;
     /** When the broadcast finished sending */
     sentAt: Timestamp | null;
     /** When the broadcast failed */
@@ -17224,6 +17944,31 @@ export type ReviewPlannedStartParameter = Timestamp;
  * Keeps the templates made for any of these purposes; every purpose when absent
  */
 export type TemplatesListFilterParameter = TemplatePurpose[];
+export type AdSpendListParams = {
+    /**
+     * From 1; a page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+    /** The first day to list */
+    from?: string;
+    /** The last day to list */
+    to?: string;
+};
+export type AdSpendBatchUpsertHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
 export type AnalyticsOverviewGetParams = {
     /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
     from?: string;
@@ -17542,6 +18287,69 @@ export type ConnectionsResumeHeaders = {
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
+export type WarehouseFeedsLoadHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WarehouseFeedsPauseHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WarehouseFeedsResumeHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WarehouseFeedsStartOverHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WarehouseFeedsListSyncRunsParams = {
+    /** The table that was loaded. */
+    table: WarehouseFeedTableName;
+    /**
+     * From 1; a page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+};
+export type WarehouseFeedsTurnOffHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WarehouseFeedsTurnOnHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
 export type ContactsListParams = {
     /**
      * From 1; a page past the last one is empty
@@ -17695,6 +18503,14 @@ export type EmailBroadcastsArchiveHeaders = {
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 export type EmailBroadcastsCancelHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type EmailBroadcastsPickWinnerHeaders = {
     /**
      * A unique value you choose, such as a UUID
      * @minLength 1
@@ -18228,6 +19044,14 @@ export type SmsBroadcastsCancelHeaders = {
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
+export type SmsBroadcastsPickWinnerHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
 export type SmsBroadcastsReviewParams = {
     /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
     at?: ReviewPlannedStartParameter;
@@ -18341,6 +19165,14 @@ export type TelegramBroadcastsArchiveHeaders = {
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 export type TelegramBroadcastsCancelHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type TelegramBroadcastsPickWinnerHeaders = {
     /**
      * A unique value you choose, such as a UUID
      * @minLength 1
@@ -18632,6 +19464,14 @@ export type WhatsappBroadcastsArchiveHeaders = {
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 export type WhatsappBroadcastsCancelHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type WhatsappBroadcastsPickWinnerHeaders = {
     /**
      * A unique value you choose, such as a UUID
      * @minLength 1

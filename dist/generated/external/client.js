@@ -39,6 +39,71 @@ const getHeaders = (...sources) => {
     }
     return Object.fromEntries(layers.reverse().flat());
 };
+export const getAdSpendListUrl = (params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/ad-spend?${stringifiedParams}` : `${externalConfig.baseUrl}/ad-spend`;
+};
+/**
+ * List what advertising campaigns spent, a row for a campaign and a day, the latest day first
+ * @summary List ad spend
+ */
+export const adSpendList = async (params, options) => {
+    const res = await fetch(getAdSpendListUrl(params), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getAdSpendBatchUpsertUrl = () => {
+    return `${externalConfig.baseUrl}/ad-spend/batch`;
+};
+/**
+ * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
+ * again replaces the one before, so send the last days again whenever the platform corrects them. A
+ * day the platform no longer reports is sent as a row that spent `0`.
+ *
+ * A row that is refused does not stop the others. Two rows of one request for the same account,
+ * campaign and day are both refused: add up what they spent first.
+ * @summary Create or replace many rows of ad spend
+ */
+export const adSpendBatchUpsert = async (upsertAdSpendInput, headers, options) => {
+    const res = await fetch(getAdSpendBatchUpsertUrl(), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(upsertAdSpendInput)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getAdSpendDeleteUrl = (adSpendId) => {
+    return `${externalConfig.baseUrl}/ad-spend/${encodeURIComponent(String(adSpendId))}`;
+};
+/**
+ * Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes
+ * the entry in the console
+ * @summary Delete a row of ad spend
+ */
+export const adSpendDelete = async (adSpendId, options) => {
+    const res = await fetch(getAdSpendDeleteUrl(adSpendId), {
+        ...options,
+        method: 'DELETE',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : undefined;
+    return { data, status: res.status, headers: res.headers };
+};
 export const getAnalyticsOverviewGetUrl = (params) => {
     const normalizedParams = new URLSearchParams();
     Object.entries(params || {}).forEach(([key, value]) => {
@@ -986,6 +1051,168 @@ export const connectionsUpdateTopicSubscription = async (connectionId, topicId, 
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
+export const getWarehouseFeedsGetUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed`;
+};
+/**
+ * Read the state of the Connection's Warehouse feed.
+ * @summary Read a Warehouse feed
+ */
+export const warehouseFeedsGet = async (connectionId, options) => {
+    const res = await fetch(getWarehouseFeedsGetUrl(connectionId), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsUpdateUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed`;
+};
+/**
+ * Change how often the tables are loaded.
+ * @summary Update a Warehouse feed
+ */
+export const warehouseFeedsUpdate = async (connectionId, updateWarehouseFeedInput, options) => {
+    const res = await fetch(getWarehouseFeedsUpdateUrl(connectionId), {
+        ...options,
+        method: 'PATCH',
+        headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+        body: JSON.stringify(updateWarehouseFeedInput)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsLoadUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/load`;
+};
+/**
+ * Load what changed now, beside the interval, which stays as it is. A load under way is followed by another. Refused with `409` while the feed or its Connection is paused.
+ * @summary Load a Warehouse feed now
+ */
+export const warehouseFeedsLoad = async (connectionId, headers, options) => {
+    const res = await fetch(getWarehouseFeedsLoadUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsPauseUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/pause`;
+};
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a paused feed changes nothing.
+ * @summary Pause a Warehouse feed
+ */
+export const warehouseFeedsPause = async (connectionId, headers, options) => {
+    const res = await fetch(getWarehouseFeedsPauseUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsResumeUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/resume`;
+};
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing. Refused with `409` while its Connection is paused.
+ * @summary Resume a Warehouse feed
+ */
+export const warehouseFeedsResume = async (connectionId, headers, options) => {
+    const res = await fetch(getWarehouseFeedsResumeUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsStartOverUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/start-over`;
+};
+/**
+ * Load every table again from the start, each into a new table beside the present one, which stays readable until the new one is full and takes its place. The database needs room for both. Refused with `409` while the feed or its Connection is paused.
+ * @summary Start a Warehouse feed over
+ */
+export const warehouseFeedsStartOver = async (connectionId, headers, options) => {
+    const res = await fetch(getWarehouseFeedsStartOverUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsListSyncRunsUrl = (connectionId, params) => {
+    const normalizedParams = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+    const stringifiedParams = normalizedParams.toString();
+    return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/sync-runs?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/sync-runs`;
+};
+/**
+ * List the loads of one table, newest first. A run is removed 30 days after it finished.
+ * @summary List a Warehouse feed's Sync runs
+ */
+export const warehouseFeedsListSyncRuns = async (connectionId, params, options) => {
+    const res = await fetch(getWarehouseFeedsListSyncRunsUrl(connectionId, params), {
+        ...options,
+        method: 'GET',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsTurnOffUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/turn-off`;
+};
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them any more.
+ * @summary Turn off a Warehouse feed
+ */
+export const warehouseFeedsTurnOff = async (connectionId, headers, options) => {
+    const res = await fetch(getWarehouseFeedsTurnOffUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWarehouseFeedsTurnOnUrl = (connectionId) => {
+    return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/warehouse-feed/turn-on`;
+};
+/**
+ * Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off loads everything once more into its own tables, without what was deleted here meanwhile. After about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
+ * @summary Turn on a Warehouse feed
+ */
+export const warehouseFeedsTurnOn = async (connectionId, turnOnWarehouseFeedInput, headers, options) => {
+    const res = await fetch(getWarehouseFeedsTurnOnUrl(connectionId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(turnOnWarehouseFeedInput)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
 export const getContactsListUrl = (params) => {
     const normalizedParams = new URLSearchParams();
     Object.entries(params || {}).forEach(([key, value]) => {
@@ -1517,6 +1744,24 @@ export const emailBroadcastsCancel = async (broadcastId, headers, options) => {
         ...options,
         method: 'POST',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getEmailBroadcastsPickWinnerUrl = (broadcastId) => {
+    return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`;
+};
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an email Broadcast
+ */
+export const emailBroadcastsPickWinner = async (broadcastId, pickBroadcastWinnerInput, headers, options) => {
+    const res = await fetch(getEmailBroadcastsPickWinnerUrl(broadcastId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(pickBroadcastWinnerInput)
     });
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     const data = body ? JSON.parse(body) : {};
@@ -3190,6 +3435,24 @@ export const smsBroadcastsCancel = async (broadcastId, headers, options) => {
     const data = body ? JSON.parse(body) : {};
     return { data, status: res.status, headers: res.headers };
 };
+export const getSmsBroadcastsPickWinnerUrl = (broadcastId) => {
+    return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`;
+};
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of an SMS Broadcast
+ */
+export const smsBroadcastsPickWinner = async (broadcastId, pickBroadcastWinnerInput, headers, options) => {
+    const res = await fetch(getSmsBroadcastsPickWinnerUrl(broadcastId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(pickBroadcastWinnerInput)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
 export const getSmsBroadcastsReportUrl = (broadcastId) => {
     return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/report`;
 };
@@ -3537,6 +3800,24 @@ export const telegramBroadcastsCancel = async (broadcastId, headers, options) =>
         ...options,
         method: 'POST',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getTelegramBroadcastsPickWinnerUrl = (broadcastId) => {
+    return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`;
+};
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a Telegram Broadcast
+ */
+export const telegramBroadcastsPickWinner = async (broadcastId, pickBroadcastWinnerInput, headers, options) => {
+    const res = await fetch(getTelegramBroadcastsPickWinnerUrl(broadcastId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(pickBroadcastWinnerInput)
     });
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     const data = body ? JSON.parse(body) : {};
@@ -4448,6 +4729,24 @@ export const whatsappBroadcastsCancel = async (broadcastId, headers, options) =>
         ...options,
         method: 'POST',
         headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+    });
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const data = body ? JSON.parse(body) : {};
+    return { data, status: res.status, headers: res.headers };
+};
+export const getWhatsappBroadcastsPickWinnerUrl = (broadcastId) => {
+    return `${externalConfig.baseUrl}/whatsapp-broadcasts/${encodeURIComponent(String(broadcastId))}/pick-winner`;
+};
+/**
+ * Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+ * @summary Pick the Winner of a WhatsApp Broadcast
+ */
+export const whatsappBroadcastsPickWinner = async (broadcastId, pickBroadcastWinnerInput, headers, options) => {
+    const res = await fetch(getWhatsappBroadcastsPickWinnerUrl(broadcastId), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`, 'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+        body: JSON.stringify(pickBroadcastWinnerInput)
     });
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     const data = body ? JSON.parse(body) : {};
