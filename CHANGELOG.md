@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0](https://github.com/getsphericon/sphericon-sdk-node/compare/v0.2.0...v0.3.0) (2026-12-31)
+
+
+### Features
+
+* generate from Sphericon v0.28.0 ([7872096](https://github.com/getsphericon/sphericon-sdk-node/commit/7872096c1819c004eabf4e869ae1c8b1bc0ef643))
+* generate from Sphericon v0.29.1 ([085e312](https://github.com/getsphericon/sphericon-sdk-node/commit/085e312cf5ae61d04b617a9383f8594955f115a2))
+* generate from Sphericon v0.30.0 ([d4d33fd](https://github.com/getsphericon/sphericon-sdk-node/commit/d4d33fd1a16d5663b8968ee04c2dd282f0d7e328))
+* generate from Sphericon v0.32.0 ([d2794b0](https://github.com/getsphericon/sphericon-sdk-node/commit/d2794b0a32541de3f37e128f566fbf70527cc305))
+
 ## [0.2.0](https://github.com/getsphericon/sphericon-sdk-node/compare/v0.1.0...v0.2.0) (2026-12-27)
 
 
