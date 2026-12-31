@@ -1,12 +1,14 @@
 min_version = "2026.12.19"
 
 [tools]
+arbitre = "3.2.0"
 node = "26.15.1"
 pnpm = "12.31.0"
 
 [tasks.test]
-description = "Typecheck, build and test the package"
+description = "Check the workflows, typecheck, build and test the package"
 run = [
+  "arbitre",
   "pnpm install --frozen-lockfile",
   "pnpm exec tsc",
   "pnpm run build",
