@@ -16,6 +16,11 @@ export const CallbackSetup = {
     manual: 'manual',
     none: 'none',
 };
+export const AdLinkStep = {
+    paste: 'paste',
+    name_campaigns: 'name_campaigns',
+    add_to_address: 'add_to_address',
+};
 export const AdSpendBatchStatus = {
     saved: 'saved',
     failed: 'failed',
@@ -89,6 +94,28 @@ export const AdSpendOrigin = {
     file: 'file',
     api: 'api',
     manual: 'manual',
+    connection: 'connection',
+};
+export const AdSpendOverlapChoice = {
+    replace: 'replace',
+    add: 'add',
+};
+export const AdSpendReadingState = {
+    history: 'history',
+    following: 'following',
+    overlap: 'overlap',
+    paused: 'paused',
+};
+export const SyncRunErrorCode = {
+    authorization_rejected: 'authorization_rejected',
+    permission_denied: 'permission_denied',
+    setup_required: 'setup_required',
+    settings_rejected: 'settings_rejected',
+    foreign_tables: 'foreign_tables',
+    records_rejected: 'records_rejected',
+    stream_unsupported: 'stream_unsupported',
+    service_unavailable: 'service_unavailable',
+    request_refused: 'request_refused',
 };
 export const AnalyticsEmailRowChannel = {
     email: 'email',
@@ -224,12 +251,15 @@ export const AttentionKind = {
     webhookDisabled: 'webhookDisabled',
     webhookDeliveriesLate: 'webhookDeliveriesLate',
     warehouseFeedFailing: 'warehouseFeedFailing',
+    adSpendReadingFailing: 'adSpendReadingFailing',
+    adSpendOverlap: 'adSpendOverlap',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
     integrationNumberlessMessages: 'integrationNumberlessMessages',
     postalAddressMissing: 'postalAddressMissing',
     consentStatementMissing: 'consentStatementMissing',
+    verifiedAddressRuleHeldBack: 'verifiedAddressRuleHeldBack',
     notifyCapReached: 'notifyCapReached',
     mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
     eventSourceQuiet: 'eventSourceQuiet',
@@ -322,12 +352,15 @@ export const AttentionWebhookKind = {
     webhookDisabled: 'webhookDisabled',
     webhookDeliveriesLate: 'webhookDeliveriesLate',
     warehouseFeedFailing: 'warehouseFeedFailing',
+    adSpendReadingFailing: 'adSpendReadingFailing',
+    adSpendOverlap: 'adSpendOverlap',
     sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
     integrationNoInboundAdapter: 'integrationNoInboundAdapter',
     integrationSilentIngestHook: 'integrationSilentIngestHook',
     integrationNumberlessMessages: 'integrationNumberlessMessages',
     postalAddressMissing: 'postalAddressMissing',
     consentStatementMissing: 'consentStatementMissing',
+    verifiedAddressRuleHeldBack: 'verifiedAddressRuleHeldBack',
     notifyCapReached: 'notifyCapReached',
     mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
     eventSourceQuiet: 'eventSourceQuiet',
@@ -385,6 +418,9 @@ export const AuditAction = {
     warehouse_feedupdate: 'warehouse_feed.update',
     warehouse_feedturn_off: 'warehouse_feed.turn_off',
     warehouse_feedstart_over: 'warehouse_feed.start_over',
+    ad_spend_readingenable: 'ad_spend_reading.enable',
+    ad_spend_readingsettle_overlap: 'ad_spend_reading.settle_overlap',
+    ad_spend_readingturn_off: 'ad_spend_reading.turn_off',
     api_tokenbootstrap: 'api_token.bootstrap',
     connectionconfigure: 'connection.configure',
     connectionsetup_failed: 'connection.setup_failed',
@@ -918,6 +954,7 @@ export const ChannelState = {
     none: 'none',
     may_receive: 'may_receive',
     needs_confirmation: 'needs_confirmation',
+    not_verified: 'not_verified',
     opted_out: 'opted_out',
     suppressed: 'suppressed',
 };
@@ -940,6 +977,40 @@ export const StateOperator = {
 export const EngagementTrackingState = {
     granted: 'granted',
     denied: 'denied',
+};
+export const SourceLeafKind = {
+    source: 'source',
+};
+export const SourcePosition = {
+    first: 'first',
+    last: 'last',
+};
+export const SourceKindStateTestKind = {
+    text: 'text',
+};
+export const ContactSourceKind = {
+    paid_search: 'paid_search',
+    paid_social: 'paid_social',
+    paid_other: 'paid_other',
+    organic_search: 'organic_search',
+    organic_social: 'organic_social',
+    email: 'email',
+    message: 'message',
+    ai_assistant: 'ai_assistant',
+    referral: 'referral',
+    direct: 'direct',
+};
+export const SourceDetailLeafKind = {
+    sourceDetail: 'sourceDetail',
+};
+export const SourceDetail = {
+    campaignId: 'campaignId',
+    campaignName: 'campaignName',
+    utmSource: 'utmSource',
+    utmMedium: 'utmMedium',
+    utmTerm: 'utmTerm',
+    utmContent: 'utmContent',
+    referrer: 'referrer',
 };
 export const CustomFieldLeafKind = {
     customField: 'customField',
@@ -1206,6 +1277,15 @@ export const EngagementTrackingLeafInputKind = {
 export const EngagementTrackingStateTestInputKind = {
     text: 'text',
 };
+export const SourceLeafInputKind = {
+    source: 'source',
+};
+export const SourceKindStateTestInputKind = {
+    text: 'text',
+};
+export const SourceDetailLeafInputKind = {
+    sourceDetail: 'sourceDetail',
+};
 export const CustomFieldLeafInputKind = {
     customField: 'customField',
 };
@@ -1299,6 +1379,7 @@ export const SkippedReason = {
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
     no_confirmation: 'no_confirmation',
+    address_not_verified: 'address_not_verified',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -1500,6 +1581,12 @@ export const CallFailureKind = {
     protocol: 'protocol',
     network: 'network',
 };
+export const CampaignRowKind = {
+    campaign: 'campaign',
+    spend_without_visits: 'spend_without_visits',
+    visits_without_campaign: 'visits_without_campaign',
+    orders_without_source: 'orders_without_source',
+};
 export const CapturedMessageSurface = {
     broadcast: 'broadcast',
     automation: 'automation',
@@ -1511,7 +1598,6 @@ export const ConfirmationProvenance = {
     double_opt_in: 'double_opt_in',
     keyword: 'keyword',
     imported: 'imported',
-    grandfathered: 'grandfathered',
     carried: 'carried',
 };
 export const SuppressionReason = {
@@ -1531,6 +1617,7 @@ export const OptOutVia = {
     api: 'api',
     imported: 'imported',
     address_change: 'address_change',
+    merge: 'merge',
     action: 'action',
 };
 export const EngagementTrackingReading = {
@@ -1543,6 +1630,7 @@ export const EngagementTrackingProvenance = {
     manual: 'manual',
     imported: 'imported',
     onsite_form: 'onsite_form',
+    merge: 'merge',
 };
 export const EngagementTrackingDecision = {
     track: 'track',
@@ -1622,6 +1710,7 @@ export const WarehouseFeedTableName = {
     order_movements: 'order_movements',
     broadcasts: 'broadcasts',
     automations: 'automations',
+    ad_spend: 'ad_spend',
 };
 export const SenderWarningCode = {
     settingNotFound: 'settingNotFound',
@@ -1688,6 +1777,7 @@ export const ContactBatchWarning = {
     consent_time_in_future: 'consent_time_in_future',
     keys_name_two_contacts: 'keys_name_two_contacts',
     phone_consent_not_carried: 'phone_consent_not_carried',
+    email_not_verified: 'email_not_verified',
 };
 export const ContactConsentSupersededHistoryEventAction = {
     contactconsent_superseded: 'contact.consent_superseded',
@@ -1704,6 +1794,10 @@ export const ContactCoreField = {
     birthday: 'birthday',
     city: 'city',
     avatar: 'avatar',
+};
+export const ContactCreateWarning = {
+    email_not_verified: 'email_not_verified',
+    email_typo: 'email_typo',
 };
 export const ContactCreatedVia = {
     manual: 'manual',
@@ -1757,6 +1851,12 @@ export const ContactFieldOperation = {
 };
 export const ContactFieldChangedWebhookEventType = {
     contactfield_changed: 'contact.field_changed',
+};
+export const ContactMergedHistoryEventAction = {
+    contactmerged: 'contact.merged',
+};
+export const ContactMergedWebhookEventType = {
+    contactmerged: 'contact.merged',
 };
 export const ContactOptOutsCarriedHistoryEventAction = {
     contactopt_outs_carried: 'contact.opt_outs_carried',
@@ -1940,6 +2040,7 @@ export const SystemEventAction = {
     telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
     telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
     emailresubscribed: 'email.resubscribed',
+    contactmerged: 'contact.merged',
     contacterased: 'contact.erased',
     contactconsent_superseded: 'contact.consent_superseded',
     contactopt_outs_carried: 'contact.opt_outs_carried',
@@ -2178,6 +2279,7 @@ export const StepSkipReason = {
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
     no_confirmation: 'no_confirmation',
+    address_not_verified: 'address_not_verified',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -2315,6 +2417,7 @@ export const MessageOutcomeReason = {
     unsubscribed_source: 'unsubscribed_source',
     control_group: 'control_group',
     no_confirmation: 'no_confirmation',
+    address_not_verified: 'address_not_verified',
     no_destination: 'no_destination',
     contact_erased: 'contact_erased',
     no_local_time: 'no_local_time',
@@ -2437,6 +2540,7 @@ export const Permission = {
     'webhooks:manage': 'webhooks:manage',
     'sending_domains:manage': 'sending_domains:manage',
     'contacts:erase': 'contacts:erase',
+    'contacts:merge': 'contacts:merge',
     'contacts:export': 'contacts:export',
     'contacts:import': 'contacts:import',
     'custom_fields:manage': 'custom_fields:manage',
@@ -2663,6 +2767,7 @@ export const SyncRunKind = {
     import: 'import',
     reconciliation: 'reconciliation',
     warehouse_feed: 'warehouse_feed',
+    ad_spend: 'ad_spend',
 };
 export const SyncRunState = {
     running: 'running',
@@ -2670,17 +2775,6 @@ export const SyncRunState = {
     succeeded: 'succeeded',
     failed: 'failed',
     stopped: 'stopped',
-};
-export const SyncRunErrorCode = {
-    authorization_rejected: 'authorization_rejected',
-    permission_denied: 'permission_denied',
-    setup_required: 'setup_required',
-    settings_rejected: 'settings_rejected',
-    foreign_tables: 'foreign_tables',
-    records_rejected: 'records_rejected',
-    stream_unsupported: 'stream_unsupported',
-    service_unavailable: 'service_unavailable',
-    request_refused: 'request_refused',
 };
 export const SyncRunAction = {
     retry: 'retry',
@@ -2693,6 +2787,7 @@ export const SyncRunSkipReason = {
     data_invalid: 'data_invalid',
     record_unreadable: 'record_unreadable',
     record_unsupported: 'record_unsupported',
+    order_conflict: 'order_conflict',
 };
 export const VisitStartedHistoryEventAction = {
     visitstarted: 'visit.started',
@@ -2889,6 +2984,7 @@ export const WarehouseFeedStartOverReason = {
     database_moved: 'database_moved',
     table_missing: 'table_missing',
     by_hand: 'by_hand',
+    columns_gained: 'columns_gained',
 };
 export const WebhookAttemptOrigin = {
     schedule: 'schedule',

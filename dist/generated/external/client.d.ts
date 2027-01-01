@@ -1,4 +1,4 @@
-import type { AdSpendBatchUpsertHeaders, AdSpendListParams, AdSpendPage, AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreateOrganizationInvitationsInput, CreateOrganizationWorkspaceInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CreatedOrganizationInvitations, CreatedOrganizationWorkspace, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsPickWinnerHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, OrganizationMembershipResource, OrganizationPeopleDeactivateHeaders, OrganizationPeopleInviteHeaders, OrganizationPeopleListParams, OrganizationPersonPage, OrganizationWorkspacePage, OrganizationWorkspaceResource, OrganizationWorkspacesCreateHeaders, OrganizationWorkspacesListParams, OrganizationWorkspacesUpdateHeaders, PathPreviewInput, PathPreviewResult, PickBroadcastWinnerInput, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsPickWinnerHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsPickWinnerHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, TurnOnWarehouseFeedInput, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateOrganizationMembershipInput, UpdateOrganizationWorkspaceInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWarehouseFeedInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertAdSpendInput, UpsertAdSpendResult, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WarehouseFeed, WarehouseFeedsListSyncRunsParams, WarehouseFeedsLoadHeaders, WarehouseFeedsPauseHeaders, WarehouseFeedsResumeHeaders, WarehouseFeedsStartOverHeaders, WarehouseFeedsTurnOffHeaders, WarehouseFeedsTurnOnHeaders, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsPickWinnerHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
+import type { AdLinksResource, AdSpendBatchUpsertHeaders, AdSpendListParams, AdSpendPage, AdSpendReading, AdSpendReadingsListSyncRunsParams, AdSpendReadingsReadHeaders, AdSpendReadingsSettleOverlapHeaders, AdSpendReadingsTurnOffHeaders, AdSpendReadingsTurnOnHeaders, AnalyticsCampaignsListParams, AnalyticsOverviewGetParams, AnalyticsOverviewResource, ApiTokenInfo, ApiTokenPage, ApplyTagInput, AttentionList, AuditEntriesListParams, AuditEntryPage, AutomationDraftReview, AutomationPage, AutomationReport, AutomationResource, AutomationsArchiveHeaders, AutomationsCreateHeaders, AutomationsDeactivateHeaders, AutomationsListParams, AutomationsPublishHeaders, AutomationsReportParams, AutomationsRevertHeaders, AutomationsUnarchiveHeaders, AutomationsUpdateHeaders, BrandKitResource, BroadcastPage, BroadcastReport, BroadcastReview, BroadcastSummary, BroadcastsListParams, BusinessEventDeliveriesListParams, BusinessEventDeliveriesRetryHeaders, BusinessEventDeliveryPage, BusinessEventDeliveryResource, CampaignReport, CapturedMessagePage, CapturedMessageResource, CapturedMessagesListParams, ConfirmationPage, ConfirmationRequestResult, ConfirmationRequestsCreateHeaders, ConfirmationResource, ConfirmationsCreateHeaders, ConfirmationsListParams, ConnectionCheck, ConnectionDependencies, ConnectionOptionsInput, ConnectionOptionsPage, ConnectionPage, ConnectionResource, ConnectionsCreateHeaders, ConnectionsListParams, ConnectionsPauseHeaders, ConnectionsResumeHeaders, ConnectionsUpdateHeaders, ContactConsent, ContactExportDocument, ContactPage, ContactResource, ContactTagPage, ContactsBatchUpsertHeaders, ContactsCreateHeaders, ContactsListParams, ContactsUpdateHeaders, ControlGroupReport, CreateApiTokenInput, CreateApiTokenResponse, CreateAutomationInput, CreateConfirmationInput, CreateConnectionInput, CreateContactInput, CreateEmailBroadcastInput, CreateIntegrationInput, CreateOrganizationInvitationsInput, CreateOrganizationWorkspaceInput, CreatePreferenceLinkInput, CreateRuleInput, CreateSegmentInput, CreateSendingDomainInput, CreateSmsBroadcastInput, CreateSuppressionInput, CreateTelegramBroadcastInput, CreateTemplateInput, CreateTopicInput, CreateUnsubscribeInput, CreateWebhookInput, CreateWhatsAppBroadcastInput, CreateWorkspaceResultInput, CreatedContact, CreatedOrganizationInvitations, CreatedOrganizationWorkspace, CustomFieldPage, CustomFieldResource, CustomFieldUnreadCount, CustomFieldsListParams, CustomFieldsUnreadCountParams, CustomFieldsUpdateHeaders, CustomerImportPageInput, CustomerImportPreview, DestinationState, DryRunHttpStepInput, DryRunHttpStepResult, DryRunRuleInput, EmailBroadcastResource, EmailBroadcastsArchiveHeaders, EmailBroadcastsCancelHeaders, EmailBroadcastsCreateHeaders, EmailBroadcastsDeleteSegmentHeaders, EmailBroadcastsPickWinnerHeaders, EmailBroadcastsReviewParams, EmailBroadcastsScheduleHeaders, EmailBroadcastsSetSegmentHeaders, EmailBroadcastsTestSendHeaders, EmailBroadcastsUnarchiveHeaders, EmailBroadcastsUnscheduleHeaders, EmailBroadcastsUpdateHeaders, EmailSchemaResult, EmailsSendHeaders, EngagementTrackingConsentPage, EngagementTrackingConsentResource, EngagementTrackingGrantsCreateHeaders, EngagementTrackingListParams, EngagementTrackingRefusalsCreateHeaders, EnrollmentPage, EnrollmentResource, EnrollmentTimeline, EnrollmentsListParams, EntityId, EventActionList, EventPage, EventPropertiesListParams, EventPropertyList, EventResource, EventsCreateHeaders, EventsListParams, ImagePage, ImageResource, ImagesCreateHeaders, ImagesListParams, IntegrationKeyRotation, IntegrationKeyRotationsCreateHeaders, IntegrationPage, IntegrationResource, IntegrationWhatsappTestSendHeaders, IntegrationsCreateHeaders, IntegrationsListParams, IntegrationsUpdateHeaders, IssueTelegramStartLinkInput, IssueWhatsAppStartLinkInput, LiftUnsubscribeResult, LintEmailInput, LintEmailResult, LookupContactInput, LookupContactResult, LookupDestinationInput, MessagePage, MessageResource, MessagesListForContactParams, MessagesListParams, OrganizationMembershipResource, OrganizationPeopleDeactivateHeaders, OrganizationPeopleInviteHeaders, OrganizationPeopleListParams, OrganizationPersonPage, OrganizationWorkspacePage, OrganizationWorkspaceResource, OrganizationWorkspacesCreateHeaders, OrganizationWorkspacesListParams, OrganizationWorkspacesUpdateHeaders, PathPreviewInput, PathPreviewResult, PickBroadcastWinnerInput, PreferenceLinkResource, PreferenceLinksCreateHeaders, PreviewSegmentInput, PreviewSegmentResult, PrivacyErasureInput, PrivacyErasuresCreateHeaders, PrivacyRequestInput, ProblemDetails, ProviderCatalogList, RecordEngagementTrackingInput, RecordEventsInput, RecordEventsResult, RecordedEngagementTrackingConsent, RedeliverWebhookInput, ReorderWorkspaceResultsInput, RuleDraftReview, RuleDryRunResource, RuleFiringPage, RuleFiringsListParams, RulePage, RuleResource, RulesCreateHeaders, RulesDeactivateHeaders, RulesListParams, RulesPublishHeaders, RulesRevertHeaders, RulesUpdateHeaders, ScheduleBroadcastInput, SegmentPage, SegmentResource, SegmentUseList, SegmentVersionPage, SegmentVersionResource, SegmentVersionsListParams, SegmentsArchiveHeaders, SegmentsCreateHeaders, SegmentsListParams, SegmentsUnarchiveHeaders, SegmentsUpdateHeaders, SendTransactionalEmailInput, SendingDomainPage, SendingDomainRatesList, SendingDomainRatesListParams, SendingDomainResource, SendingDomainsCreateHeaders, SendingDomainsListParams, SendingDomainsVerifyHeaders, SendingRules, SetBroadcastSegmentInput, SetStreamImportInput, SetTrackingDomainInput, SettleAdSpendOverlapInput, SkippedEntriesListParams, SkippedEntryPage, SmsBroadcastResource, SmsBroadcastsArchiveHeaders, SmsBroadcastsCancelHeaders, SmsBroadcastsCreateHeaders, SmsBroadcastsDeleteSegmentHeaders, SmsBroadcastsPickWinnerHeaders, SmsBroadcastsReviewParams, SmsBroadcastsScheduleHeaders, SmsBroadcastsSetSegmentHeaders, SmsBroadcastsTestSendHeaders, SmsBroadcastsUnarchiveHeaders, SmsBroadcastsUnscheduleHeaders, SmsBroadcastsUpdateHeaders, StreamImport, StreamImportsListSyncRunsParams, StreamImportsPauseHeaders, StreamImportsResumeHeaders, StreamImportsStartHeaders, SuppressionPage, SuppressionResource, SuppressionsCreateHeaders, SuppressionsListParams, SyncRunPage, TagPage, TagResource, TagsApplyHeaders, TagsListForContactParams, TagsListParams, TelegramBroadcastResource, TelegramBroadcastsArchiveHeaders, TelegramBroadcastsCancelHeaders, TelegramBroadcastsCreateHeaders, TelegramBroadcastsDeleteSegmentHeaders, TelegramBroadcastsPickWinnerHeaders, TelegramBroadcastsReviewParams, TelegramBroadcastsScheduleHeaders, TelegramBroadcastsSetSegmentHeaders, TelegramBroadcastsUnarchiveHeaders, TelegramBroadcastsUnscheduleHeaders, TelegramBroadcastsUpdateHeaders, TelegramStartLinkResource, TelegramStartLinksIssueHeaders, TemplatePage, TemplateResource, TemplatesCreateHeaders, TemplatesListParams, TemplatesUpdateHeaders, TestSendEmailBroadcastInput, TestSendEmailBroadcastResult, TestSendSmsBroadcastInput, TestSendWhatsAppInput, TestWebhookInput, TokensCreateHeaders, TokensListParams, TopicPage, TopicResource, TopicSubscription, TopicSubscriptionChange, TopicSubscriptionList, TopicsArchiveHeaders, TopicsCreateHeaders, TopicsListParams, TopicsUnarchiveHeaders, TopicsUpdateHeaders, TrackingDomainList, TrackingDomainResource, TrackingDomainsCreateHeaders, TrackingDomainsVerifyHeaders, TurnOnWarehouseFeedInput, UnsubscribeLiftsCreateHeaders, UnsubscribePage, UnsubscribeResource, UnsubscribesCreateHeaders, UnsubscribesListParams, UpdateAutomationInput, UpdateConnectionInput, UpdateContactInput, UpdateCustomFieldInput, UpdateEmailBroadcastInput, UpdateIntegrationInput, UpdateOrganizationMembershipInput, UpdateOrganizationWorkspaceInput, UpdateRuleInput, UpdateSegmentInput, UpdateSendingDomainInput, UpdateSmsBroadcastInput, UpdateTelegramBroadcastInput, UpdateTemplateInput, UpdateTopicInput, UpdateWarehouseFeedInput, UpdateWebhookInput, UpdateWhatsAppBroadcastInput, UpdateWorkspaceResultInput, UpsertAdSpendInput, UpsertAdSpendResult, UpsertContactsInput, UpsertContactsResult, VersionNumber, VisitorsDeleteParams, WarehouseFeed, WarehouseFeedsListSyncRunsParams, WarehouseFeedsLoadHeaders, WarehouseFeedsPauseHeaders, WarehouseFeedsResumeHeaders, WarehouseFeedsStartOverHeaders, WarehouseFeedsTurnOffHeaders, WarehouseFeedsTurnOnHeaders, WebhookAttemptPage, WebhookAttemptResource, WebhookAttemptsListParams, WebhookPage, WebhookRedeliveriesCreateHeaders, WebhookRedelivery, WebhookResource, WebhookSecretRotation, WebhookSecretRotationsCreateHeaders, WebhookTestResult, WebhooksCreateHeaders, WebhooksCreateTestDeliveryHeaders, WebhooksListParams, WebhooksUpdateHeaders, WhatsAppBroadcastResource, WhatsAppStartLinkResource, WhatsAppTemplateList, WhatsappBroadcastsArchiveHeaders, WhatsappBroadcastsCancelHeaders, WhatsappBroadcastsCreateHeaders, WhatsappBroadcastsDeleteSegmentHeaders, WhatsappBroadcastsPickWinnerHeaders, WhatsappBroadcastsReviewParams, WhatsappBroadcastsScheduleHeaders, WhatsappBroadcastsSetSegmentHeaders, WhatsappBroadcastsUnarchiveHeaders, WhatsappBroadcastsUnscheduleHeaders, WhatsappBroadcastsUpdateHeaders, WhatsappStartLinksIssueHeaders, WorkspaceResource, WorkspaceResultList, WorkspaceResultResource, WorkspaceResultSuggestions, WorkspaceResultsCreateHeaders, WorkspaceResultsReorderHeaders, WorkspaceResultsUpdateHeaders } from './models.ts';
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -53,9 +53,11 @@ export declare const getAdSpendBatchUpsertUrl: () => string;
 /**
  * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
  * again replaces the one before, so send the last days again whenever the platform corrects them. A
- * day the platform no longer reports is sent as a row that spent `0`.
+ * day the platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+ * campaigns and days deletes your rows when a member chose so, and else both are added up.
  *
- * A row that is refused does not stop the others. Two rows of one request for the same account,
+ * A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
+ * whole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,
  * campaign and day are both refused: add up what they spent first.
  * @summary Create or replace many rows of ad spend
  */
@@ -82,10 +84,64 @@ export type adSpendDeleteResponse = (adSpendDeleteResponseSuccess | adSpendDelet
 export declare const getAdSpendDeleteUrl: (adSpendId: string) => string;
 /**
  * Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes
- * the entry in the console
+ * the entry in the app
  * @summary Delete a row of ad spend
  */
 export declare const adSpendDelete: (adSpendId: string, options?: RequestInit) => Promise<adSpendDeleteResponse>;
+export type adLinksGetResponse200 = {
+    data: AdLinksResource;
+    status: 200;
+};
+export type adLinksGetResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adLinksGetResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adLinksGetResponseSuccess = (adLinksGetResponse200) & {
+    headers: Headers;
+};
+export type adLinksGetResponseError = (adLinksGetResponse429 | adLinksGetResponseDefault) & {
+    headers: Headers;
+};
+export type adLinksGetResponse = (adLinksGetResponseSuccess | adLinksGetResponseError);
+export declare const getAdLinksGetUrl: () => string;
+/**
+ * Read the query parameters to paste into each ad platform, and whether visits tagged by them have arrived in the last 30 days. Needs the analytics:read
+ * scope.
+ * @summary Read the ad link suffixes
+ */
+export declare const adLinksGet: (options?: RequestInit) => Promise<adLinksGetResponse>;
+export type analyticsCampaignsListResponse200 = {
+    data: CampaignReport;
+    status: 200;
+};
+export type analyticsCampaignsListResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type analyticsCampaignsListResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type analyticsCampaignsListResponseSuccess = (analyticsCampaignsListResponse200) & {
+    headers: Headers;
+};
+export type analyticsCampaignsListResponseError = (analyticsCampaignsListResponse429 | analyticsCampaignsListResponseDefault) & {
+    headers: Headers;
+};
+export type analyticsCampaignsListResponse = (analyticsCampaignsListResponseSuccess | analyticsCampaignsListResponseError);
+export declare const getAnalyticsCampaignsListUrl: (params?: AnalyticsCampaignsListParams) => string;
+/**
+ * Read what each campaign cost and brought over a period, the last 30 days without dates. An Order
+ * belongs to the last source before it that is not direct, within the Ad window. This is another rule
+ * than that of `attributedRevenue`, the credit of messages: an Order may stand in both, so never add
+ * the two up. Never add up amounts of two currencies.
+ * @summary Read the report of campaigns
+ */
+export declare const analyticsCampaignsList: (params?: AnalyticsCampaignsListParams, options?: RequestInit) => Promise<analyticsCampaignsListResponse>;
 export type analyticsOverviewGetResponse200 = {
     data: AnalyticsOverviewResource;
     status: 200;
@@ -402,7 +458,7 @@ export type automationsPublishResponseError = (automationsPublishResponse412 | a
 export type automationsPublishResponse = (automationsPublishResponseSuccess | automationsPublishResponseError);
 export declare const getAutomationsPublishUrl: (automationId: string) => string;
 /**
- * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.
+ * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.
  * @summary Publish an Automation
  */
 export declare const automationsPublish: (automationId: string, headers: AutomationsPublishHeaders, options?: RequestInit) => Promise<automationsPublishResponse>;
@@ -963,6 +1019,156 @@ export declare const getConnectionsDeleteUrl: (connectionId: string) => string;
  * @summary Delete a Connection
  */
 export declare const connectionsDelete: (connectionId: string, options?: RequestInit) => Promise<connectionsDeleteResponse>;
+export type adSpendReadingsGetResponse200 = {
+    data: AdSpendReading;
+    status: 200;
+};
+export type adSpendReadingsGetResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsGetResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsGetResponseSuccess = (adSpendReadingsGetResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsGetResponseError = (adSpendReadingsGetResponse429 | adSpendReadingsGetResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsGetResponse = (adSpendReadingsGetResponseSuccess | adSpendReadingsGetResponseError);
+export declare const getAdSpendReadingsGetUrl: (connectionId: string) => string;
+/**
+ * Read whether and how the Connection's ad spend is read.
+ * @summary Read a Connection's ad spend reading
+ */
+export declare const adSpendReadingsGet: (connectionId: string, options?: RequestInit) => Promise<adSpendReadingsGetResponse>;
+export type adSpendReadingsReadResponse200 = {
+    data: AdSpendReading;
+    status: 200;
+};
+export type adSpendReadingsReadResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsReadResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsReadResponseSuccess = (adSpendReadingsReadResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsReadResponseError = (adSpendReadingsReadResponse429 | adSpendReadingsReadResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsReadResponse = (adSpendReadingsReadResponseSuccess | adSpendReadingsReadResponseError);
+export declare const getAdSpendReadingsReadUrl: (connectionId: string) => string;
+/**
+ * Read now, beside the daily read. Refused with `409` in the states `overlap` and `paused`.
+ * @summary Read ad spend now
+ */
+export declare const adSpendReadingsRead: (connectionId: string, headers?: AdSpendReadingsReadHeaders, options?: RequestInit) => Promise<adSpendReadingsReadResponse>;
+export type adSpendReadingsSettleOverlapResponse200 = {
+    data: AdSpendReading;
+    status: 200;
+};
+export type adSpendReadingsSettleOverlapResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsSettleOverlapResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsSettleOverlapResponseSuccess = (adSpendReadingsSettleOverlapResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsSettleOverlapResponseError = (adSpendReadingsSettleOverlapResponse429 | adSpendReadingsSettleOverlapResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsSettleOverlapResponse = (adSpendReadingsSettleOverlapResponseSuccess | adSpendReadingsSettleOverlapResponseError);
+export declare const getAdSpendReadingsSettleOverlapUrl: (connectionId: string) => string;
+/**
+ * Go on with a reading that waits for a choice, and say what becomes of the spend given in the places of `overlap`, now and in later reads. Refused with `409` when none waits, or when other places wait than `places` names: read them again. A paused reading takes the choice too.
+ * @summary Settle an overlap of ad spend
+ */
+export declare const adSpendReadingsSettleOverlap: (connectionId: string, settleAdSpendOverlapInput: SettleAdSpendOverlapInput, headers?: AdSpendReadingsSettleOverlapHeaders, options?: RequestInit) => Promise<adSpendReadingsSettleOverlapResponse>;
+export type adSpendReadingsListSyncRunsResponse200 = {
+    data: SyncRunPage;
+    status: 200;
+};
+export type adSpendReadingsListSyncRunsResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsListSyncRunsResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsListSyncRunsResponseSuccess = (adSpendReadingsListSyncRunsResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsListSyncRunsResponseError = (adSpendReadingsListSyncRunsResponse429 | adSpendReadingsListSyncRunsResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsListSyncRunsResponse = (adSpendReadingsListSyncRunsResponseSuccess | adSpendReadingsListSyncRunsResponseError);
+export declare const getAdSpendReadingsListSyncRunsUrl: (connectionId: string, params?: AdSpendReadingsListSyncRunsParams) => string;
+/**
+ * List the reads of the Connection's ad spend, newest first. A run is removed 30 days after it finished.
+ * @summary List the Sync runs of ad spend
+ */
+export declare const adSpendReadingsListSyncRuns: (connectionId: string, params?: AdSpendReadingsListSyncRunsParams, options?: RequestInit) => Promise<adSpendReadingsListSyncRunsResponse>;
+export type adSpendReadingsTurnOffResponse200 = {
+    data: AdSpendReading;
+    status: 200;
+};
+export type adSpendReadingsTurnOffResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsTurnOffResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsTurnOffResponseSuccess = (adSpendReadingsTurnOffResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsTurnOffResponseError = (adSpendReadingsTurnOffResponse429 | adSpendReadingsTurnOffResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsTurnOffResponse = (adSpendReadingsTurnOffResponseSuccess | adSpendReadingsTurnOffResponseError);
+export declare const getAdSpendReadingsTurnOffUrl: (connectionId: string) => string;
+/**
+ * Read no more. The spend that was read stays.
+ * @summary Turn off reading ad spend
+ */
+export declare const adSpendReadingsTurnOff: (connectionId: string, headers?: AdSpendReadingsTurnOffHeaders, options?: RequestInit) => Promise<adSpendReadingsTurnOffResponse>;
+export type adSpendReadingsTurnOnResponse200 = {
+    data: AdSpendReading;
+    status: 200;
+};
+export type adSpendReadingsTurnOnResponse429 = {
+    data: ProblemDetails;
+    status: 429;
+};
+export type adSpendReadingsTurnOnResponseDefault = {
+    data: ProblemDetails;
+    status: Exclude<HTTPStatusCodes, 200 | 429>;
+};
+export type adSpendReadingsTurnOnResponseSuccess = (adSpendReadingsTurnOnResponse200) & {
+    headers: Headers;
+};
+export type adSpendReadingsTurnOnResponseError = (adSpendReadingsTurnOnResponse429 | adSpendReadingsTurnOnResponseDefault) & {
+    headers: Headers;
+};
+export type adSpendReadingsTurnOnResponse = (adSpendReadingsTurnOnResponseSuccess | adSpendReadingsTurnOnResponseError);
+export declare const getAdSpendReadingsTurnOnUrl: (connectionId: string) => string;
+/**
+ * Read the Connection's ad spend from now on: the history first, then the last 30 days anew each day. Refused with `409` when the provider tells none.
+ * @summary Turn on reading ad spend
+ */
+export declare const adSpendReadingsTurnOn: (connectionId: string, headers?: AdSpendReadingsTurnOnHeaders, options?: RequestInit) => Promise<adSpendReadingsTurnOnResponse>;
 export type connectionsDeleteAuthorizationResponse204 = {
     data: void;
     status: 204;
@@ -1614,7 +1820,7 @@ export declare const getContactsListUrl: (params?: ContactsListParams) => string
  */
 export declare const contactsList: (params?: ContactsListParams, options?: RequestInit) => Promise<contactsListResponse>;
 export type contactsCreateResponse201 = {
-    data: ContactResource;
+    data: CreatedContact;
     status: 201;
 };
 export type contactsCreateResponse429 = {
@@ -1812,15 +2018,15 @@ export declare const getConfirmationRequestsCreateUrl: (contactId: string) => st
 /**
  * Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is
  * sent by a job through the Workspace's confirmation email, whose link records a Confirmation with
- * provenance `double_opt_in` when the person presses Confirm. An address that already holds a
- * Confirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`
+ * provenance `double_opt_in` and verifies the address when the person presses Confirm. A verified
+ * address that holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are `sent`. 409 `confirmation_email_required`
  * while the Workspace has no confirmation email set up; 409 when the address opted out of
  * everything or is suppressed, naming which: soliciting a person who left is itself a violation,
  * and only the person returns, through a form or the Preference page. 400 when the contact has no
  * email address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a
  * fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an
- * address across all its Workspaces. It works whether or not the Workspace requires confirmed
- * opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
+ * address across all its Workspaces. It works whether or not the Workspace requires a
+ * Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
  * @summary Send a Confirmation request
  */
 export declare const confirmationRequestsCreate: (contactId: string, headers?: ConfirmationRequestsCreateHeaders, options?: RequestInit) => Promise<confirmationRequestsCreateResponse>;
@@ -2414,7 +2620,7 @@ export type emailBroadcastsScheduleResponseError = (emailBroadcastsScheduleRespo
 export type emailBroadcastsScheduleResponse = (emailBroadcastsScheduleResponseSuccess | emailBroadcastsScheduleResponseError);
 export declare const getEmailBroadcastsScheduleUrl: (broadcastId: string) => string;
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule an email Broadcast
  */
 export declare const emailBroadcastsSchedule: (broadcastId: string, scheduleBroadcastInput: ScheduleBroadcastInput, headers: EmailBroadcastsScheduleHeaders, options?: RequestInit) => Promise<emailBroadcastsScheduleResponse>;
@@ -3129,7 +3335,7 @@ export type initialTokensCreateResponseError = (initialTokensCreateResponse429 |
 export type initialTokensCreateResponse = (initialTokensCreateResponseSuccess | initialTokensCreateResponseError);
 export declare const getInitialTokensCreateUrl: () => string;
 /**
- * Create the first API token of a Workspace from the Instance's bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+ * Create the first API token of a Workspace from the Instance's bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the app. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
  * @summary Create the first API token
  */
 export declare const initialTokensCreate: (createApiTokenInput: CreateApiTokenInput, options?: RequestInit) => Promise<initialTokensCreateResponse>;
@@ -3549,7 +3755,7 @@ export type organizationWorkspacesCreateResponseError = (organizationWorkspacesC
 export type organizationWorkspacesCreateResponse = (organizationWorkspacesCreateResponseSuccess | organizationWorkspacesCreateResponseError);
 export declare const getOrganizationWorkspacesCreateUrl: (organizationId: EntityId) => string;
 /**
- * Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is
+ * Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is
  * an Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
  * answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
  * repeat answers the Workspace that request made, with a null
@@ -3750,7 +3956,7 @@ export type providersListResponseError = (providersListResponse429 | providersLi
 export type providersListResponse = (providersListResponseSuccess | providersListResponseError);
 export declare const getProvidersListUrl: () => string;
 /**
- * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
+ * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the app.
  * @summary List Providers
  */
 export declare const providersList: (options?: RequestInit) => Promise<providersListResponse>;
@@ -4723,7 +4929,7 @@ export type smsBroadcastsScheduleResponseError = (smsBroadcastsScheduleResponse4
 export type smsBroadcastsScheduleResponse = (smsBroadcastsScheduleResponseSuccess | smsBroadcastsScheduleResponseError);
 export declare const getSmsBroadcastsScheduleUrl: (broadcastId: string) => string;
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule an SMS Broadcast
  */
 export declare const smsBroadcastsSchedule: (broadcastId: string, scheduleBroadcastInput: ScheduleBroadcastInput, headers: SmsBroadcastsScheduleHeaders, options?: RequestInit) => Promise<smsBroadcastsScheduleResponse>;
@@ -5257,7 +5463,7 @@ export type telegramBroadcastsScheduleResponseError = (telegramBroadcastsSchedul
 export type telegramBroadcastsScheduleResponse = (telegramBroadcastsScheduleResponseSuccess | telegramBroadcastsScheduleResponseError);
 export declare const getTelegramBroadcastsScheduleUrl: (broadcastId: string) => string;
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule a Telegram Broadcast
  */
 export declare const telegramBroadcastsSchedule: (broadcastId: string, scheduleBroadcastInput: ScheduleBroadcastInput, headers: TelegramBroadcastsScheduleHeaders, options?: RequestInit) => Promise<telegramBroadcastsScheduleResponse>;
@@ -5945,7 +6151,7 @@ export declare const getUnsubscribeLiftsCreateUrl: () => string;
  * `broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
  * `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success
  * that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
- * Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
+ * Confirmation: a contact whose consent is required still needs one for an address that left
  * everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
  * Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
  * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
@@ -6554,7 +6760,7 @@ export type whatsappBroadcastsScheduleResponseError = (whatsappBroadcastsSchedul
 export type whatsappBroadcastsScheduleResponse = (whatsappBroadcastsScheduleResponseSuccess | whatsappBroadcastsScheduleResponseError);
 export declare const getWhatsappBroadcastsScheduleUrl: (broadcastId: string) => string;
 /**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  * @summary Schedule a WhatsApp Broadcast
  */
 export declare const whatsappBroadcastsSchedule: (broadcastId: string, scheduleBroadcastInput: ScheduleBroadcastInput, headers: WhatsappBroadcastsScheduleHeaders, options?: RequestInit) => Promise<whatsappBroadcastsScheduleResponse>;
@@ -6720,14 +6926,14 @@ export type workspaceGetResponseError = (workspaceGetResponse429 | workspaceGetR
 export type workspaceGetResponse = (workspaceGetResponseSuccess | workspaceGetResponseError);
 export declare const getWorkspaceGetUrl: () => string;
 /**
- * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read
+ * Read the Workspace the token acts in: its name, postal address, whether marketing email needs a Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap. Read
  * the postal address before arming marketing email: an empty one refuses it, and only a person
  * can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
- * person states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what
- * remains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know
- * whether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking
+ * person states the Consent statement in the app. Read the Send cap to explain a slow send or to plan one: a send larger than what
+ * remains of it in the last 24 hours goes out over more than a day. Read
+ * `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email reaches it. Read the Engagement tracking
  * default to know whether a Destination with no consent recorded is tracked. Read-only: no
- * operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
+ * operation changes the Send cap, the postal address, `requireVerifiedAddress` or the Engagement tracking
  * default.
  * @summary Read the Workspace
  */
@@ -6942,7 +7148,7 @@ export declare const getWorkspaceControlGroupReportUrl: () => string;
  * each difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,
  * not credited figures, to tell what the marketing adds: a credited Order or Result may have come
  * anyway. Empty while the Control group was never on; only a person
- * turns it on, resets it or changes its share, in the console.
+ * turns it on, resets it or changes its share, in the app.
  * @summary Read the Control group report
  */
 export declare const workspaceControlGroupReport: (options?: RequestInit) => Promise<workspaceControlGroupReportResponse>;
@@ -6970,7 +7176,7 @@ export declare const getWorkspaceSendingRulesUrl: () => string;
  * Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that
  * waits or is skipped: a Frequency cap limits the marketing messages one Destination receives per
  * period, and a Sending window the hours a marketing text goes out in the recipient's local time.
- * Read-only: only a person changes them, in the console's Workspace settings.
+ * Read-only: only a person changes them, in the app's Workspace settings.
  * @summary Read the sending rules
  */
 export declare const workspaceSendingRules: (options?: RequestInit) => Promise<workspaceSendingRulesResponse>;

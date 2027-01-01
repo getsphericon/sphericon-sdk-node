@@ -4,7 +4,7 @@ A typed client of Sphericon's external API (`/api`) for your server: upsert cont
 events, send transactional email and everything else the API offers. Every function is generated
 from the OpenAPI document of the API, so its names and types follow the contract.
 
-Generated from Sphericon v0.32.0.
+Generated from Sphericon v0.34.0.
 
 ## Install
 

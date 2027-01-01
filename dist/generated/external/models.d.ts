@@ -6,7 +6,7 @@
  *
  * What a client may rely on, for every operation (ADR 0222):
  *
- * - **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the console; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.
+ * - **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the app; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.
  * - **The credential of a Workspace is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
  * - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
  * - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
@@ -95,6 +95,66 @@ export interface AccountCallback {
  */
 export type AdCampaignName = string;
 /**
+ * What a person does with a link suffix in its ad platform
+ */
+export type AdLinkStep = typeof AdLinkStep[keyof typeof AdLinkStep];
+export declare const AdLinkStep: {
+    readonly paste: 'paste';
+    readonly name_campaigns: 'name_campaigns';
+    readonly add_to_address: 'add_to_address';
+};
+/**
+ * The query parameters to paste into one ad platform, with the platform's own placeholders
+ */
+export interface AdLink {
+    id: string;
+    /** The platform's name */
+    name: string;
+    /** The field the step is about, in the platform's own words */
+    field: string;
+    step: AdLinkStep;
+    suffix: string;
+}
+/**
+ * A run of Report days, calendar days in the Workspace time zone (ADR 0057)
+ */
+export interface AnalyticsDays {
+    /** The first Report day, `YYYY-MM-DD` */
+    from: string;
+    /** The last Report day, included */
+    to: string;
+}
+export type Timestamp = string;
+/**
+ * Paid visits of one tagging that came without a `utm_id`
+ */
+export interface UntaggedPaidVisits {
+    /** `utm_source`, empty when the address had none */
+    source: string;
+    /** `utm_medium`, empty when the address had none */
+    medium: string;
+    /** `utm_campaign`, empty when the address had none */
+    campaign: string;
+    /** `gclid`, `msclkid` or `ttclid` when the ad's platform added that click ID, else empty */
+    clickId: string;
+    visits: number;
+    lastAt: Timestamp;
+}
+/**
+ * The link suffixes of the ad platforms, and whether visits tagged by them arrive
+ */
+export interface AdLinksResource {
+    links: AdLink[];
+    /** The Report days the arrivals are read over: the last 30 */
+    period: AnalyticsDays;
+    /** When the last visit of the period with a `utm_id` came; null when none did */
+    lastTaggedAt: Timestamp | null;
+    /** The paid visits of the period that came without a `utm_id` */
+    untaggedVisits: number;
+    /** The largest groups of them, 20 at most */
+    untagged: UntaggedPaidVisits[];
+}
+/**
  * What an advertising platform calls an ad account or a campaign, such as `1234567890`
  * @maxLength 100
  */
@@ -179,7 +239,6 @@ export interface FieldProblem {
     /** A human-readable explanation of this field's refusal */
     detail: string;
 }
-export type Timestamp = string;
 /**
  * What a development server adds to a 500 so the page can show the fault; a production
  * Instance never sends it
@@ -374,6 +433,31 @@ export declare const AdSpendOrigin: {
     readonly file: 'file';
     readonly api: 'api';
     readonly manual: 'manual';
+    readonly connection: 'connection';
+};
+/**
+ * A place that holds ad spend of the same campaigns and days.
+ */
+export interface AdSpendOverlap {
+    /** Who gave it. */
+    origin: AdSpendOrigin;
+    /** The ad account; null for the rows of none. */
+    accountId: string | null;
+    /**
+       * The first campaigns, by name, or by id where there is none.
+       * @maxItems 10
+       */
+    campaigns: string[];
+    /** How many campaigns there are beyond those. */
+    moreCampaigns: number;
+}
+/**
+ * What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about.
+ */
+export type AdSpendOverlapChoice = typeof AdSpendOverlapChoice[keyof typeof AdSpendOverlapChoice];
+export declare const AdSpendOverlapChoice: {
+    readonly replace: 'replace';
+    readonly add: 'add';
 };
 /**
  * What one advertising campaign spent on one day, as one origin gave it
@@ -381,7 +465,7 @@ export declare const AdSpendOrigin: {
 export interface AdSpendResource {
     /** Unique identifier: it stays when the row is sent again */
     id: EntityId;
-    /** Where the row came from. Rows of two origins stand side by side */
+    /** Where the row came from. Rows of two origins stand side by side, unless a Connection replaces the others */
     origin: AdSpendOrigin;
     /** The ad account; null when the origin named none */
     accountId: string | null;
@@ -414,6 +498,65 @@ export interface AdSpendPage {
     totalItems: number;
     /** How many pages the list holds at this `pageSize`; 0 for an empty list */
     totalPages: number;
+}
+/**
+ * A place that spend was given in, as `overlap` names it.
+ */
+export interface AdSpendPlace {
+    /** Who gave it. */
+    origin: AdSpendOrigin;
+    /** The ad account; null for the rows of none. */
+    accountId: AdPlatformId | null;
+}
+/**
+ * Where the reading of a Connection's ad spend stands.
+ */
+export type AdSpendReadingState = typeof AdSpendReadingState[keyof typeof AdSpendReadingState];
+export declare const AdSpendReadingState: {
+    readonly history: 'history';
+    readonly following: 'following';
+    readonly overlap: 'overlap';
+    readonly paused: 'paused';
+};
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+export declare const SyncRunErrorCode: {
+    readonly authorization_rejected: 'authorization_rejected';
+    readonly permission_denied: 'permission_denied';
+    readonly setup_required: 'setup_required';
+    readonly settings_rejected: 'settings_rejected';
+    readonly foreign_tables: 'foreign_tables';
+    readonly records_rejected: 'records_rejected';
+    readonly stream_unsupported: 'stream_unsupported';
+    readonly service_unavailable: 'service_unavailable';
+    readonly request_refused: 'request_refused';
+};
+/**
+ * The reading of a Connection's ad spend that is turned on.
+ */
+export interface AdSpendReadingSettings {
+    /** Where it stands. */
+    state: AdSpendReadingState;
+    /** When a period was last read whole; null before the first. */
+    lastReadAt: Timestamp | null;
+    /** When the next read or try is due; null while the reading waits or is paused. */
+    nextReadAt: Timestamp | null;
+    /** Why the last read failed; null once one succeeds. */
+    error: SyncRunErrorCode | null;
+    /**
+       * While the reading waits for a choice, the first places without one that it met.
+       * @maxItems 50
+       */
+    overlap: AdSpendOverlap[];
+}
+/**
+ * The reading of a Connection's ad spend.
+ */
+export interface AdSpendReading {
+    /** Null while it is not turned on. */
+    reading: AdSpendReadingSettings | null;
 }
 export type AnalyticsEmailRowChannel = typeof AnalyticsEmailRowChannel[keyof typeof AnalyticsEmailRowChannel];
 export declare const AnalyticsEmailRowChannel: {
@@ -709,15 +852,6 @@ export interface AnalyticsContacts {
     created: number;
     /** Contacts created in the period before */
     previousCreated: number;
-}
-/**
- * A run of Report days, calendar days in the Workspace time zone (ADR 0057)
- */
-export interface AnalyticsDays {
-    /** The first Report day, `YYYY-MM-DD` */
-    from: string;
-    /** The last Report day, included */
-    to: string;
 }
 /**
  * The step of a report's series: a Report day, a week from Monday, or a calendar month
@@ -1137,12 +1271,15 @@ export declare const AttentionKind: {
     readonly webhookDisabled: 'webhookDisabled';
     readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
     readonly warehouseFeedFailing: 'warehouseFeedFailing';
+    readonly adSpendReadingFailing: 'adSpendReadingFailing';
+    readonly adSpendOverlap: 'adSpendOverlap';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
     readonly integrationNumberlessMessages: 'integrationNumberlessMessages';
     readonly postalAddressMissing: 'postalAddressMissing';
     readonly consentStatementMissing: 'consentStatementMissing';
+    readonly verifiedAddressRuleHeldBack: 'verifiedAddressRuleHeldBack';
     readonly notifyCapReached: 'notifyCapReached';
     readonly mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain';
     readonly eventSourceQuiet: 'eventSourceQuiet';
@@ -1247,7 +1384,7 @@ export interface AttentionItem {
     severity: AttentionSeverity;
     /** Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164). */
     affectedAutomations?: AttentionAutomationObject[];
-    /** The affected object, null when the console's item has no individual object. */
+    /** The affected object, null when the app's item has no individual object. */
     object: AttentionObject | null;
     /** When the problem began, when known. */
     since: Timestamp | null;
@@ -1306,7 +1443,7 @@ export declare const AttentionOpenedWebhookEventType: {
  * What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here.
  */
 export interface WebhookChangeSource {
-    /** The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it. */
+    /** The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User signed in to the app. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it. */
     kind: string;
     /** The API token of an `api_token` change, by its id: a receiver that writes with the token knows its own changes by it. Null for every other kind */
     apiTokenId: EntityId | null;
@@ -1422,12 +1559,15 @@ export declare const AttentionWebhookKind: {
     readonly webhookDisabled: 'webhookDisabled';
     readonly webhookDeliveriesLate: 'webhookDeliveriesLate';
     readonly warehouseFeedFailing: 'warehouseFeedFailing';
+    readonly adSpendReadingFailing: 'adSpendReadingFailing';
+    readonly adSpendOverlap: 'adSpendOverlap';
     readonly sendingDomainNotBulkReady: 'sendingDomainNotBulkReady';
     readonly integrationNoInboundAdapter: 'integrationNoInboundAdapter';
     readonly integrationSilentIngestHook: 'integrationSilentIngestHook';
     readonly integrationNumberlessMessages: 'integrationNumberlessMessages';
     readonly postalAddressMissing: 'postalAddressMissing';
     readonly consentStatementMissing: 'consentStatementMissing';
+    readonly verifiedAddressRuleHeldBack: 'verifiedAddressRuleHeldBack';
     readonly notifyCapReached: 'notifyCapReached';
     readonly mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain';
     readonly eventSourceQuiet: 'eventSourceQuiet';
@@ -1501,7 +1641,7 @@ export interface PresenceTest {
     operator: PresenceOperator;
 }
 /**
- * What a test of a Contact attribute asks of it, by `kind`
+ * What a test of a Contact attribute or of a detail of its source asks, by `kind`
  */
 export type AttributeTest = TextTest | PresenceTest;
 /**
@@ -1551,7 +1691,7 @@ export interface PresenceTestInput {
     operator: PresenceOperator;
 }
 /**
- * What a test of a Contact attribute asks of it, by `kind`
+ * What a test of a Contact attribute or of a detail of its source asks, by `kind`
  */
 export type AttributeTestInput = TextTestInput | PresenceTestInput;
 /**
@@ -1584,6 +1724,9 @@ export declare const AuditAction: {
     readonly warehouse_feedupdate: 'warehouse_feed.update';
     readonly warehouse_feedturn_off: 'warehouse_feed.turn_off';
     readonly warehouse_feedstart_over: 'warehouse_feed.start_over';
+    readonly ad_spend_readingenable: 'ad_spend_reading.enable';
+    readonly ad_spend_readingsettle_overlap: 'ad_spend_reading.settle_overlap';
+    readonly ad_spend_readingturn_off: 'ad_spend_reading.turn_off';
     readonly api_tokenbootstrap: 'api_token.bootstrap';
     readonly connectionconfigure: 'connection.configure';
     readonly connectionsetup_failed: 'connection.setup_failed';
@@ -3650,7 +3793,8 @@ export declare const ChannelStateOperator: {
 /**
  * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
  * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
- * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * the Channel asks a Confirmation it has not given, `not_verified` where an email address is not a
+ * Verified address and the Workspace requires one, `opted_out` where it opted out of everything or
  * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
  * `may_receive`. On Telegram a Contact reads as the chat that fares best.
  */
@@ -3659,6 +3803,7 @@ export declare const ChannelState: {
     readonly none: 'none';
     readonly may_receive: 'may_receive';
     readonly needs_confirmation: 'needs_confirmation';
+    readonly not_verified: 'not_verified';
     readonly opted_out: 'opted_out';
     readonly suppressed: 'suppressed';
 };
@@ -3746,6 +3891,98 @@ export interface EngagementTrackingLeaf {
     channel: EngagementTrackingChannel;
     /** What it asks of the consent */
     test: EngagementTrackingTest;
+}
+export type SourceLeafKind = typeof SourceLeafKind[keyof typeof SourceLeafKind];
+export declare const SourceLeafKind: {
+    readonly source: 'source';
+};
+/**
+ * Which of a Contact's two sources a test reads
+ */
+export type SourcePosition = typeof SourcePosition[keyof typeof SourcePosition];
+export declare const SourcePosition: {
+    readonly first: 'first';
+    readonly last: 'last';
+};
+export type SourceKindStateTestKind = typeof SourceKindStateTestKind[keyof typeof SourceKindStateTestKind];
+export declare const SourceKindStateTestKind: {
+    readonly text: 'text';
+};
+/**
+ * What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)
+ */
+export type ContactSourceKind = typeof ContactSourceKind[keyof typeof ContactSourceKind];
+export declare const ContactSourceKind: {
+    readonly paid_search: 'paid_search';
+    readonly paid_social: 'paid_social';
+    readonly paid_other: 'paid_other';
+    readonly organic_search: 'organic_search';
+    readonly organic_social: 'organic_social';
+    readonly email: 'email';
+    readonly message: 'message';
+    readonly ai_assistant: 'ai_assistant';
+    readonly referral: 'referral';
+    readonly direct: 'direct';
+};
+/**
+ * A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,
+ * neq where it is of another one. An unknown source (the Contact has none) fails both, so only the
+ * negation of a group holds for it; a `direct` source is a kind like any other.
+ */
+export interface SourceKindStateTest {
+    kind: SourceKindStateTestKind;
+    /** Whether the kind is the value, or another */
+    operator: StateOperator;
+    /** The kind compared with */
+    value: ContactSourceKind;
+}
+/**
+ * What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source
+ */
+export type SourceKindTest = SourceKindStateTest | PresenceTest;
+/**
+ * A test of the kind of the Contact's first or last source (ADR 0425)
+ */
+export interface SourceLeaf {
+    kind: SourceLeafKind;
+    /** The first source or the last */
+    position: SourcePosition;
+    /** What it asks of the source's kind */
+    test: SourceKindTest;
+}
+export type SourceDetailLeafKind = typeof SourceDetailLeafKind[keyof typeof SourceDetailLeafKind];
+export declare const SourceDetailLeafKind: {
+    readonly sourceDetail: 'sourceDetail';
+};
+/**
+ * What a source says beside its kind
+ */
+export type SourceDetail = typeof SourceDetail[keyof typeof SourceDetail];
+export declare const SourceDetail: {
+    readonly campaignId: 'campaignId';
+    readonly campaignName: 'campaignName';
+    readonly utmSource: 'utmSource';
+    readonly utmMedium: 'utmMedium';
+    readonly utmTerm: 'utmTerm';
+    readonly utmContent: 'utmContent';
+    readonly referrer: 'referrer';
+};
+/**
+ * A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+ * attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+ * value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+ * before the visit as the source keeps it: scheme, host and path, such as
+ * `https://news.example.com/post`.
+ */
+export interface SourceDetailLeaf {
+    kind: SourceDetailLeafKind;
+    /** The first source or the last */
+    position: SourcePosition;
+    /** The detail tested */
+    detail: SourceDetail;
+    /** What it asks of the detail */
+    test: AttributeTest;
 }
 export type CustomFieldLeafKind = typeof CustomFieldLeafKind[keyof typeof CustomFieldLeafKind];
 export declare const CustomFieldLeafKind: {
@@ -4137,7 +4374,7 @@ export interface StepMessageLeaf {
  * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
  * Event the Enrollment began with, and the test of the Enrollment's own message
  */
-export type BranchConditionNode = BranchCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | BranchPropertyLeaf | StepMessageLeaf;
+export type BranchConditionNode = BranchCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | BranchPropertyLeaf | StepMessageLeaf;
 /**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
  * reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
@@ -4254,7 +4491,7 @@ export interface WaitForEventPropertyLeaf {
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export type WaitForEventConditionNode = WaitForEventCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | WaitForEventPropertyLeaf;
+export type WaitForEventConditionNode = WaitForEventCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | WaitForEventPropertyLeaf;
 /**
  * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
  * data when the awaited Event is handled, and the Event the Enrollment began with match. An Event
@@ -5042,6 +5279,61 @@ export interface EngagementTrackingLeafInput {
     /** What it asks of the consent */
     test: EngagementTrackingTestInput;
 }
+export type SourceLeafInputKind = typeof SourceLeafInputKind[keyof typeof SourceLeafInputKind];
+export declare const SourceLeafInputKind: {
+    readonly source: 'source';
+};
+export type SourceKindStateTestInputKind = typeof SourceKindStateTestInputKind[keyof typeof SourceKindStateTestInputKind];
+export declare const SourceKindStateTestInputKind: {
+    readonly text: 'text';
+};
+/**
+ * A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,
+ * neq where it is of another one. An unknown source (the Contact has none) fails both, so only the
+ * negation of a group holds for it; a `direct` source is a kind like any other.
+ */
+export interface SourceKindStateTestInput {
+    kind: SourceKindStateTestInputKind;
+    /** Whether the kind is the value, or another */
+    operator: StateOperator;
+    /** The kind compared with */
+    value: ContactSourceKind;
+}
+/**
+ * What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source
+ */
+export type SourceKindTestInput = SourceKindStateTestInput | PresenceTestInput;
+/**
+ * A test of the kind of the Contact's first or last source (ADR 0425)
+ */
+export interface SourceLeafInput {
+    kind: SourceLeafInputKind;
+    /** The first source or the last */
+    position: SourcePosition;
+    /** What it asks of the source's kind */
+    test: SourceKindTestInput;
+}
+export type SourceDetailLeafInputKind = typeof SourceDetailLeafInputKind[keyof typeof SourceDetailLeafInputKind];
+export declare const SourceDetailLeafInputKind: {
+    readonly sourceDetail: 'sourceDetail';
+};
+/**
+ * A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+ * attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+ * value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+ * before the visit as the source keeps it: scheme, host and path, such as
+ * `https://news.example.com/post`.
+ */
+export interface SourceDetailLeafInput {
+    kind: SourceDetailLeafInputKind;
+    /** The first source or the last */
+    position: SourcePosition;
+    /** The detail tested */
+    detail: SourceDetail;
+    /** What it asks of the detail */
+    test: AttributeTestInput;
+}
 export type CustomFieldLeafInputKind = typeof CustomFieldLeafInputKind[keyof typeof CustomFieldLeafInputKind];
 export declare const CustomFieldLeafInputKind: {
     readonly customField: 'customField';
@@ -5350,7 +5642,7 @@ export interface StepMessageLeafInput {
  * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
  * Event the Enrollment began with, and the test of the Enrollment's own message
  */
-export type BranchConditionNodeInput = BranchConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | BranchPropertyLeafInput | StepMessageLeafInput;
+export type BranchConditionNodeInput = BranchConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | BranchPropertyLeafInput | StepMessageLeafInput;
 /**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
  * reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
@@ -5423,7 +5715,7 @@ export interface WaitForEventPropertyLeafInput {
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export type WaitForEventConditionNodeInput = WaitForEventConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | WaitForEventPropertyLeafInput;
+export type WaitForEventConditionNodeInput = WaitForEventConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | WaitForEventPropertyLeafInput;
 /**
  * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
  * data when the awaited Event is handled, and the Event the Enrollment began with match. An Event
@@ -5912,7 +6204,7 @@ export interface WorkspaceResultNamedFigure {
     counting: number | null;
 }
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first six
  * are Send-eligibility's; a client switches over the list.
  */
 export type SkippedReason = typeof SkippedReason[keyof typeof SkippedReason];
@@ -5922,6 +6214,7 @@ export declare const SkippedReason: {
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
     readonly no_confirmation: 'no_confirmation';
+    readonly address_not_verified: 'address_not_verified';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -7234,6 +7527,8 @@ export interface BroadcastReview {
     recipients?: number;
     /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
     testRecipients?: number;
+    /** How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email */
+    leftOutUnverified?: number;
     /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
     sampleSize?: SplitTestSampleSize;
     /** Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready */
@@ -7371,6 +7666,121 @@ export declare const CallFailureKind: {
     readonly network: 'network';
 };
 /**
+ * An amount of money in its currency
+ */
+export interface CampaignAmount {
+    currency: CurrencyCode;
+    amount: MoneyAmount;
+}
+/**
+ * What campaigns cost and brought in the period
+ */
+export interface CampaignFigures {
+    /** What was spent, by currency. Empty when unknown, which is not zero. */
+    spend: CampaignAmount[];
+    /** How often the ads were shown, as far as known; null when unknown */
+    impressions: number | null;
+    /** How often the ads were clicked, as far as known; null when unknown */
+    clicks: number | null;
+    /** Contacts whose first source came in the period */
+    newContacts: number;
+    /** Contacts whose first Order ever was placed in the period */
+    newBuyers: number;
+    /** Orders placed in the period, in the Reporting currency */
+    orders: number;
+    /** What those Orders came to, less their refunds and cancellations to date, in the Reporting currency */
+    revenue: MoneyAmount;
+}
+/**
+ * Orders in a currency other than the Reporting currency
+ */
+export interface CampaignOrdersInCurrency {
+    currency: CurrencyCode;
+    orders: number;
+}
+/**
+ * The days more than one origin holds spend of a campaign for, which is added up
+ */
+export interface CampaignOverlap {
+    origins: AdSpendOrigin[];
+    /** Runs of days without a gap */
+    days: AnalyticsDays[];
+}
+/**
+ * What a row of the report of campaigns is of
+ */
+export type CampaignRowKind = typeof CampaignRowKind[keyof typeof CampaignRowKind];
+export declare const CampaignRowKind: {
+    readonly campaign: 'campaign';
+    readonly spend_without_visits: 'spend_without_visits';
+    readonly visits_without_campaign: 'visits_without_campaign';
+    readonly orders_without_source: 'orders_without_source';
+};
+/**
+ * A row of the report of campaigns
+ */
+export interface CampaignRow {
+    kind: CampaignRowKind;
+    /** The campaign's id at its platform; null when only its name is known, or the row is of no campaign */
+    campaignId: string | null;
+    /** The campaign's name; null when only its id is known, or the row is of no campaign */
+    campaignName: string | null;
+    /** What was spent, by currency. Empty when unknown, which is not zero. */
+    spend: CampaignAmount[];
+    /** How often the ads were shown, as far as known; null when unknown */
+    impressions: number | null;
+    /** How often the ads were clicked, as far as known; null when unknown */
+    clicks: number | null;
+    /** Contacts whose first source came in the period */
+    newContacts: number;
+    /** Contacts whose first Order ever was placed in the period */
+    newBuyers: number;
+    /** Orders placed in the period, in the Reporting currency */
+    orders: number;
+    /** What those Orders came to, less their refunds and cancellations to date, in the Reporting currency */
+    revenue: MoneyAmount;
+    /** Spend ÷ new buyers, in the Reporting currency; null with no new buyer, or unless all the spend is in it */
+    costOfNewBuyer: MoneyAmount | null;
+    /** Revenue ÷ spend; null unless all the spend is in the Reporting currency and above zero */
+    returnOnAdSpend: number | null;
+    /** The spend may be counted twice on these days; null with none */
+    overlap: CampaignOverlap | null;
+    /**
+       * Several campaigns have this name, and visits gave it without `utm_id`. What came by it is in the row of the
+       * name; with an Order there, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null. Add `utm_id` to the links
+       */
+    nameShared: boolean;
+}
+/**
+ * What each campaign cost and brought. The two rows of no campaign come first, when anything
+ * came to them, then the campaigns, the most spent first
+ */
+export interface CampaignReport {
+    /** The items of the page, in the order of the list */
+    items: CampaignRow[];
+    /** How many items the whole list holds, whatever the page */
+    totalItems: number;
+    /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+    totalPages: number;
+    /** The period asked for */
+    period: AnalyticsDays;
+    /** How many days before an Order its source may be */
+    adWindowDays: number;
+    /** The currency of every `revenue`; null until the first Order or an owner or admin sets it */
+    reportingCurrency: CurrencyCode | null;
+    /** The rows of every page together, each Order once */
+    total: CampaignFigures;
+    /** How many campaigns have an `overlap` */
+    overlappingCampaigns: number;
+    /** Orders placed in the period in another currency, in no figure */
+    otherCurrencyOrders: CampaignOrdersInCurrency[];
+    /**
+       * False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of
+       * them have a row then, and no campaign is told to have no visits
+       */
+    allVisitsRead: boolean;
+}
+/**
  * The surface that asked for the send a Captured message belongs to
  */
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
@@ -7507,14 +7917,13 @@ export interface CarriedSourceWebhookData {
     topicId: EntityId | null;
 }
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 export declare const ConfirmationProvenance: {
     readonly double_opt_in: 'double_opt_in';
     readonly keyword: 'keyword';
     readonly imported: 'imported';
-    readonly grandfathered: 'grandfathered';
     readonly carried: 'carried';
 };
 /**
@@ -7569,6 +7978,7 @@ export declare const OptOutVia: {
     readonly api: 'api';
     readonly imported: 'imported';
     readonly address_change: 'address_change';
+    readonly merge: 'merge';
     readonly action: 'action';
 };
 /**
@@ -7613,6 +8023,7 @@ export declare const EngagementTrackingProvenance: {
     readonly manual: 'manual';
     readonly imported: 'imported';
     readonly onsite_form: 'onsite_form';
+    readonly merge: 'merge';
 };
 /**
  * Whether a Destination's opens and clicks are tracked
@@ -7843,7 +8254,7 @@ export interface ConfirmationPage {
     totalPages: number;
 }
 /**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`)
  */
 export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
 export declare const ConfirmationRequestOutcome: {
@@ -7920,6 +8331,7 @@ export declare const WarehouseFeedTableName: {
     readonly order_movements: 'order_movements';
     readonly broadcasts: 'broadcasts';
     readonly automations: 'automations';
+    readonly ad_spend: 'ad_spend';
 };
 export interface ConnectionFeatureCheck {
     capability: ProviderCapability;
@@ -7936,7 +8348,7 @@ export interface ConnectionFeatureCheck {
     foreignTables?: WarehouseFeedTableName[];
 }
 /**
- * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ * What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property.
  */
 export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarningCode];
 export declare const SenderWarningCode: {
@@ -8181,6 +8593,10 @@ export interface ConnectionResource {
     maxPerDay: number | null;
     /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
     providerLimit: ProviderLimitStatus;
+    /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
+    wonDealsCountedSince: Timestamp | null;
+    /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app */
+    subscribersVouchedSince: Timestamp | null;
     /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
     standing: ConnectionStanding;
     /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
@@ -8309,6 +8725,10 @@ export declare const ContactBatchStatus: {
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
  * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the
  * person to confirm it. A changed `email` raises no such warning.
+ * `email_not_verified`: the item gave the contact an email address it did not have, and nobody has said
+ * that it is the person's; `emailConsent` does not say so. Marketing email skips the address while the
+ * Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+ * `emailVerified: true` with the `email`.
  */
 export type ContactBatchWarning = typeof ContactBatchWarning[keyof typeof ContactBatchWarning];
 export declare const ContactBatchWarning: {
@@ -8318,6 +8738,7 @@ export declare const ContactBatchWarning: {
     readonly consent_time_in_future: 'consent_time_in_future';
     readonly keys_name_two_contacts: 'keys_name_two_contacts';
     readonly phone_consent_not_carried: 'phone_consent_not_carried';
+    readonly email_not_verified: 'email_not_verified';
 };
 /**
  * @maxLength 320
@@ -8425,6 +8846,18 @@ export declare const ContactCoreField: {
     readonly birthday: 'birthday';
     readonly city: 'city';
     readonly avatar: 'avatar';
+};
+/**
+ * What of a new contact is worth a look; the contact is created all the same.
+ * `email_not_verified`: nobody has said that its email address is the person's. Marketing email skips
+ * the address while the Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+ * `emailVerified: true` with the `email`. `email_typo`: the address's domain looks like a typo of a big
+ * mailbox domain; it is never corrected, and `suggestedEmail` holds the likely address.
+ */
+export type ContactCreateWarning = typeof ContactCreateWarning[keyof typeof ContactCreateWarning];
+export declare const ContactCreateWarning: {
+    readonly email_not_verified: 'email_not_verified';
+    readonly email_typo: 'email_typo';
 };
 /**
  * How the contact first came to exist
@@ -8681,6 +9114,8 @@ export interface ContactExportContact {
     emailVerifiedAt: Timestamp | null;
     /** How the email address was verified; null while it is not */
     emailVerifiedVia: EmailVerifiedVia | null;
+    /** Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+    emailVerifiedCaptured: boolean;
     /** Phone number */
     phone: string | null;
     /** Given name */
@@ -8718,6 +9153,33 @@ export interface ContactExportTag {
     name: string;
     /** Creation timestamp */
     createdAt: Timestamp;
+}
+/**
+ * What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given
+ */
+export interface ContactSource {
+    /** What it is */
+    kind: ContactSourceKind;
+    /** When the visit started or the lead was left */
+    occurredAt: Timestamp;
+    /** The campaign's id: `utm_id` or the lead's */
+    campaignId: string | null;
+    /** The campaign's name: `utm_campaign` or the lead's */
+    campaignName: string | null;
+    /** `utm_source` */
+    utmSource: string | null;
+    /** `utm_medium` */
+    utmMedium: string | null;
+    /** `utm_term` */
+    utmTerm: string | null;
+    /** `utm_content` */
+    utmContent: string | null;
+    /** The page before the visit, without its query */
+    referrer: string | null;
+    /** The broadcast, for the kind `message` */
+    broadcastId: EntityId | null;
+    /** The automation, for the kind `message` */
+    automationId: EntityId | null;
 }
 /**
  * An anonymous device (visitor) bound to the contact
@@ -8904,6 +9366,10 @@ export interface ContactExportDocument {
     contact: ContactExportContact;
     /** Tags the contact carries */
     tags: ContactExportTag[];
+    /** What brought the person first; `null` when it is unknown */
+    firstSource: ContactSource | null;
+    /** What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown */
+    lastSource: ContactSource | null;
     /** Visitors bound to the contact */
     visitors: ContactExportVisitor[];
     /** Opt-outs for the contact's addresses */
@@ -8998,6 +9464,60 @@ export interface ContactFieldChangedWebhookEvent {
     changeSource: WebhookChangeSource;
     /** What happened, shaped by `type` */
     data: ContactFieldChangedWebhookData;
+}
+export interface ContactMergedEventProperties {
+    mergedContactId: string;
+    userId: string;
+    droppedKeys: string;
+}
+export type ContactMergedHistoryEventAction = typeof ContactMergedHistoryEventAction[keyof typeof ContactMergedHistoryEventAction];
+export declare const ContactMergedHistoryEventAction: {
+    readonly contactmerged: 'contact.merged';
+};
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactMergedHistoryEvent {
+    action: ContactMergedHistoryEventAction;
+    /** @nullable */
+    channel: null;
+    properties: ContactMergedEventProperties | null;
+    /** True when Erasure has removed the identity and personal properties. */
+    redacted?: boolean;
+}
+export interface ContactMergedWebhookData {
+    contactId: EntityId;
+    mergedContactId: EntityId;
+    userId: EntityId;
+    droppedKeys: string[];
+}
+/**
+ * The event type: a System event's action, an operational subscription, or a customer's own action
+ */
+export type ContactMergedWebhookEventType = typeof ContactMergedWebhookEventType[keyof typeof ContactMergedWebhookEventType];
+export declare const ContactMergedWebhookEventType: {
+    readonly contactmerged: 'contact.merged';
+};
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export interface ContactMergedWebhookEvent {
+    /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
+    id: string;
+    /** The event type: a System event's action, an operational subscription, or a customer's own action */
+    type: ContactMergedWebhookEventType;
+    /** When the event happened */
+    occurredAt: Timestamp;
+    /** The Workspace the event belongs to */
+    workspaceId: EntityId;
+    /** The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change) */
+    subject: string | null;
+    /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
+    contactId: EntityId | null;
+    /** What made the change; a Redelivery sends the source the first delivery had */
+    changeSource: WebhookChangeSource;
+    /** What happened, shaped by `type` */
+    data: ContactMergedWebhookData;
 }
 /**
  * A Contact's first or last name
@@ -9118,6 +9638,16 @@ export interface ContactResource {
     avatar: ImageUrl | null;
     /** Typed custom field values keyed by the field's machine key */
     customFields: JsonObject | null;
+    /**
+       * What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+       * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+       */
+    firstSource: ContactSource | null;
+    /**
+       * What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+       * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+       */
+    lastSource: ContactSource | null;
     /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
     revision: Revision;
     /** Creation timestamp */
@@ -9784,7 +10314,7 @@ export interface RulePropertyLeafInput {
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export type RuleConditionNodeInput = RuleConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | RulePropertyLeafInput;
+export type RuleConditionNodeInput = RuleConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | RulePropertyLeafInput;
 /**
  * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
  */
@@ -9951,7 +10481,7 @@ export declare const SegmentConditionInputKind: {
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
  * group
  */
-export type SegmentConditionNodeInput = SegmentConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput;
+export type SegmentConditionNodeInput = SegmentConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput;
 /**
  * A Segment's Condition: the tree of tests a Contact matches
  */
@@ -10215,6 +10745,7 @@ export declare const SystemEventAction: {
     readonly telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted';
     readonly telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied';
     readonly emailresubscribed: 'email.resubscribed';
+    readonly contactmerged: 'contact.merged';
     readonly contacterased: 'contact.erased';
     readonly contactconsent_superseded: 'contact.consent_superseded';
     readonly contactopt_outs_carried: 'contact.opt_outs_carried';
@@ -10378,6 +10909,59 @@ export interface CreateWorkspaceResultInput {
        * tracker is never counted.
        */
     matcher: ResultMatcherInput;
+}
+/**
+ * A created contact, with what of it is worth a look
+ */
+export interface CreatedContact {
+    /** Unique identifier */
+    id: EntityId;
+    /** The customer's own user id — an alias key. May be null. */
+    subjectId: string | null;
+    /** Email address — an alias key. May be null for anonymous contacts. */
+    email: EmailAddress | null;
+    /** Whether the email address is known to be the person's. It says nothing about consent */
+    emailVerified: boolean;
+    /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
+    phone: string | null;
+    /** First name */
+    firstName: ContactName | null;
+    /** Last name */
+    lastName: ContactName | null;
+    /** IANA time zone identifier */
+    timeZone: TimeZoneName | null;
+    /** ISO 3166-1 alpha-2 country code */
+    country: CountryCode | null;
+    /** BCP 47 language tag of the language the contact reads in */
+    locale: LocaleTag | null;
+    /** Date of birth */
+    birthday: string | null;
+    /** City */
+    city: ContactCity | null;
+    /** https URL of the contact's photo */
+    avatar: ImageUrl | null;
+    /** Typed custom field values keyed by the field's machine key */
+    customFields: JsonObject | null;
+    /**
+       * What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+       * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+       */
+    firstSource: ContactSource | null;
+    /**
+       * What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+       * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+       */
+    lastSource: ContactSource | null;
+    /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+    revision: Revision;
+    /** Creation timestamp */
+    createdAt: Timestamp;
+    /** Last update timestamp */
+    updatedAt: Timestamp;
+    /** The warnings that hold for the contact's email address; empty when none does */
+    warnings: ContactCreateWarning[];
+    /** The address the contact likely meant, set with the `email_typo` warning; null otherwise */
+    suggestedEmail: EmailAddress | null;
 }
 /**
  * An Invitation created or renewed. Its link goes to the invited address alone
@@ -11820,6 +12404,7 @@ export declare const StepSkipReason: {
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
     readonly no_confirmation: 'no_confirmation';
+    readonly address_not_verified: 'address_not_verified';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -12811,6 +13396,7 @@ export declare const MessageOutcomeReason: {
     readonly unsubscribed_source: 'unsubscribed_source';
     readonly control_group: 'control_group';
     readonly no_confirmation: 'no_confirmation';
+    readonly address_not_verified: 'address_not_verified';
     readonly no_destination: 'no_destination';
     readonly contact_erased: 'contact_erased';
     readonly no_local_time: 'no_local_time';
@@ -13479,7 +14065,7 @@ export interface OrganizationPersonInvitation {
     role: OrganizationGrantedRole;
 }
 /**
- * A role in the Organization itself, which only the console gives and takes
+ * A role in the Organization itself, which only the app gives and takes
  */
 export type OrganizationPersonOrganizationRole = typeof OrganizationPersonOrganizationRole[keyof typeof OrganizationPersonOrganizationRole];
 export declare const OrganizationPersonOrganizationRole: {
@@ -13489,7 +14075,7 @@ export declare const OrganizationPersonOrganizationRole: {
 /**
  * One person of the Organization: everything they have in it, and nothing of another. A row with no
  * `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
- * member, a role the console alone gives
+ * member, a role the app alone gives
  */
 export interface OrganizationPersonResource {
     /** The person's address, which tells the rows apart */
@@ -13692,6 +14278,7 @@ export declare const Permission: {
     readonly 'webhooks:manage': 'webhooks:manage';
     readonly 'sending_domains:manage': 'sending_domains:manage';
     readonly 'contacts:erase': 'contacts:erase';
+    readonly 'contacts:merge': 'contacts:merge';
     readonly 'contacts:export': 'contacts:export';
     readonly 'contacts:import': 'contacts:import';
     readonly 'custom_fields:manage': 'custom_fields:manage';
@@ -13856,7 +14443,7 @@ export declare const ProviderSetup: {
     readonly retired: 'retired';
 };
 /**
- * Why the app cannot take a Provider's setup schema; the console words each itself.
+ * Why the app cannot take a Provider's setup schema; its page words each itself.
  */
 export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
 export declare const ProviderSchemaProblem: {
@@ -14173,7 +14760,7 @@ export interface RulePropertyLeaf {
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export type RuleConditionNode = RuleCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | RulePropertyLeaf;
+export type RuleConditionNode = RuleCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | RulePropertyLeaf;
 /**
  * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
  */
@@ -14371,7 +14958,7 @@ export declare const SegmentConditionKind: {
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
  * group
  */
-export type SegmentConditionNode = SegmentCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf;
+export type SegmentConditionNode = SegmentCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf;
 /**
  * A Segment's Condition: the tree of tests a Contact matches
  */
@@ -14766,6 +15353,19 @@ export interface SetTrackingDomainInput {
        * @minLength 1
        */
     host: string;
+}
+/**
+ * Request body for settling an overlap of ad spend.
+ */
+export interface SettleAdSpendOverlapInput {
+    /**
+       * Every place of `overlap` as you read it, in any order.
+       * @minItems 1
+       * @maxItems 50
+       */
+    places: AdSpendPlace[];
+    /** What becomes of the given spend. */
+    choice: AdSpendOverlapChoice;
 }
 /**
  * Setup scopes (ADR 0016): they change how the Workspace sends (the Sending domains it
@@ -15231,7 +15831,7 @@ export interface StreamImportProgress {
     updated: number;
     /** Records left out. */
     skipped: number;
-    /** Order operations processed, or the rows a Warehouse feed sent. */
+    /** Order operations processed, or the rows a Warehouse feed sent or a read of ad spend brought. */
     processed: number;
 }
 /**
@@ -15335,13 +15935,14 @@ export interface SuppressionPage {
     totalPages: number;
 }
 /**
- * What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
+ * What runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a read of ad spend.
  */
 export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 export declare const SyncRunKind: {
     readonly import: 'import';
     readonly reconciliation: 'reconciliation';
     readonly warehouse_feed: 'warehouse_feed';
+    readonly ad_spend: 'ad_spend';
 };
 /**
  * Where a Sync run stands, or how it ended.
@@ -15353,21 +15954,6 @@ export declare const SyncRunState: {
     readonly succeeded: 'succeeded';
     readonly failed: 'failed';
     readonly stopped: 'stopped';
-};
-/**
- * Why a read of a Sync run failed, from the app's own closed set.
- */
-export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
-export declare const SyncRunErrorCode: {
-    readonly authorization_rejected: 'authorization_rejected';
-    readonly permission_denied: 'permission_denied';
-    readonly setup_required: 'setup_required';
-    readonly settings_rejected: 'settings_rejected';
-    readonly foreign_tables: 'foreign_tables';
-    readonly records_rejected: 'records_rejected';
-    readonly stream_unsupported: 'stream_unsupported';
-    readonly service_unavailable: 'service_unavailable';
-    readonly request_refused: 'request_refused';
 };
 /**
  * What to do about a failure: try again, authorize the Connection again, or wait.
@@ -15395,6 +15981,7 @@ export declare const SyncRunSkipReason: {
     readonly data_invalid: 'data_invalid';
     readonly record_unreadable: 'record_unreadable';
     readonly record_unsupported: 'record_unsupported';
+    readonly order_conflict: 'order_conflict';
 };
 /**
  * A record a run skipped: its id at the service, empty when it has none, and why.
@@ -15716,7 +16303,9 @@ export declare const WhatsappResubscribedHistoryEventChannel: {
     readonly whatsapp: 'whatsapp';
 };
 export interface WhatsappReturnEventProperties {
-    source: string;
+    automationId?: number;
+    topicId?: number;
+    source: SendingSourceKind;
     via: string;
 }
 /**
@@ -15792,7 +16381,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactMergedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 /**
  * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
  */
@@ -16492,6 +17081,8 @@ export interface UpdateConnectionInput {
     maxPerSecond?: MaxPerSecond | null;
     /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
     maxPerDay?: MaxPerDay | null;
+    /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
+    countWonDeals?: boolean;
 }
 /**
  * Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
@@ -16931,8 +17522,8 @@ export interface UpsertContactInput {
     tags?: string[];
     /**
        * The evidence of the email consent the contact's address gave outside sphericon: records an
-       * `imported` email confirmation for the address, as `POST /confirmations` does, which a workspace
-       * requiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation already
+       * `imported` email confirmation for the address, as `POST /confirmations` does. It verifies
+       * no address: that is `emailVerified`. It lifts no opt-out, and a confirmation already
        * standing that is stronger stays. An item with it and no email fails
        */
     emailConsent?: ImportedConsentEvidence;
@@ -17031,7 +17622,7 @@ export declare const WarehouseFeedLoadState: {
     readonly again: 'again';
 };
 /**
- * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or somebody asked for it.
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, somebody asked for it, or a new version of the app writes columns that the rows sent before lack.
  */
 export type WarehouseFeedStartOverReason = typeof WarehouseFeedStartOverReason[keyof typeof WarehouseFeedStartOverReason];
 export declare const WarehouseFeedStartOverReason: {
@@ -17039,6 +17630,7 @@ export declare const WarehouseFeedStartOverReason: {
     readonly database_moved: 'database_moved';
     readonly table_missing: 'table_missing';
     readonly by_hand: 'by_hand';
+    readonly columns_gained: 'columns_gained';
 };
 /**
  * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
@@ -17361,6 +17953,10 @@ export declare const WhatsappResubscribedWebhookEventType: {
  * The data of `whatsapp.resubscribed`
  */
 export interface WhatsappResubscribedWebhookData {
+    /** The Sending source the person returned to */
+    source: SendingSourceKind;
+    automationId: EntityId | null;
+    topicId: EntityId | null;
     contactId: EntityId;
     email: string | null;
     /** The number that returned, in E.164 */
@@ -17491,7 +18087,7 @@ export interface WhatsappEngagementTrackingDeniedWebhookEvent {
  * a customer's own action (CustomerWebhookEvent). The set of types is open: a later release may
  * add one, and a receiver ignores a type it does not handle.
  */
-export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | VisitStartedWebhookEvent | ContactCreatedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | EmailVerifiedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | WhatsappConfirmedWebhookEvent | WhatsappUnsubscribedWebhookEvent | WhatsappReceivedWebhookEvent | WhatsappReadWebhookEvent | WhatsappResubscribedWebhookEvent | WhatsappNumberChangedWebhookEvent | WhatsappEngagementTrackingGrantedWebhookEvent | WhatsappEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
+export type WebhookEvent = OnsiteFormShownWebhookEvent | OnsiteFormClosedWebhookEvent | OnsiteFormClickedWebhookEvent | OnsiteFormSubmittedWebhookEvent | VisitStartedWebhookEvent | ContactCreatedWebhookEvent | ContactMergedWebhookEvent | ContactErasedWebhookEvent | EmailOpenedWebhookEvent | EmailUnsubscribedWebhookEvent | MessageClickedWebhookEvent | MessageSentWebhookEvent | MessageSkippedWebhookEvent | MessageFailedWebhookEvent | MessageUnconfirmedWebhookEvent | MessageDeliveredWebhookEvent | EmailDelayedWebhookEvent | EmailDroppedWebhookEvent | EmailBouncedWebhookEvent | EmailComplainedWebhookEvent | EmailConfirmedWebhookEvent | EmailVerifiedWebhookEvent | ContactTaggedWebhookEvent | ContactUntaggedWebhookEvent | ContactFieldChangedWebhookEvent | AutomationEnrolledWebhookEvent | AutomationCompletedWebhookEvent | AutomationGoalReachedWebhookEvent | AutomationExitedWebhookEvent | AutomationFailedWebhookEvent | TelegramBoundWebhookEvent | TelegramUnboundWebhookEvent | TelegramReceivedWebhookEvent | TelegramUnsubscribedWebhookEvent | TelegramResubscribedWebhookEvent | SmsReceivedWebhookEvent | MessageUndeliveredWebhookEvent | SmsConfirmedWebhookEvent | SmsUnsubscribedWebhookEvent | EmailEngagementTrackingGrantedWebhookEvent | EmailEngagementTrackingDeniedWebhookEvent | SmsEngagementTrackingGrantedWebhookEvent | SmsEngagementTrackingDeniedWebhookEvent | TelegramEngagementTrackingGrantedWebhookEvent | TelegramEngagementTrackingDeniedWebhookEvent | WhatsappConfirmedWebhookEvent | WhatsappUnsubscribedWebhookEvent | WhatsappReceivedWebhookEvent | WhatsappReadWebhookEvent | WhatsappResubscribedWebhookEvent | WhatsappNumberChangedWebhookEvent | WhatsappEngagementTrackingGrantedWebhookEvent | WhatsappEngagementTrackingDeniedWebhookEvent | EmailResubscribedWebhookEvent | ContactConsentSupersededWebhookEvent | ContactOptOutsCarriedWebhookEvent | AuditEntryWebhookEvent | AttentionOpenedWebhookEvent | AttentionResolvedWebhookEvent | SuppressionAddedWebhookEvent | SuppressionLiftedWebhookEvent | CustomerWebhookEvent;
 /**
  * An ordinary System or customer Event, or a named operational Event.
  */
@@ -17792,37 +18388,42 @@ export interface WorkspaceResource {
        * The physical postal address printed in the footer of every marketing email (ADR 0156); null
        * while the Workspace has none, and then Schedule of an email Broadcast and Publish of an
        * Automation with an email send step are a 409 postal_address_required. Read-only: only a person
-       * sets it, in the console's Workspace settings.
+       * sets it, in the app's Workspace settings.
        */
     postalAddress: PostalAddress | null;
     /**
        * Whether a Consent statement (ADR 0268) is still required before marketing email is armed:
-       * true while the Instance asks for one, the Workspace does not require confirmed opt-in and no
-       * person has stated, in the console's Workspace settings, that its list agreed to receive its
+       * true while the Instance asks for one and no person has stated, in the app's Workspace settings, that its list agreed to receive its
        * marketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with
        * an email send step are a 409 consent_statement_required. Read-only: only a person states it.
        */
     consentStatementRequired: boolean;
     /**
-       * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
-       * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it
-       * on, in the console's Workspace settings, affirming that the current mailable list consented.
+       * Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR
+       * 0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back
+       * for being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace settings.
        */
-    requireConfirmedOptIn: boolean;
+    requireVerifiedAddress: boolean;
     /**
        * The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
        * consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the
-       * console's Workspace settings.
+       * app's Workspace settings.
        */
     engagementTrackingDefault: EngagementTrackingDecision;
     /**
        * Whether the click of a tracked link adds a Link identity token to a destination on one of
        * `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the
-       * recipient's contact. Read-only: only a person changes it, in the console's tracking settings.
+       * recipient's contact. Read-only: only a person changes it, in the app's tracking settings.
        */
     linkIdentityEnabled: boolean;
     /** The hostnames of the Workspace's own sites a Link identity token may be added to a link of */
     linkIdentityHosts: string[];
+    /**
+       * The hostnames that are never a source of a contact, each with its subdomains, beside the common
+       * payment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).
+       * Read-only: only a person changes them, in the app's tracking settings.
+       */
+    excludedReferrers: string[];
     /** The IANA time zone every analytics report counts its days in (ADR 0057) */
     timezone: TimeZoneName;
     /**
@@ -17968,6 +18569,23 @@ export type AdSpendBatchUpsertHeaders = {
      * @maxLength 255
      */
     'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type AnalyticsCampaignsListParams = {
+    /**
+     * From 1; a page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+    /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
+    from?: string;
+    /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+    to?: string;
 };
 export type AnalyticsOverviewGetParams = {
     /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
@@ -18220,6 +18838,51 @@ export type ConnectionsUpdateHeaders = {
      * moved since
      */
     'If-Match': IfMatchParameter;
+};
+export type AdSpendReadingsReadHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type AdSpendReadingsSettleOverlapHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type AdSpendReadingsListSyncRunsParams = {
+    /**
+     * From 1; a page past the last one is empty
+     * @minimum 1
+     */
+    page?: number;
+    /**
+     * Most items on the page
+     * @minimum 1
+     * @maximum 100
+     */
+    pageSize?: number;
+};
+export type AdSpendReadingsTurnOffHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+export type AdSpendReadingsTurnOnHeaders = {
+    /**
+     * A unique value you choose, such as a UUID
+     * @minLength 1
+     * @maxLength 255
+     */
+    'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 export type BusinessEventDeliveriesListParams = {
     /**
