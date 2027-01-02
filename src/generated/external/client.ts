@@ -24,6 +24,9 @@ import type {
   AdLinksResource,
   AdSpendBatchUpsertHeaders,
   AdSpendListParams,
+  AdSpendLoadPage,
+  AdSpendLoadsListParams,
+  AdSpendLoadsUndoHeaders,
   AdSpendPage,
   AdSpendReading,
   AdSpendReadingsListSyncRunsParams,
@@ -324,6 +327,7 @@ import type {
   TrackingDomainsCreateHeaders,
   TrackingDomainsVerifyHeaders,
   TurnOnWarehouseFeedInput,
+  UndoAdSpendLoadInput,
   UnsubscribeLiftsCreateHeaders,
   UnsubscribePage,
   UnsubscribeResource,
@@ -490,6 +494,128 @@ export const adSpendList = async (params?: AdSpendListParams, options?: RequestI
 
 
 
+export type adSpendLoadsListResponse200 = {
+  data: AdSpendLoadPage
+  status: 200
+}
+
+export type adSpendLoadsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type adSpendLoadsListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type adSpendLoadsListResponseSuccess = (adSpendLoadsListResponse200) & {
+  headers: Headers;
+};
+export type adSpendLoadsListResponseError = (adSpendLoadsListResponse429 | adSpendLoadsListResponseDefault) & {
+  headers: Headers;
+};
+
+export type adSpendLoadsListResponse = (adSpendLoadsListResponseSuccess | adSpendLoadsListResponseError)
+
+export const getAdSpendLoadsListUrl = (params?: AdSpendLoadsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/ad-spend-loads?${stringifiedParams}` : `${externalConfig.baseUrl}/ad-spend-loads`
+}
+
+/**
+ * List the CSV files of ad spend that members loaded, the latest first
+ * @summary List the loads of ad spend
+ */
+export const adSpendLoadsList = async (params?: AdSpendLoadsListParams, options?: RequestInit): Promise<adSpendLoadsListResponse> => {
+
+  const res = await fetch(getAdSpendLoadsListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adSpendLoadsListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as adSpendLoadsListResponse
+}
+
+
+
+export type adSpendLoadsUndoResponse204 = {
+  data: void
+  status: 204
+}
+
+export type adSpendLoadsUndoResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type adSpendLoadsUndoResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 429>
+}
+
+export type adSpendLoadsUndoResponseSuccess = (adSpendLoadsUndoResponse204) & {
+  headers: Headers;
+};
+export type adSpendLoadsUndoResponseError = (adSpendLoadsUndoResponse429 | adSpendLoadsUndoResponseDefault) & {
+  headers: Headers;
+};
+
+export type adSpendLoadsUndoResponse = (adSpendLoadsUndoResponseSuccess | adSpendLoadsUndoResponseError)
+
+export const getAdSpendLoadsUndoUrl = (adSpendLoadId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/ad-spend-loads/${encodeURIComponent(String(adSpendLoadId))}/undo`
+}
+
+/**
+ * Delete the rows that are still of a load, and the load. What they had replaced does not come back.
+ * `409` when another number of rows is left than `confirmedRows`
+ * @summary Undo a load of ad spend
+ */
+export const adSpendLoadsUndo = async (adSpendLoadId: string,
+    undoAdSpendLoadInput: UndoAdSpendLoadInput,
+    headers?: AdSpendLoadsUndoHeaders, options?: RequestInit): Promise<adSpendLoadsUndoResponse> => {
+
+  const res = await fetch(getAdSpendLoadsUndoUrl(adSpendLoadId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(undoAdSpendLoadInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adSpendLoadsUndoResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as adSpendLoadsUndoResponse
+}
+
+
+
 export type adSpendBatchUpsertResponse200 = {
   data: UpsertAdSpendResult
   status: 200
@@ -523,14 +649,14 @@ export const getAdSpendBatchUpsertUrl = () => {
 }
 
 /**
- * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
- * again replaces the one before, so send the last days again whenever the platform corrects them. A
- * day the platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
- * campaigns and days deletes your rows when a member chose so, and else both are added up.
+ * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent
+ * again replaces the one before: send the last days again when the platform corrects them, and `0`
+ * for a day it no longer reports. If a Connection reads the same campaigns and days, both add up,
+ * unless a member chose that it deletes yours.
  *
- * A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
- * whole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,
- * campaign and day are both refused: add up what they spent first.
+ * A row that breaks this schema refuses the whole request; one refused for another reason does not
+ * stop the others. Two rows of one request for the same account, campaign and day are both refused:
+ * add them up first.
  * @summary Create or replace many rows of ad spend
  */
 export const adSpendBatchUpsert = async (upsertAdSpendInput: UpsertAdSpendInput,
@@ -10905,7 +11031,7 @@ export const getSendingDomainsDeleteUrl = (sendingDomainId: EntityId,) => {
 }
 
 /**
- * Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.
+ * Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it, or a live On-site form sends the confirmation email from it.
  * @summary Delete a Sending domain
  */
 export const sendingDomainsDelete = async (sendingDomainId: EntityId, options?: RequestInit): Promise<sendingDomainsDeleteResponse> => {

@@ -567,6 +567,7 @@ export const AuditAction = {
     webhook_endpointupdate: 'webhook_endpoint.update',
     webhook_endpointdelete: 'webhook_endpoint.delete',
     ad_spendimport: 'ad_spend.import',
+    ad_spendundo_import: 'ad_spend.undo_import',
     ad_spenddelete: 'ad_spend.delete',
     ad_spend_entrycreate: 'ad_spend_entry.create',
     ad_spend_entryupdate: 'ad_spend_entry.update',
@@ -1649,6 +1650,7 @@ export const ConsentReturnVia = {
     confirmation: 'confirmation',
     page: 'page',
     api: 'api',
+    account: 'account',
     start: 'start',
     unblock: 'unblock',
 };
@@ -1804,7 +1806,6 @@ export const ContactCreatedVia = {
     api: 'api',
     tracker: 'tracker',
     import: 'import',
-    instance: 'instance',
     event_source: 'event_source',
     onsite_form: 'onsite_form',
     data_source: 'data_source',

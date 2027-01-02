@@ -474,6 +474,38 @@ export interface AdSpendInput {
 }
 
 /**
+ * One load of a CSV file of ad spend, which a member made in the app. A row is of the load that gave it
+ * last, also when the values were the same, so a later file takes over the rows it has in common with an
+ * earlier one
+ */
+export interface AdSpendLoadResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The name of the member who loaded the file; null once they left the workspace */
+  loadedBy: string | null;
+  /** How many rows the file gave */
+  rowCount: number;
+  /** How many rows are still of this load: what an undo deletes */
+  rowsLeft: number;
+  /** How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back */
+  replacedRows: number;
+  /** When the file was loaded */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of the loads of ad spend, the latest first, with the exact totals of the list
+ */
+export interface AdSpendLoadPage {
+  /** The items of the page, in the order of the list */
+  items: AdSpendLoadResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
  * Where a row of ad spend came from
  */
 export type AdSpendOrigin = typeof AdSpendOrigin[keyof typeof AdSpendOrigin];
@@ -2117,6 +2149,7 @@ export const AuditAction = {
   webhook_endpointupdate: 'webhook_endpoint.update',
   webhook_endpointdelete: 'webhook_endpoint.delete',
   ad_spendimport: 'ad_spend.import',
+  ad_spendundo_import: 'ad_spend.undo_import',
   ad_spenddelete: 'ad_spend.delete',
   ad_spend_entrycreate: 'ad_spend_entry.create',
   ad_spend_entryupdate: 'ad_spend_entry.update',
@@ -9333,6 +9366,7 @@ export const ConsentReturnVia = {
   confirmation: 'confirmation',
   page: 'page',
   api: 'api',
+  account: 'account',
   start: 'start',
   unblock: 'unblock',
 } as const;
@@ -10248,7 +10282,6 @@ export const ContactCreatedVia = {
   api: 'api',
   tracker: 'tracker',
   import: 'import',
-  instance: 'instance',
   event_source: 'event_source',
   onsite_form: 'onsite_form',
   data_source: 'data_source',
@@ -10344,7 +10377,7 @@ export interface ContactEngagementTrackingInput {
 }
 
 /**
- * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a deleted User
  */
 export type ErasureIdentifierKind = typeof ErasureIdentifierKind[keyof typeof ErasureIdentifierKind];
 
@@ -13806,7 +13839,7 @@ export interface EmailResubscribedWebhookData {
   automationId: EntityId | null;
   /** The Topic of a `topic` source; null on every other kind */
   topicId: EntityId | null;
-  /** How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
+  /** How it returned: `confirmation`, `page` for the Preference page, `api` where the customer's server lifted an opt-out it recorded (ADR 0270), or `account` where a User of the Instance agreed to the operator's mailings again in their account settings (ADR 0231) */
   via: ConsentReturnVia;
   observedAt: Timestamp;
 }
@@ -19572,6 +19605,14 @@ export interface TurnOnWarehouseFeedInput {
 }
 
 /**
+ * The undo of a load of ad spend
+ */
+export interface UndoAdSpendLoadInput {
+  /** The `rowsLeft` you read */
+  confirmedRows: number;
+}
+
+/**
  * A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342)
  */
 export interface UnsubscribePage {
@@ -21254,12 +21295,12 @@ export type EventsListFilterOccurredAfterParameter = Timestamp;
 export type EventsListFilterOccurredBeforeParameter = Timestamp;
 
 /**
- * A unique value you choose, such as a UUID
+ * A unique value, such as a UUID
  */
 export type IdempotencyKeyHeaderParameter = string;
 
 /**
- * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+ * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
  * moved since
  */
 export type IfMatchParameter = string;
@@ -21301,9 +21342,32 @@ export type AdSpendListParams = {
   to?: string;
 };
 
+export type AdSpendLoadsListParams = {
+  /**
+   * From 1; a page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+};
+
+export type AdSpendLoadsUndoHeaders = {
+  /**
+   * A unique value, such as a UUID
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
 export type AdSpendBatchUpsertHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21395,7 +21459,7 @@ export type AutomationsListParams = {
 
 export type AutomationsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21404,7 +21468,7 @@ export type AutomationsCreateHeaders = {
 
 export type AutomationsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21412,7 +21476,7 @@ export type AutomationsUpdateHeaders = {
 
 export type AutomationsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21421,7 +21485,7 @@ export type AutomationsArchiveHeaders = {
 
 export type AutomationsDeactivateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21446,13 +21510,13 @@ export type EnrollmentsListParams = {
 
 export type AutomationsPublishHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21469,13 +21533,13 @@ export type AutomationsReportParams = {
 
 export type AutomationsRevertHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21499,7 +21563,7 @@ export type SkippedEntriesListParams = {
 
 export type AutomationsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21526,7 +21590,7 @@ export type BroadcastsListParams = {
 
 export type BusinessEventDeliveriesRetryHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21549,7 +21613,7 @@ export type CapturedMessagesListParams = {
 
 export type ConfirmationsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21586,7 +21650,7 @@ export type ConnectionsListParams = {
 
 export type ConnectionsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21595,7 +21659,7 @@ export type ConnectionsCreateHeaders = {
 
 export type ConnectionsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21603,7 +21667,7 @@ export type ConnectionsUpdateHeaders = {
 
 export type AdSpendReadingsReadHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21612,7 +21676,7 @@ export type AdSpendReadingsReadHeaders = {
 
 export type AdSpendReadingsSettleOverlapHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21635,7 +21699,7 @@ export type AdSpendReadingsListSyncRunsParams = {
 
 export type AdSpendReadingsTurnOffHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21644,7 +21708,7 @@ export type AdSpendReadingsTurnOffHeaders = {
 
 export type AdSpendReadingsTurnOnHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21667,7 +21731,7 @@ export type BusinessEventDeliveriesListParams = {
 
 export type StreamImportsPauseHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21676,7 +21740,7 @@ export type StreamImportsPauseHeaders = {
 
 export type StreamImportsResumeHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21685,7 +21749,7 @@ export type StreamImportsResumeHeaders = {
 
 export type StreamImportsStartHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21708,7 +21772,7 @@ export type StreamImportsListSyncRunsParams = {
 
 export type ConnectionsPauseHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21717,7 +21781,7 @@ export type ConnectionsPauseHeaders = {
 
 export type ConnectionsResumeHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21726,7 +21790,7 @@ export type ConnectionsResumeHeaders = {
 
 export type WarehouseFeedsLoadHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21735,7 +21799,7 @@ export type WarehouseFeedsLoadHeaders = {
 
 export type WarehouseFeedsPauseHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21744,7 +21808,7 @@ export type WarehouseFeedsPauseHeaders = {
 
 export type WarehouseFeedsResumeHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21753,7 +21817,7 @@ export type WarehouseFeedsResumeHeaders = {
 
 export type WarehouseFeedsStartOverHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21778,7 +21842,7 @@ export type WarehouseFeedsListSyncRunsParams = {
 
 export type WarehouseFeedsTurnOffHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21787,7 +21851,7 @@ export type WarehouseFeedsTurnOffHeaders = {
 
 export type WarehouseFeedsTurnOnHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21821,7 +21885,7 @@ export type ContactsListParams = {
 
 export type ContactsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21830,7 +21894,7 @@ export type ContactsCreateHeaders = {
 
 export type ContactsBatchUpsertHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21839,7 +21903,7 @@ export type ContactsBatchUpsertHeaders = {
 
 export type ContactsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21847,7 +21911,7 @@ export type ContactsUpdateHeaders = {
 
 export type ConfirmationRequestsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21884,7 +21948,7 @@ export type TagsListForContactParams = {
 
 export type TagsApplyHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21893,7 +21957,7 @@ export type TagsApplyHeaders = {
 
 export type TelegramStartLinksIssueHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21902,7 +21966,7 @@ export type TelegramStartLinksIssueHeaders = {
 
 export type WhatsappStartLinksIssueHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21925,7 +21989,7 @@ export type CustomFieldsListParams = {
 
 export type CustomFieldsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21938,7 +22002,7 @@ export type CustomFieldsUnreadCountParams = {
 
 export type EmailBroadcastsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21947,7 +22011,7 @@ export type EmailBroadcastsCreateHeaders = {
 
 export type EmailBroadcastsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -21955,7 +22019,7 @@ export type EmailBroadcastsUpdateHeaders = {
 
 export type EmailBroadcastsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21964,7 +22028,7 @@ export type EmailBroadcastsArchiveHeaders = {
 
 export type EmailBroadcastsCancelHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21973,7 +22037,7 @@ export type EmailBroadcastsCancelHeaders = {
 
 export type EmailBroadcastsPickWinnerHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -21987,13 +22051,13 @@ export type EmailBroadcastsReviewParams = {
 
 export type EmailBroadcastsScheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22001,7 +22065,7 @@ export type EmailBroadcastsScheduleHeaders = {
 
 export type EmailBroadcastsSetSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22009,7 +22073,7 @@ export type EmailBroadcastsSetSegmentHeaders = {
 
 export type EmailBroadcastsDeleteSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22017,7 +22081,7 @@ export type EmailBroadcastsDeleteSegmentHeaders = {
 
 export type EmailBroadcastsTestSendHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22026,7 +22090,7 @@ export type EmailBroadcastsTestSendHeaders = {
 
 export type EmailBroadcastsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22035,7 +22099,7 @@ export type EmailBroadcastsUnarchiveHeaders = {
 
 export type EmailBroadcastsUnscheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22044,7 +22108,7 @@ export type EmailBroadcastsUnscheduleHeaders = {
 
 export type EmailsSendHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22067,7 +22131,7 @@ export type EngagementTrackingListParams = {
 
 export type EngagementTrackingGrantsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22076,7 +22140,7 @@ export type EngagementTrackingGrantsCreateHeaders = {
 
 export type EngagementTrackingRefusalsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22130,7 +22194,7 @@ export type EventsListParams = {
 
 export type EventsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22158,7 +22222,7 @@ export type ImagesListParams = {
 
 export type ImagesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22181,7 +22245,7 @@ export type IntegrationsListParams = {
 
 export type IntegrationsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22190,7 +22254,7 @@ export type IntegrationsCreateHeaders = {
 
 export type IntegrationsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22198,7 +22262,7 @@ export type IntegrationsUpdateHeaders = {
 
 export type IntegrationKeyRotationsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22207,7 +22271,7 @@ export type IntegrationKeyRotationsCreateHeaders = {
 
 export type IntegrationWhatsappTestSendHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22255,7 +22319,7 @@ export type MessagesListParams = {
 
 export type OrganizationPeopleInviteHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22278,7 +22342,7 @@ export type OrganizationPeopleListParams = {
 
 export type OrganizationPeopleDeactivateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22301,7 +22365,7 @@ export type OrganizationWorkspacesListParams = {
 
 export type OrganizationWorkspacesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22310,7 +22374,7 @@ export type OrganizationWorkspacesCreateHeaders = {
 
 export type OrganizationWorkspacesUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22318,7 +22382,7 @@ export type OrganizationWorkspacesUpdateHeaders = {
 
 export type PreferenceLinksCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22327,7 +22391,7 @@ export type PreferenceLinksCreateHeaders = {
 
 export type PrivacyErasuresCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22350,7 +22414,7 @@ export type RulesListParams = {
 
 export type RulesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22359,7 +22423,7 @@ export type RulesCreateHeaders = {
 
 export type RulesUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22367,7 +22431,7 @@ export type RulesUpdateHeaders = {
 
 export type RulesDeactivateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22390,13 +22454,13 @@ export type RuleFiringsListParams = {
 
 export type RulesPublishHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22404,13 +22468,13 @@ export type RulesPublishHeaders = {
 
 export type RulesRevertHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22434,7 +22498,7 @@ export type SegmentsListParams = {
 
 export type SegmentsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22443,7 +22507,7 @@ export type SegmentsCreateHeaders = {
 
 export type SegmentsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22451,7 +22515,7 @@ export type SegmentsUpdateHeaders = {
 
 export type SegmentsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22460,7 +22524,7 @@ export type SegmentsArchiveHeaders = {
 
 export type SegmentsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22497,7 +22561,7 @@ export type SendingDomainsListParams = {
 
 export type SendingDomainsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22515,7 +22579,7 @@ export type SendingDomainRatesListParams = {
 
 export type SendingDomainsVerifyHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22524,7 +22588,7 @@ export type SendingDomainsVerifyHeaders = {
 
 export type SmsBroadcastsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22533,7 +22597,7 @@ export type SmsBroadcastsCreateHeaders = {
 
 export type SmsBroadcastsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22541,7 +22605,7 @@ export type SmsBroadcastsUpdateHeaders = {
 
 export type SmsBroadcastsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22550,7 +22614,7 @@ export type SmsBroadcastsArchiveHeaders = {
 
 export type SmsBroadcastsCancelHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22559,7 +22623,7 @@ export type SmsBroadcastsCancelHeaders = {
 
 export type SmsBroadcastsPickWinnerHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22573,13 +22637,13 @@ export type SmsBroadcastsReviewParams = {
 
 export type SmsBroadcastsScheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22587,7 +22651,7 @@ export type SmsBroadcastsScheduleHeaders = {
 
 export type SmsBroadcastsSetSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22595,7 +22659,7 @@ export type SmsBroadcastsSetSegmentHeaders = {
 
 export type SmsBroadcastsDeleteSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22603,7 +22667,7 @@ export type SmsBroadcastsDeleteSegmentHeaders = {
 
 export type SmsBroadcastsTestSendHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22612,7 +22676,7 @@ export type SmsBroadcastsTestSendHeaders = {
 
 export type SmsBroadcastsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22621,7 +22685,7 @@ export type SmsBroadcastsUnarchiveHeaders = {
 
 export type SmsBroadcastsUnscheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22630,7 +22694,7 @@ export type SmsBroadcastsUnscheduleHeaders = {
 
 export type SuppressionsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22667,7 +22731,7 @@ export type TagsListParams = {
 
 export type TelegramBroadcastsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22676,7 +22740,7 @@ export type TelegramBroadcastsCreateHeaders = {
 
 export type TelegramBroadcastsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22684,7 +22748,7 @@ export type TelegramBroadcastsUpdateHeaders = {
 
 export type TelegramBroadcastsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22693,7 +22757,7 @@ export type TelegramBroadcastsArchiveHeaders = {
 
 export type TelegramBroadcastsCancelHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22702,7 +22766,7 @@ export type TelegramBroadcastsCancelHeaders = {
 
 export type TelegramBroadcastsPickWinnerHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22716,13 +22780,13 @@ export type TelegramBroadcastsReviewParams = {
 
 export type TelegramBroadcastsScheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22730,7 +22794,7 @@ export type TelegramBroadcastsScheduleHeaders = {
 
 export type TelegramBroadcastsSetSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22738,7 +22802,7 @@ export type TelegramBroadcastsSetSegmentHeaders = {
 
 export type TelegramBroadcastsDeleteSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22746,7 +22810,7 @@ export type TelegramBroadcastsDeleteSegmentHeaders = {
 
 export type TelegramBroadcastsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22755,7 +22819,7 @@ export type TelegramBroadcastsUnarchiveHeaders = {
 
 export type TelegramBroadcastsUnscheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22780,7 +22844,7 @@ export type TemplatesListParams = {
 
 export type TemplatesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22789,7 +22853,7 @@ export type TemplatesCreateHeaders = {
 
 export type TemplatesUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22797,7 +22861,7 @@ export type TemplatesUpdateHeaders = {
 
 export type TokensCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22836,7 +22900,7 @@ export type TopicsListParams = {
 
 export type TopicsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22845,7 +22909,7 @@ export type TopicsCreateHeaders = {
 
 export type TopicsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22853,7 +22917,7 @@ export type TopicsUpdateHeaders = {
 
 export type TopicsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22862,7 +22926,7 @@ export type TopicsArchiveHeaders = {
 
 export type TopicsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22871,7 +22935,7 @@ export type TopicsUnarchiveHeaders = {
 
 export type TrackingDomainsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22880,7 +22944,7 @@ export type TrackingDomainsCreateHeaders = {
 
 export type TrackingDomainsVerifyHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22889,7 +22953,7 @@ export type TrackingDomainsVerifyHeaders = {
 
 export type UnsubscribeLiftsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22898,7 +22962,7 @@ export type UnsubscribeLiftsCreateHeaders = {
 
 export type UnsubscribesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22940,7 +23004,7 @@ export type WebhooksListParams = {
 
 export type WebhooksCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22949,7 +23013,7 @@ export type WebhooksCreateHeaders = {
 
 export type WebhooksUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -22973,7 +23037,7 @@ export type WebhookAttemptsListParams = {
 
 export type WebhookRedeliveriesCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22982,7 +23046,7 @@ export type WebhookRedeliveriesCreateHeaders = {
 
 export type WebhookSecretRotationsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -22991,7 +23055,7 @@ export type WebhookSecretRotationsCreateHeaders = {
 
 export type WebhooksCreateTestDeliveryHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23000,7 +23064,7 @@ export type WebhooksCreateTestDeliveryHeaders = {
 
 export type WhatsappBroadcastsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23009,7 +23073,7 @@ export type WhatsappBroadcastsCreateHeaders = {
 
 export type WhatsappBroadcastsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -23017,7 +23081,7 @@ export type WhatsappBroadcastsUpdateHeaders = {
 
 export type WhatsappBroadcastsArchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23026,7 +23090,7 @@ export type WhatsappBroadcastsArchiveHeaders = {
 
 export type WhatsappBroadcastsCancelHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23035,7 +23099,7 @@ export type WhatsappBroadcastsCancelHeaders = {
 
 export type WhatsappBroadcastsPickWinnerHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23049,13 +23113,13 @@ export type WhatsappBroadcastsReviewParams = {
 
 export type WhatsappBroadcastsScheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -23063,7 +23127,7 @@ export type WhatsappBroadcastsScheduleHeaders = {
 
 export type WhatsappBroadcastsSetSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -23071,7 +23135,7 @@ export type WhatsappBroadcastsSetSegmentHeaders = {
 
 export type WhatsappBroadcastsDeleteSegmentHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
@@ -23079,7 +23143,7 @@ export type WhatsappBroadcastsDeleteSegmentHeaders = {
 
 export type WhatsappBroadcastsUnarchiveHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23088,7 +23152,7 @@ export type WhatsappBroadcastsUnarchiveHeaders = {
 
 export type WhatsappBroadcastsUnscheduleHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23097,7 +23161,7 @@ export type WhatsappBroadcastsUnscheduleHeaders = {
 
 export type WorkspaceResultsCreateHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23106,7 +23170,7 @@ export type WorkspaceResultsCreateHeaders = {
 
 export type WorkspaceResultsReorderHeaders = {
   /**
-   * A unique value you choose, such as a UUID
+   * A unique value, such as a UUID
    * @minLength 1
    * @maxLength 255
    */
@@ -23115,7 +23179,7 @@ export type WorkspaceResultsReorderHeaders = {
 
 export type WorkspaceResultsUpdateHeaders = {
   /**
-   * The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has
    * moved since
    */
   'If-Match': IfMatchParameter;
